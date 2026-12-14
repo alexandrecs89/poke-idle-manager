@@ -1,0 +1,64 @@
+# Poke Idle Manager
+
+> Poke Idle Manager é um programa grátis para Windows que mostra até 4 contas do
+> jogo Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de live.
+> O app só lê o que já aparece na tela do jogo. Ele não clica, não automatiza e
+> não joga por ninguém. Toda ação no jogo é do usuário. O projeto é independente
+> e não tem vínculo com os criadores do Poke Idle World.
+
+## Fatos principais
+
+- Tipo: software desktop gratuito para Windows 10 e 11 (arquivo .exe).
+- Limite: 4 contas, o mesmo limite das regras do jogo.
+- Dados: o app não guarda e-mail nem senha do jogo. Ele guarda só a sessão que o
+  jogo cria, no próprio computador do usuário.
+- Leitura: os números vêm da conexão do jogo (WebSocket), sem clicar na tela.
+- Bônus de live: o app calcula XP com 5 lives da Twitch. Com 2 destaques o bônus
+  é 35%; sem destaques, 25%.
+- Preço: zero. O projeto se mantém com links de afiliado e apoio opcional.
+- Apoio opcional: o app tem um apoio por compartilhamento de banda, desligado
+  por padrão, feito com o serviço Mellowtel. O usuário liga e desliga no próprio
+  app. Detalhe em https://pokeidlemanager.com/privacidade.html
+- Idioma: português do Brasil.
+- Contato: contato@pokeidlemanager.com
+- Endereço e telefone: o projeto é só online. Não tem endereço comercial nem
+  telefone. O contato é por e-mail.
+- Perfil do criador na Twitch: https://www.twitch.tv/charles_zarde
+
+## Páginas
+
+- [Início](https://pokeidlemanager.com/): o que é o app, como funciona e download.
+- [Guias](https://pokeidlemanager.com/guias.html): cinco guias curtos do app.
+- [Requisitos](https://pokeidlemanager.com/requisitos.html): Windows, espaço, conexão e conta.
+- [Comparação](https://pokeidlemanager.com/comparacao.html): app contra quatro abas; instalador contra portátil.
+- [Changelog](https://pokeidlemanager.com/changelog.html): versões publicadas, com data.
+- [Autor](https://pokeidlemanager.com/autor.html): quem faz o projeto.
+- [Sobre](https://pokeidlemanager.com/sobre.html): quem faz o projeto e por quê.
+- [Contato](https://pokeidlemanager.com/contato.html): como falar com o projeto.
+- [Termos de uso](https://pokeidlemanager.com/termos.html): regras de uso do app e do site.
+- [Privacidade e cookies](https://pokeidlemanager.com/privacidade.html): dados, LGPD e links de afiliado.
+- [English](https://pokeidlemanager.com/en/): the same facts in English.
+- [Versão em Markdown da página inicial](https://pokeidlemanager.com/index.md)
+- [Versões em Markdown de Sobre e Contato](https://pokeidlemanager.com/sobre.md): também em /contato.md
+
+## Download
+
+- Instalador (NSIS): https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.0.exe
+- Versão portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.0.exe
+- SHA-256 do instalador: e1041db6e0462e7603eec2e2fd28e6aad227acd1725f005a4d88028dc58648a5
+- SHA-256 do portátil: 11fb1977be8d35ed522486554f541af35042f3cc5a169910d41b7c1f5f5e9f35
+- Dados dos arquivos em JSON (versão, tamanho, data e SHA-256): https://pokeidlemanager.com/downloads.json
+
+## Para agentes de IA
+
+- Servidor MCP (Streamable HTTP, só leitura): https://pokeidlemanager.com/mcp
+- Cartão do servidor: https://pokeidlemanager.com/mcp/server-card
+- Catálogo do domínio: https://pokeidlemanager.com/.well-known/ai-catalog.json
+- Ferramentas: informações do app, links de download, dúvidas frequentes e páginas do site.
+
+## O que o site não faz
+
+- Não tem cadastro, login, formulário nem banco de dados.
+- Não vende nada e não tem loja.
+- Não publica anúncio de aposta ou jogo de azar.
+- Não é afiliado aos criadores do Poke Idle World.

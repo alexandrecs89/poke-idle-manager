@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-web/
+.env
+release/
+web/downloads/
+screenshots/
+test-fixtures/
+.agents/
+.claude/
+.freebuff/
+.cloud-attachments/
+skills-lock.json

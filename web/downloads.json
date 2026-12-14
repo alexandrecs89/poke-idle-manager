@@ -1,0 +1,28 @@
+{
+  "projeto": "Poke Idle Manager",
+  "site": "https://pokeidlemanager.com/",
+  "versao": "0.1.0",
+  "sistema": "Windows 10, Windows 11",
+  "preco": "grátis",
+  "atualizadoEm": "2026-12-14",
+  "arquivos": [
+    {
+      "nome": "PokeIdleManager-Portable-0.1.0.exe",
+      "tipo": "portatil",
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.0.exe",
+      "bytes": 88328744,
+      "megabytes": 84.2,
+      "sha256": "11fb1977be8d35ed522486554f541af35042f3cc5a169910d41b7c1f5f5e9f35",
+      "modificado": "2026-12-14"
+    },
+    {
+      "nome": "PokeIdleManager-Setup-0.1.0.exe",
+      "tipo": "instalador",
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.0.exe",
+      "bytes": 88548513,
+      "megabytes": 84.4,
+      "sha256": "e1041db6e0462e7603eec2e2fd28e6aad227acd1725f005a4d88028dc58648a5",
+      "modificado": "2026-12-14"
+    }
+  ]
+}

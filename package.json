@@ -1,0 +1,62 @@
+{
+  "name": "poke-idle-manager",
+  "version": "0.1.0",
+  "private": true,
+  "author": "Poke Idle Manager",
+  "license": "GPL-3.0-only",
+  "description": "Gerenciador de contas do Poke Idle World em uma janela so",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && electron .",
+    "smoke": "npm run build && electron . --smoke",
+    "icon": "node scripts/make-icon.js",
+    "dist": "npm run build && npm run icon && electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "online.idleworld.pokemanager",
+    "productName": "Poke Idle Manager",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Poke Idle Manager"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "mellowtel-electron": "^700.0.37"
+  }
+}

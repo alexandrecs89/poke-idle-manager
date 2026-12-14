@@ -1,0 +1,2371 @@
+import {
+  app,
+  BrowserWindow,
+  WebContents,
+  WebContentsView,
+  ipcMain,
+  Notification,
+  net,
+  powerSaveBlocker,
+  protocol,
+  session,
+  shell,
+  dialog,
+  globalShortcut,
+  Tray,
+  Menu,
+  nativeImage,
+} from 'electron'
+import * as fs from 'node:fs'
+import * as path from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { readerScriptFor } from './reader'
+import Mellowtel, { setupMellowtelApp } from 'mellowtel-electron'
+
+// Le o arquivo .env ao lado do app (chaves de API ficam fora do codigo).
+// Variaveis ja definidas no sistema tem prioridade.
+function loadEnvFile(file: string): void {
+  let raw = ''
+  try {
+    if (!fs.existsSync(file)) return
+    raw = fs.readFileSync(file, 'utf8')
+  } catch {
+    return
+  }
+  for (const line of raw.split(/\r?\n/)) {
+    const text = line.trim()
+    if (!text || text.startsWith('#')) continue
+    const eq = text.indexOf('=')
+    if (eq <= 0) continue
+    const name = text.slice(0, eq).trim()
+    let value = text.slice(eq + 1).trim()
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1)
+    }
+    if (!name || process.env[name] !== undefined) continue
+    process.env[name] = value
+  }
+}
+
+// No app instalado o .env viaja ao lado do executavel.
+// No modo de desenvolvimento ele fica na pasta do projeto.
+loadEnvFile(path.join(app.getAppPath(), '.env'))
+if (app.isPackaged) {
+  loadEnvFile(path.join(process.resourcesPath, '.env'))
+}
+
+// Reduz prompts inesperados do SO durante o trabalho em segundo plano do SDK.
+// Chame antes de app.whenReady().
+try {
+  setupMellowtelApp()
+} catch {
+  // Sem o helper o app segue normalmente.
+}
+
+const GAME_URL = 'https://poke.idleworld.online/play'
+// Imagens dos pokemon. Ficam salvas no app depois do primeiro uso.
+const SPRITE_URL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'pim', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
+])
+// Regra do Poke Idle World: no maximo 4 contas por jogador sem autorizacao.
+const MAX_ACCOUNTS = 4
+// Lives abertas por conta. Cada live e uma pagina inteira do canal.
+// O jogo conta ate 5 lives oficiais abertas ao mesmo tempo: a primeira paga o
+// valor base e cada extra soma um pouco. Twitch e Kick contam juntas, e as
+// lives em destaque (moldura dourada) pagam mais.
+const MAX_LIVES = 5
+
+type LayoutMode = 'grid' | 'spotlight' | 'single'
+type SidebarPosition = 'left' | 'right' | 'top' | 'bottom'
+type LivePlatform = 'twitch' | 'kick'
+
+interface LiveRef {
+  platform: LivePlatform
+  login: string
+}
+type Status = 'loading' | 'ok' | 'login' | 'offline' | 'crashed' | 'stopped'
+
+interface Account {
+  id: string
+  label: string
+  // Nome vindo do personagem do jogo. Vira falso quando o usuario renomeia.
+  autoName: boolean
+  muted: boolean
+  zoom: number
+  running: boolean
+  selectors: { gold: string; xp: string }
+  // Canais oficiais que esta conta assiste. A live fica escondida, com o chat carregado.
+  lives: LiveRef[]
+  livesOn: boolean
+  // Proxy opcional por conta (ex.: http://user:pass@host:port).
+  proxy: string
+}
+
+interface HudSnapshot {
+  gold: number | null
+  xp: number | null
+  goldPerHour: number | null
+  xpPerHour: number | null
+  balance: number | null
+  sessionXp: number | null
+  balls: number | null
+  potions: number | null
+  pokemon: string | null
+  pokemonDex: number | null
+  map: string | null
+  mapDex: number | null
+  // Bonus de XP que o jogo mostra no topo (live, cast, VIP, evento...).
+  boosts: { key: string; pct: number }[]
+  boostsSeen: boolean
+  updatedAt: number
+}
+
+type AlertMode = 'painel' | 'notificacao' | 'ambos'
+
+interface AlertSettings {
+  potions: number
+  balls: number
+  mode: AlertMode
+}
+
+interface Runtime {
+  view: WebContentsView
+  status: Status
+  title: string
+  url: string
+  retries: number
+  timer: NodeJS.Timeout | null
+  // O nome do personagem e lido uma vez por carga da pagina.
+  nameRead: boolean
+  nameReading: boolean
+  // Evita repetir a devolução da sessao salva do jogo.
+  restoring: boolean
+}
+
+interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+let win: BrowserWindow | null = null
+let tray: Tray | null = null
+let accounts: Account[] = []
+const runtimes = new Map<string, Runtime>()
+const stage: Rect = { x: 0, y: 0, width: 0, height: 0 }
+let layout: LayoutMode = 'grid'
+let sidebarPosition: SidebarPosition = 'left'
+let compact = false
+let alerts: AlertSettings = { potions: 20, balls: 10, mode: 'ambos' }
+const alertFired = new Map<string, { potions: boolean; balls: boolean }>()
+// Ultima vez que a conta recebeu quadro do jogo ou atualizou o HUD.
+const lastActivity = new Map<string, number>()
+// Ultima vez que a leitura do HUD teve ouro ou XP.
+const lastGoodRead = new Map<string, number>()
+const lastReload = new Map<string, number>()
+let activeId: string | null = null
+let keepAwakeId: number | null = null
+let quitting = false
+
+// SDK de compartilhamento de banda (Mellowtel), opcional e com consentimento.
+// A chave vem da variavel de ambiente MELLOWTEL_KEY (arquivo .env).
+let mellowtel: Mellowtel | null = null
+// O painel e as lives sao views nativas que ficam por cima do HTML da janela.
+// Enquanto um modal do painel esta aberto, as views ficam escondidas, senao
+// elas cobrem a caixa do modal e so o fundo escuro aparece.
+let overlayOpen = false
+
+const isSmoke = process.argv.includes('--smoke')
+const isSmokeGame = process.argv.includes('--smoke-game')
+const isSmokeHud = process.argv.includes('--smoke-hud')
+const isSmokeReader = process.argv.includes('--smoke-reader')
+
+const huds = new Map<string, HudSnapshot>()
+
+function dataFile(name: string): string {
+  return path.join(app.getPath('userData'), name)
+}
+
+// ---------- imagens dos pokemon no proprio app ----------
+
+function spriteFile(dex: number): string {
+  return path.join(app.getPath('userData'), 'sprites', dex + '.png')
+}
+
+// O card pede pim://sprite/<numero>.png. A primeira vez baixa e salva;
+// depois a imagem sai do disco do app, sem servidor externo.
+function registerSpriteProtocol(): void {
+  protocol.handle('pim', async (request) => {
+    const dex = Number(path.basename(new URL(request.url).pathname).replace(/\.png$/i, ''))
+    if (!Number.isInteger(dex) || dex <= 0) return new Response('', { status: 400 })
+    const file = spriteFile(dex)
+    if (!fs.existsSync(file)) {
+      try {
+        const response = await net.fetch(SPRITE_URL + dex + '.png')
+        if (!response.ok) return new Response('', { status: 404 })
+        fs.mkdirSync(path.dirname(file), { recursive: true })
+        fs.writeFileSync(file, Buffer.from(await response.arrayBuffer()))
+      } catch {
+        return new Response('', { status: 404 })
+      }
+    }
+    return new Response(fs.readFileSync(file), {
+      headers: { 'content-type': 'image/png', 'access-control-allow-origin': '*' },
+    })
+  })
+}
+
+// ---------- sessao do jogo entre reinicios ----------
+// O jogo guarda os tokens so na memoria da pagina. Sem eles, cada reinicio
+// do app pede login de novo. Entao o app guarda uma copia e devolve na carga.
+
+const TOKENS_KEY = 'pokeweb:tokens'
+
+function tokenFile(id: string): string {
+  return path.join(app.getPath('userData'), 'sessions', id + '.json')
+}
+
+async function readPageTokens(wc: WebContents): Promise<string> {
+  try {
+    return String(await wc.executeJavaScript(`sessionStorage.getItem('${TOKENS_KEY}') || ''`))
+  } catch {
+    return ''
+  }
+}
+
+async function saveGameTokens(account: Account, wc: WebContents): Promise<void> {
+  const raw = await readPageTokens(wc)
+  if (raw.length < 20) return
+  const rt = runtimes.get(account.id)
+  if (rt) rt.restoring = false
+  try {
+    const file = tokenFile(account.id)
+    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === raw) return
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, raw, 'utf8')
+  } catch {
+    // Sem a copia a conta so precisa de login de novo depois do reinicio.
+  }
+}
+
+async function restoreGameTokens(account: Account, wc: WebContents): Promise<void> {
+  const rt = runtimes.get(account.id)
+  if (!rt || rt.restoring) return
+  if ((await readPageTokens(wc)).length >= 20) return
+  let saved = ''
+  try {
+    saved = fs.readFileSync(tokenFile(account.id), 'utf8')
+  } catch {
+    return
+  }
+  if (saved.length < 20) return
+  rt.restoring = true
+  try {
+    await wc.executeJavaScript(`sessionStorage.setItem('${TOKENS_KEY}', ${JSON.stringify(saved)})`)
+    void wc.loadURL(GAME_URL)
+  } catch {
+    rt.restoring = false
+  }
+}
+
+// Guarda os tokens de todas as contas que estao rodando. Usado no fechamento
+// e no intervalo de 30 segundos.
+async function saveAllGameTokens(): Promise<void> {
+  const jobs = accounts
+    .filter((account) => account.running && runtimes.has(account.id))
+    .map((account) => {
+      const wc = runtimes.get(account.id)?.view.webContents
+      if (!wc) return Promise.resolve()
+      // O fechamento nao pode ficar preso numa pagina travada.
+      return Promise.race([
+        saveGameTokens(account, wc),
+        new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+      ])
+    })
+  await Promise.all(jobs)
+}
+
+function forgetGameTokens(id: string): void {
+  try {
+    fs.rmSync(tokenFile(id), { force: true })
+  } catch {
+    // Nada a apagar.
+  }
+}
+
+function intOrZero(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? Math.round(value)
+    : fallback
+}
+
+function partitionOf(account: Account): string {
+  return 'persist:poke-account-' + account.id
+}
+
+function chromeUserAgent(): string {
+  const chrome = process.versions.chrome ?? '130.0.0.0'
+  const platform =
+    process.platform === 'win32'
+      ? 'Windows NT 10.0; Win64; x64'
+      : process.platform === 'darwin'
+        ? 'Macintosh; Intel Mac OS X 10_15_7'
+        : 'X11; Linux x86_64'
+  return `Mozilla/5.0 (${platform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chrome} Safari/537.36`
+}
+
+// ---------- persistencia ----------
+
+function loadHudCache(): void {
+  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  try {
+    const raw = JSON.parse(fs.readFileSync(dataFile('hud-cache.json'), 'utf8'))
+    if (raw && typeof raw === 'object') {
+      for (const [id, snap] of Object.entries(raw)) {
+        if (snap && typeof snap === 'object') huds.set(String(id), snap as HudSnapshot)
+      }
+    }
+  } catch {
+    // sem cache
+  }
+}
+
+function saveHudCache(): void {
+  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  try {
+    const obj: Record<string, HudSnapshot> = {}
+    for (const [id, snap] of huds) obj[id] = snap
+    fs.writeFileSync(dataFile('hud-cache.json'), JSON.stringify(obj), 'utf8')
+  } catch {
+    // ignora
+  }
+}
+
+const STATS_HISTORY_FILE = 'stats-history.json'
+const statsHistory: { t: number; id: string; xpPerHour: number | null; goldPerHour: number | null }[] = []
+
+function loadStatsHistory(): void {
+  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  try {
+    const raw = JSON.parse(fs.readFileSync(dataFile(STATS_HISTORY_FILE), 'utf8'))
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        if (item && typeof item.t === 'number' && typeof item.id === 'string') {
+          statsHistory.push({ t: item.t, id: item.id, xpPerHour: item.xpPerHour ?? null, goldPerHour: item.goldPerHour ?? null })
+        }
+      }
+    }
+  } catch {
+    // sem historico
+  }
+}
+
+function saveStatsHistory(): void {
+  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  try {
+    fs.writeFileSync(dataFile(STATS_HISTORY_FILE), JSON.stringify(statsHistory), 'utf8')
+  } catch {
+    // ignora
+  }
+}
+
+function sampleStatsHistory(): void {
+  const now = Date.now()
+  const cutoff = now - 7 * 24 * 60 * 60_000
+  // remove antigos
+  while (statsHistory.length && statsHistory[0].t < cutoff) statsHistory.shift()
+  for (const account of accounts) {
+    const hud = huds.get(account.id)
+    statsHistory.push({
+      t: now,
+      id: account.id,
+      xpPerHour: hud?.xpPerHour ?? null,
+      goldPerHour: hud?.goldPerHour ?? null,
+    })
+  }
+  saveStatsHistory()
+}
+
+function loadState(): void {
+  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  try {
+    const raw = JSON.parse(fs.readFileSync(dataFile('accounts.json'), 'utf8'))
+    if (Array.isArray(raw?.accounts)) {
+      accounts = raw.accounts
+        .filter((a: Account) => typeof a?.id === 'string')
+        .slice(0, MAX_ACCOUNTS)
+        .map((a: Account) => ({
+          id: a.id,
+          label: typeof a.label === 'string' && a.label.trim() ? a.label : 'Conta',
+          autoName: a.autoName !== false,
+          muted: Boolean(a.muted),
+          zoom: typeof a.zoom === 'number' && a.zoom >= 0.5 && a.zoom <= 2 ? a.zoom : 1,
+          running: a.running !== false,
+          selectors: {
+            gold: typeof a?.selectors?.gold === 'string' ? a.selectors.gold : '',
+            xp: typeof a?.selectors?.xp === 'string' ? a.selectors.xp : '',
+          },
+          lives: Array.isArray(a.lives)
+            ? a.lives
+                .map(parseLive)
+                .filter((ref): ref is LiveRef => ref !== null)
+                .slice(0, MAX_LIVES)
+            : [],
+          livesOn: Boolean(a.livesOn),
+          proxy: typeof a.proxy === 'string' ? a.proxy.trim() : '',
+        }))
+    }
+    if (raw?.layout === 'grid' || raw?.layout === 'spotlight' || raw?.layout === 'single') {
+      layout = raw.layout
+    }
+    if (
+      raw?.sidebarPosition === 'left' ||
+      raw?.sidebarPosition === 'right' ||
+      raw?.sidebarPosition === 'top' ||
+      raw?.sidebarPosition === 'bottom'
+    ) {
+      sidebarPosition = raw.sidebarPosition
+    }
+    if (typeof raw?.compact === 'boolean') compact = raw.compact
+    if (typeof raw?.autoBonus === 'boolean') autoBonus = raw.autoBonus
+    if (typeof raw?.mainId === 'string' && raw.mainId.trim()) mainId = raw.mainId
+    if (raw?.alerts) {
+      alerts = {
+        potions: intOrZero(raw.alerts.potions, 20),
+        balls: intOrZero(raw.alerts.balls, 10),
+        mode:
+          raw.alerts.mode === 'painel' || raw.alerts.mode === 'notificacao'
+            ? raw.alerts.mode
+            : 'ambos',
+      }
+    }
+  } catch {
+    // primeiro uso: sem arquivo
+  }
+}
+
+let saveTimer: NodeJS.Timeout | null = null
+function saveState(): void {
+  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  if (saveTimer) return
+  saveTimer = setTimeout(() => {
+    saveTimer = null
+    try {
+      fs.writeFileSync(
+        dataFile('accounts.json'),
+        JSON.stringify({ accounts, layout, alerts, sidebarPosition, compact, autoBonus, mainId }, null, 2),
+        'utf8',
+      )
+    } catch (err) {
+      console.error('Falha ao salvar estado', err)
+    }
+  }, 250)
+}
+
+// Grava o arquivo agora, sem esperar o atraso de 250 ms.
+function flushState(): void {
+  if (saveTimer) {
+    clearTimeout(saveTimer)
+    saveTimer = null
+  }
+  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  try {
+    fs.writeFileSync(
+      dataFile('accounts.json'),
+      JSON.stringify({ accounts, layout, alerts, sidebarPosition, compact, autoBonus, mainId }, null, 2),
+      'utf8',
+    )
+  } catch (err) {
+    console.error('Falha ao salvar estado', err)
+  }
+}
+
+// ---------- estado enviado para a interface ----------
+
+function snapshot() {
+  return {
+    accounts: accounts.map((account) => {
+      const rt = runtimes.get(account.id)
+      return {
+        ...account,
+        status: rt?.status ?? 'stopped',
+        title: rt?.title || account.label,
+        url: rt?.url || '',
+        hud: huds.get(account.id) ?? null,
+        live: liveInfo.get(account.id) ?? null,
+      }
+    }),
+    layout,
+    mosaicOpen,
+    alerts,
+    sidebarPosition,
+    compact,
+    activeId,
+    autoBonus,
+    mainId,
+    max: MAX_ACCOUNTS,
+    keepAwake: keepAwakeId !== null,
+  }
+}
+
+function publish(): void {
+  if (win && !win.isDestroyed()) win.webContents.send('accounts:state', snapshot())
+}
+
+// ---------- leitura do WebSocket do jogo (somente leitura) ----------
+// O jogo recebe o estoque e o progresso pelo WebSocket. Ler esses quadros evita
+// precisar abrir o inventario ou o Hunt Analyzer. Nada e enviado ao servidor.
+
+// Tudo o que o card mostra de uma conta vem daqui.
+interface Hunt {
+  balls: number | null
+  potions: number | null
+  gold: number | null
+  xp: number | null
+  // O que rendeu e o que custou nos ultimos 15 minutos.
+  events: { t: number; gold: number; xp: number }[]
+  balance: number
+  sessionXp: number
+  ballValue: number | null
+  potionValue: number | null
+  pokemon: string | null
+  pokemonDex: number | null
+  map: string | null
+  mapDex: number | null
+  boosts: { key: string; pct: number }[]
+  boostsSeen: boolean
+}
+
+const hunts = new Map<string, Hunt>()
+// Pocos de cura do jogo (Small, Great, Ultra, Hyper e Ultimate Potion).
+const POTION_ITEM_IDS = new Set([200, 201, 202, 203, 204])
+// Bola infinita nunca acaba, entao nao entra na conta.
+const INFINITE_BALL_IDS = new Set([7])
+// Precos do catalogo do jogo.
+const itemLootPrice = new Map<number, number>()
+const potionShopPrice = new Map<number, number>()
+const ballShopPrice = new Map<number, number>()
+// A captura paga o preco de loja da especie (o mesmo valor do Hunt Analyzer).
+const creatureCaptureGold = new Map<string, number>()
+// Numero da pokedex de cada criatura. O card usa esse numero para achar a imagem.
+const creatureDex = new Map<string, number>()
+let livePublishAt = 0
+
+async function loadCreatureCatalog(): Promise<void> {
+  try {
+    const response = await fetch('https://poke.idleworld.online/game/creatures.json')
+    const raw = (await response.json()) as {
+      creatures?: { name?: string; priceNpc?: number; sellValue?: number; pokeId?: number }[]
+    }
+    for (const creature of raw.creatures || []) {
+      if (!creature.name) continue
+      const key = creature.name.toLowerCase()
+      creatureCaptureGold.set(creature.name, Number(creature.priceNpc) || Number(creature.sellValue) || 0)
+      if (typeof creature.pokeId === 'number') creatureDex.set(key, creature.pokeId)
+    }
+  } catch {
+    // Sem catalogo a captura nao entra no ouro/h; o resto continua funcionando.
+  }
+}
+
+async function loadItemCatalog(): Promise<void> {
+  try {
+    const response = await fetch('https://poke.idleworld.online/game/items.json')
+    const raw = (await response.json()) as {
+      items?: { id?: number; npcPrice?: number; priceGold?: number }[]
+    }
+    for (const item of raw.items || []) {
+      const id = Number(item.id)
+      if (id <= 0) continue
+      itemLootPrice.set(id, Number(item.npcPrice) || 0)
+      if (POTION_ITEM_IDS.has(id) && typeof item.priceGold === 'number') {
+        potionShopPrice.set(id, item.priceGold)
+      }
+    }
+  } catch {
+    // Sem catalogo o loot nao entra no ouro/h; o resto continua funcionando.
+  }
+}
+
+function huntOf(account: Account): Hunt {
+  let hunt = hunts.get(account.id)
+  if (!hunt) {
+    hunt = {
+      balls: null,
+      potions: null,
+      gold: null,
+      xp: null,
+      events: [],
+      balance: 0,
+      sessionXp: 0,
+      ballValue: null,
+      potionValue: null,
+      pokemon: null,
+      pokemonDex: null,
+      map: null,
+      mapDex: null,
+      boosts: [],
+      boostsSeen: false,
+    }
+    hunts.set(account.id, hunt)
+  }
+  return hunt
+}
+
+// Soma o que rendeu (loot, captura) e o que custou (bolas, pocoes).
+function addHuntEvent(account: Account, gold: number, xp = 0): void {
+  if (!gold && !xp) return
+  const hunt = huntOf(account)
+  hunt.events.push({ t: Date.now(), gold, xp })
+  const cutoff = Date.now() - 15 * 60_000
+  hunt.events = hunt.events.filter((event) => event.t >= cutoff)
+  hunt.balance += gold
+  hunt.sessionXp += xp
+}
+
+function handleSocketFrame(account: Account, payload: string): void {
+  if (payload.length > 200000 || payload.indexOf('"type"') === -1) return
+  let message: {
+    type?: string
+    items?: { itemId?: number; quantity?: number }[]
+    counts?: Record<string, number>
+    catalog?: { id?: number; priceGold?: number }[]
+    gold?: number
+    totalXp?: number
+    xpGained?: number
+    success?: boolean
+    speciesName?: string
+    loot?: { itemId?: number; qty?: number }[]
+    slug?: string
+    name?: string
+    label?: string
+    boosts?: { key?: string; pct?: number }[]
+    list?: { name?: string; level?: number; leader?: boolean; speciesId?: number }[]
+    heroLooktype?: number
+  }
+  try {
+    message = JSON.parse(payload)
+  } catch {
+    return
+  }
+  if (!message || typeof message !== 'object') return
+  const hunt = huntOf(account)
+  lastActivity.set(account.id, Date.now())
+
+  if (message.type === 'inventory' && Array.isArray(message.items)) {
+    let potions = 0
+    let value = 0
+    for (const item of message.items) {
+      const id = Number(item && item.itemId)
+      if (!POTION_ITEM_IDS.has(id)) continue
+      const qty = Number(item.quantity) || 0
+      potions += qty
+      value += qty * (potionShopPrice.get(id) ?? 0)
+    }
+    if (hunt.potionValue !== null && value < hunt.potionValue) {
+      addHuntEvent(account, value - hunt.potionValue)
+    }
+    hunt.potions = potions
+    hunt.potionValue = value
+  } else if (message.type === 'balls' && message.counts) {
+    for (const ball of message.catalog || []) {
+      if (ball && typeof ball.priceGold === 'number') ballShopPrice.set(Number(ball.id), ball.priceGold)
+    }
+    let balls = 0
+    let value = 0
+    for (const [key, qty] of Object.entries(message.counts)) {
+      const id = Number(key)
+      if (INFINITE_BALL_IDS.has(id)) continue
+      const count = Number(qty) || 0
+      balls += count
+      value += count * (ballShopPrice.get(id) ?? 0)
+    }
+    if (hunt.ballValue !== null && value < hunt.ballValue) {
+      addHuntEvent(account, value - hunt.ballValue)
+    }
+    hunt.balls = balls
+    hunt.ballValue = value
+    if (typeof message.gold === 'number') hunt.gold = message.gold
+  } else if (message.type === 'field-kill') {
+    let loot = 0
+    for (const drop of message.loot || []) {
+      loot += (Number(drop && drop.qty) || 0) * (itemLootPrice.get(Number(drop && drop.itemId)) ?? 0)
+    }
+    if (typeof message.totalXp === 'number') hunt.xp = message.totalXp
+    addHuntEvent(account, loot, Number(message.xpGained) || 0)
+  } else if (message.type === 'catch-result' && message.success) {
+    addHuntEvent(account, creatureCaptureGold.get(String(message.speciesName)) ?? 0)
+  } else if (message.type === 'hunt-resume' || message.type === 'field-init') {
+    // A hunt e o mapa onde o personagem esta. O nome vem pronto ou do slug.
+    const slug = typeof message.slug === 'string' ? message.slug : ''
+    hunt.map = message.name || (slug ? slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ') : null)
+    const mapKey = hunt.map ? hunt.map.toLowerCase() : ''
+    hunt.mapDex = mapKey ? creatureDex.get(mapKey) ?? null : null
+  } else if (message.type === 'boosts' && Array.isArray(message.boosts)) {
+    hunt.boosts = message.boosts
+      .filter((boost) => boost && typeof boost.key === 'string')
+      .map((boost) => ({ key: String(boost.key), pct: Number(boost.pct) || 0 }))
+    hunt.boostsSeen = true
+    checkStreamBonus(account)
+    checkCastBonus(account)
+  } else if (message.type === 'city-joined') {
+    // Cidade tambem e mapa. O nome vem no rotulo da cidade.
+    const city = typeof message.label === 'string' && message.label.trim() ? message.label.trim() : ''
+    if (city) hunt.map = city
+    const cityKey = city ? city.toLowerCase() : ''
+    hunt.mapDex = cityKey ? creatureDex.get(cityKey) ?? null : null
+  } else if (message.type === 'pokes' && Array.isArray(message.list)) {
+    // Pokemon ativo = o lider da equipe.
+    const lead = message.list.find((poke) => poke && poke.leader) ?? message.list[0]
+    if (lead && typeof lead.name === 'string') hunt.pokemon = lead.name
+    if (lead && typeof lead.speciesId === 'number') hunt.pokemonDex = lead.speciesId
+  } else {
+    return
+  }
+  applyHunt(account)
+}
+
+// Escreve o estado da conta no card e avisa quando um item acaba.
+function applyHunt(account: Account): void {
+  const hunt = huntOf(account)
+  const first = hunt.events[0]
+  const last = hunt.events[hunt.events.length - 1]
+  const hours = first && last ? (last.t - first.t) / 3_600_000 : 0
+  const rate = (key: 'gold' | 'xp'): number | null => {
+    if (!first || !last || hours < 0.02) return null
+    return hunt.events.reduce((sum, event) => sum + event[key], 0) / hours
+  }
+  if (hunt.gold !== null || hunt.xp !== null || hunt.balls !== null || hunt.potions !== null) {
+    lastGoodRead.set(account.id, Date.now())
+  }
+  huds.set(account.id, {
+    gold: hunt.gold,
+    xp: hunt.xp,
+    goldPerHour: rate('gold'),
+    xpPerHour: rate('xp'),
+    balance: hunt.balance,
+    sessionXp: hunt.sessionXp,
+    balls: hunt.balls,
+    potions: hunt.potions,
+    pokemon: hunt.pokemon,
+    pokemonDex: hunt.pokemonDex,
+    map: hunt.map,
+    mapDex: hunt.mapDex,
+    boosts: hunt.boosts,
+    boostsSeen: hunt.boostsSeen,
+    updatedAt: Date.now(),
+  })
+  checkAlerts(account)
+  if (Date.now() - livePublishAt > 1000) {
+    livePublishAt = Date.now()
+    publish()
+  }
+}
+
+// Escuta os quadros do WebSocket com o depurador do proprio Electron.
+function watchSocket(account: Account, wc: WebContents): void {
+  const onMessage = (
+    _event: unknown,
+    method: string,
+    params: { response?: { payloadData?: string } },
+  ): void => {
+    if (method !== 'Network.webSocketFrameReceived') return
+    const payload = params && params.response && params.response.payloadData
+    if (typeof payload !== 'string' || payload.charAt(0) !== '{') return
+    handleSocketFrame(account, payload)
+  }
+  const attach = (): void => {
+    try {
+      if (!wc.debugger.isAttached()) wc.debugger.attach('1.3')
+      void wc.debugger.sendCommand('Network.enable').catch(() => {})
+    } catch {
+      // Sem depurador o card fica sem os numeros desta conta.
+    }
+  }
+  // O ouvinte entra uma vez so. Se entrar a cada carga, cada quadro conta duas vezes.
+  wc.debugger.on('message', onMessage)
+  attach()
+  wc.on('did-finish-load', attach)
+}
+
+// Le o nome do personagem pela sessao do jogo. So leitura: nada e enviado ao jogo.
+const NAME_SCRIPT = `(() => {
+  try {
+    const tokens = JSON.parse(sessionStorage.getItem('pokeweb:tokens') || '{}')
+    if (!tokens.accessToken) return Promise.resolve('')
+    return fetch('/api/characters/me', { headers: { Authorization: 'Bearer ' + tokens.accessToken } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (j && j.character && typeof j.character.name === 'string' ? j.character.name : ''))
+      .catch(() => '')
+  } catch {
+    return Promise.resolve('')
+  }
+})()`
+
+async function readCharacterName(account: Account, wc: WebContents): Promise<void> {
+  const rt = runtimes.get(account.id)
+  if (!rt || rt.nameRead || rt.nameReading) return
+  rt.nameReading = true
+  let name = ''
+  try {
+    name = String(await wc.executeJavaScript(NAME_SCRIPT))
+  } catch {
+    name = ''
+  }
+  rt.nameReading = false
+  name = name.trim().slice(0, 40)
+  if (!name) return
+  rt.nameRead = true
+  if (!account.autoName || account.label === name) return
+  account.label = name
+  saveState()
+  publish()
+}
+
+// O bonus de live vale para a familia inteira e muda o XP de cada abate.
+// Se ele fica desligado, o aviso entra uma vez por hora.
+const streamOff = new Map<string, { since: number; warnedAt: number }>()
+
+function checkStreamBonus(account: Account): void {
+  const hunt = hunts.get(account.id)
+  if (!hunt || !hunt.boostsSeen) return
+  const now = Date.now()
+  const on = hunt.boosts.some((boost) => boost.key === 'stream')
+  const state = streamOff.get(account.id)
+  if (on) {
+    streamOff.delete(account.id)
+    return
+  }
+  const next = state ?? { since: now, warnedAt: 0 }
+  if (now - next.since >= 10 * 60_000 && now - next.warnedAt >= 60 * 60_000) {
+    next.warnedAt = now
+    notify(`${account.label}: bônus de live desligado. Assiste uma live oficial para ganhar mais XP.`)
+  }
+  streamOff.set(account.id, next)
+}
+
+// Avisa uma vez quando o item passa do limite e volta a avisar quando sobe de novo.
+function checkAlerts(account: Account): void {
+  const hud = huds.get(account.id)
+  if (!hud) return
+  const state = alertFired.get(account.id) ?? { potions: false, balls: false }
+  const items = [
+    { key: 'potions' as const, value: hud.potions, limit: alerts.potions, name: 'poções' },
+    { key: 'balls' as const, value: hud.balls, limit: alerts.balls, name: 'bolas' },
+  ]
+  for (const item of items) {
+    if (item.limit <= 0 || item.value === null) continue
+    if (item.value > item.limit) {
+      state[item.key] = false
+      continue
+    }
+    if (state[item.key]) continue
+    state[item.key] = true
+    notify(`${account.label}: só ${item.value} ${item.name} (alerta em ${item.limit}).`)
+  }
+  alertFired.set(account.id, state)
+}
+
+function notify(message: string): void {
+  if (alerts.mode !== 'notificacao' && win && !win.isDestroyed()) {
+    win.webContents.send('app:log', message)
+  }
+  if (alerts.mode !== 'painel' && Notification.isSupported()) {
+    new Notification({ title: 'Poke Idle Manager', body: message }).show()
+  }
+}
+
+// ---------- views das contas ----------
+
+function setStatus(account: Account, next: Status): void {
+  const rt = runtimes.get(account.id)
+  if (!rt || rt.status === next) return
+  const previous = rt.status
+  rt.status = next
+  const needsAttention = next === 'offline' || next === 'crashed' || next === 'login'
+  if (needsAttention && previous !== 'loading' && Notification.isSupported()) {
+    const message =
+      next === 'login'
+        ? `${account.label} precisa de login.`
+        : next === 'offline'
+          ? `${account.label} perdeu a conexao. Tentando reconectar.`
+          : `${account.label} travou. Reiniciando.`
+    new Notification({ title: 'Poke Idle Manager', body: message }).show()
+  }
+}
+
+function scheduleReconnect(account: Account, delay = 6000): void {
+  const rt = runtimes.get(account.id)
+  if (!rt) return
+  if (rt.timer) clearTimeout(rt.timer)
+  rt.retries += 1
+  const wait = Math.min(delay * rt.retries, 60000)
+  rt.timer = setTimeout(() => {
+    rt.timer = null
+    if (!accounts.find((a) => a.id === account.id)?.running) return
+    void rt.view.webContents.loadURL(GAME_URL)
+  }, wait)
+}
+
+function attach(account: Account): void {
+  if (!win) return
+  const ses = session.fromPartition(partitionOf(account))
+  ses.setUserAgent(chromeUserAgent())
+  if (account.proxy) {
+    void ses.setProxy({ proxyRules: account.proxy }).catch(() => {})
+  }
+
+  const view = new WebContentsView({
+    webPreferences: {
+      partition: partitionOf(account),
+      contextIsolation: true,
+      sandbox: true,
+      backgroundThrottling: false,
+      spellcheck: false,
+    },
+  })
+  const wc = view.webContents
+  wc.setAudioMuted(account.muted)
+  wc.setZoomFactor(account.zoom)
+
+  const rt: Runtime = {
+    view,
+    status: 'loading',
+    title: account.label,
+    url: '',
+    retries: 0,
+    timer: null,
+    nameRead: false,
+    nameReading: false,
+    restoring: false,
+  }
+  runtimes.set(account.id, rt)
+  watchSocket(account, wc)
+
+  wc.on('did-start-loading', () => {
+    // Subframes do jogo tambem disparam este evento: nao deixa o status preso.
+    if (!wc.getURL() || wc.getURL().startsWith('about:')) setStatus(account, 'loading')
+    publish()
+  })
+  wc.on('did-finish-load', () => {
+    const url = wc.getURL()
+    rt.url = url
+    rt.retries = 0
+    setStatus(account, /\/login/i.test(url) ? 'login' : 'ok')
+    publish()
+    // O nome do personagem so existe depois do login no jogo.
+    if (!/\/login/i.test(url)) {
+      setTimeout(() => void readCharacterName(account, wc), 3000)
+      void saveGameTokens(account, wc)
+    }
+    // Depois de reiniciar o app, devolve a sessao salva do jogo.
+    void restoreGameTokens(account, wc)
+  })
+  // O jogo as vezes passa por /login e volta para /play sem recarregar a
+  // pagina inteira. Sem isso o card fica preso em "Precisa de login".
+  const syncStatusToUrl = (url: string): void => {
+    if (!url || url.startsWith('about:')) return
+    rt.url = url
+    setStatus(account, /\/login/i.test(url) ? 'login' : 'ok')
+    publish()
+    if (!/\/login/i.test(url)) setTimeout(() => void readCharacterName(account, wc), 3000)
+  }
+  wc.on('did-navigate', (_event, url) => {
+    // Nova carga da pagina: pode ler o nome de novo.
+    rt.nameRead = false
+    syncStatusToUrl(url)
+  })
+  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => {
+    if (isMainFrame) syncStatusToUrl(url)
+  })
+  wc.on('did-fail-load', (_event, code, _desc, url, isMainFrame) => {
+    if (!isMainFrame || code === -3) return
+    rt.url = url
+    setStatus(account, 'offline')
+    scheduleReconnect(account)
+    publish()
+  })
+  wc.on('render-process-gone', () => {
+    setStatus(account, 'crashed')
+    scheduleReconnect(account, 4000)
+    publish()
+  })
+  wc.on('page-title-updated', (_event, title) => {
+    rt.title = title
+    publish()
+  })
+  wc.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return
+    const id = account.id
+    if (input.control && !input.shift && /^[1-9]$/.test(input.key)) {
+      const target = accounts[Number(input.key) - 1]
+      if (target) {
+        event.preventDefault()
+        focusAccount(target.id)
+      }
+    } else if (input.control && input.shift && input.key.toLowerCase() === 'l') {
+      event.preventDefault()
+      cycleLayout()
+    } else if (input.control && !input.shift && input.key.toLowerCase() === 'r') {
+      event.preventDefault()
+      void wc.loadURL(wc.getURL() || GAME_URL)
+    } else if (input.key === 'Escape') {
+      event.preventDefault()
+      win?.webContents.focus()
+    }
+    void id
+  })
+
+  win.contentView.addChildView(view)
+  placeViews()
+  if (account.running) void wc.loadURL(GAME_URL)
+}
+
+function detach(accountId: string): void {
+  const rt = runtimes.get(accountId)
+  if (!rt) return
+  if (rt.timer) clearTimeout(rt.timer)
+  try {
+    if (rt.view.webContents.debugger.isAttached()) rt.view.webContents.debugger.detach()
+  } catch {
+    // Segue sem o depurador.
+  }
+  if (win) win.contentView.removeChildView(rt.view)
+  ;(rt.view.webContents as unknown as { close?: () => void }).close?.()
+  closeAccountLives(accountId)
+  runtimes.delete(accountId)
+  huds.delete(accountId)
+  hunts.delete(accountId)
+}
+
+function hideView(view: WebContentsView, rect: Rect): void {
+  view.setVisible(false)
+  view.setBounds(rect)
+}
+
+function showView(view: WebContentsView, rect: Rect): void {
+  // Modal aberto: a view fica escondida para nao cobrir o painel.
+  view.setVisible(!overlayOpen)
+  view.setBounds(rect)
+}
+
+// ---------- layout ----------
+
+const GAP = 6
+
+function layoutRects(visible: Account[]): Map<string, Rect> {
+  const rects = new Map<string, Rect>()
+  const n = visible.length
+  if (n === 0 || stage.width < 10 || stage.height < 10) return rects
+  const { x, y, width, height } = stage
+
+  const cell = (col: number, row: number, cols: number, rows: number, spanCols = 1): Rect => {
+    const cellW = (width - GAP * (cols + 1)) / cols
+    const cellH = (height - GAP * (rows + 1)) / rows
+    return {
+      x: Math.round(x + GAP + col * (cellW + GAP)),
+      y: Math.round(y + GAP + row * (cellH + GAP)),
+      width: Math.round(cellW * spanCols + GAP * (spanCols - 1)),
+      height: Math.round(cellH),
+    }
+  }
+
+  if (layout === 'single') {
+    const only = visible.find((a) => a.id === activeId) ?? visible[0]
+    rects.set(only.id, cell(0, 0, 1, 1))
+    return rects
+  }
+
+  if (layout === 'spotlight' && n > 1) {
+    const main = visible.find((a) => a.id === activeId) ?? visible[0]
+    const side = visible.filter((a) => a.id !== main.id)
+    const sideWidth = Math.round((width - GAP * 3) * 0.32)
+    rects.set(main.id, {
+      x: Math.round(x + GAP),
+      y: Math.round(y + GAP),
+      width: Math.round(width - sideWidth - GAP * 3),
+      height: Math.round(height - GAP * 2),
+    })
+    const sideH = (height - GAP * (side.length + 1)) / side.length
+    side.forEach((account, index) => {
+      rects.set(account.id, {
+        x: Math.round(x + width - sideWidth - GAP),
+        y: Math.round(y + GAP + index * (sideH + GAP)),
+        width: sideWidth,
+        height: Math.round(sideH),
+      })
+    })
+    return rects
+  }
+
+  const cols = n <= 1 ? 1 : 2
+  const rows = Math.ceil(n / cols)
+  visible.forEach((account, index) => {
+    const row = Math.floor(index / cols)
+    const col = index % cols
+    const itemsInRow = Math.min(cols, n - row * cols)
+    if (itemsInRow === 1 && cols > 1) {
+      rects.set(account.id, cell(0, row, 1, rows, cols))
+    } else {
+      rects.set(account.id, cell(col, row, cols, rows))
+    }
+  })
+  return rects
+}
+
+function placeViews(): void {
+  if (!win) return
+  const visible = accounts.filter((a) => a.running)
+  const rects = layoutRects(visible)
+  for (const account of accounts) {
+    const rt = runtimes.get(account.id)
+    if (!rt) continue
+    const rect = rects.get(account.id)
+    if (rect) showView(rt.view, rect)
+    else hideView(rt.view, { x: stage.x, y: stage.y, width: 0, height: 0 })
+  }
+}
+
+function focusAccount(id: string): void {
+  const account = accounts.find((a) => a.id === id)
+  if (!account) return
+  if (!account.running) {
+    account.running = true
+    const rt = runtimes.get(account.id)
+    if (rt) void rt.view.webContents.loadURL(GAME_URL)
+    saveState()
+  }
+  activeId = id
+  placeViews()
+  runtimes.get(id)?.view.webContents.focus()
+  publish()
+}
+
+function cycleLayout(): void {
+  layout = layout === 'grid' ? 'spotlight' : layout === 'spotlight' ? 'single' : 'grid'
+  saveState()
+  placeViews()
+  publish()
+}
+
+// ---------- IPC ----------
+
+function addAccount(): Account | null {
+  if (accounts.length >= MAX_ACCOUNTS) return null
+  const account: Account = {
+    id: randomUUID().slice(0, 8),
+    label: `Conta ${accounts.length + 1}`,
+    autoName: true,
+    muted: false,
+    zoom: 1,
+    running: true,
+    selectors: { gold: '', xp: '' },
+    lives: [],
+    livesOn: false,
+    proxy: '',
+  }
+  accounts.push(account)
+  attach(account)
+  activeId = account.id
+  saveState()
+  placeViews()
+  publish()
+  return account
+}
+
+function removeAccount(id: string): void {
+  forgetGameTokens(id)
+  detach(id)
+  accounts = accounts.filter((a) => a.id !== id)
+  if (activeId === id) activeId = accounts[0]?.id ?? null
+  if (mainId === id) mainId = null
+  saveState()
+  placeViews()
+  publish()
+}
+
+function moveAccount(id: string, beforeId: string | null): void {
+  const index = accounts.findIndex((a) => a.id === id)
+  if (index < 0) return
+  const [moved] = accounts.splice(index, 1)
+  if (beforeId === null) {
+    accounts.push(moved)
+  } else {
+    const target = accounts.findIndex((a) => a.id === beforeId)
+    if (target < 0) accounts.push(moved)
+    else accounts.splice(target, 0, moved)
+  }
+  saveState()
+  placeViews()
+  publish()
+}
+
+function updateAccount(id: string, patch: Partial<Account>): void {
+  const account = accounts.find((a) => a.id === id)
+  if (!account) return
+  if (typeof patch.label === 'string' && patch.label.trim()) {
+    account.label = patch.label.trim().slice(0, 40)
+    // Nome escolhido a mao nao e trocado pelo nome do personagem.
+    account.autoName = false
+  }
+  if (typeof patch.muted === 'boolean') {
+    account.muted = patch.muted
+    runtimes.get(id)?.view.webContents.setAudioMuted(patch.muted)
+  }
+  if (typeof patch.zoom === 'number') {
+    account.zoom = Math.min(2, Math.max(0.5, Math.round(patch.zoom * 10) / 10))
+    runtimes.get(id)?.view.webContents.setZoomFactor(account.zoom)
+  }
+  if (typeof patch.proxy === 'string') {
+    account.proxy = patch.proxy.trim()
+    const ses = session.fromPartition(partitionOf(account))
+    void ses.setProxy({ proxyRules: account.proxy || 'direct://' }).catch(() => {})
+  }
+  if (patch.selectors && typeof patch.selectors === 'object') {
+    const next = patch.selectors as { gold?: unknown; xp?: unknown }
+    account.selectors = {
+      gold: typeof next.gold === 'string' ? next.gold.trim() : account.selectors.gold,
+      xp: typeof next.xp === 'string' ? next.xp.trim() : account.selectors.xp,
+    }
+    huds.delete(account.id)
+  }
+  if (typeof patch.running === 'boolean' && patch.running !== account.running) {
+    account.running = patch.running
+    const rt = runtimes.get(id)
+    if (rt && !patch.running) {
+      setStatus(account, 'stopped')
+      if (rt.timer) clearTimeout(rt.timer)
+      void rt.view.webContents.loadURL('about:blank')
+    }
+    if (rt && patch.running) void rt.view.webContents.loadURL(GAME_URL)
+  }
+  saveState()
+  placeViews()
+  publish()
+}
+
+async function clearSession(id: string): Promise<void> {
+  const account = accounts.find((a) => a.id === id)
+  if (!account) return
+  const ses = session.fromPartition(partitionOf(account))
+  await ses.clearStorageData()
+  await ses.clearCache()
+  forgetGameTokens(id)
+  hunts.delete(id)
+  huds.delete(id)
+  sendToRendererLog(`Sessao da ${account.label} apagada`)
+  const rt = runtimes.get(id)
+  if (rt) void rt.view.webContents.loadURL(GAME_URL)
+  publish()
+}
+
+function sendToRendererLog(message: string): void {
+  win?.webContents.send('app:log', message)
+}
+
+function startKeepAwake(): void {
+  if (keepAwakeId === null) keepAwakeId = powerSaveBlocker.start('prevent-app-suspension')
+}
+
+function stopKeepAwake(): void {
+  if (keepAwakeId !== null && powerSaveBlocker.isStarted(keepAwakeId)) {
+    powerSaveBlocker.stop(keepAwakeId)
+  }
+  keepAwakeId = null
+}
+
+function registerIpc(): void {
+  ipcMain.handle('state:get', () => snapshot())
+  ipcMain.handle('account:add', () => {
+    const account = addAccount()
+    return account ? { ok: true, id: account.id } : { ok: false, error: `Limite de ${MAX_ACCOUNTS} contas.` }
+  })
+  ipcMain.handle('account:remove', (_event, id: string) => removeAccount(id))
+  ipcMain.handle('account:move', (_event, payload: { id: string; beforeId: string | null }) => {
+    if (typeof payload?.id !== 'string') return snapshot()
+    moveAccount(payload.id, typeof payload.beforeId === 'string' ? payload.beforeId : null)
+    return snapshot()
+  })
+  ipcMain.handle('account:update', (_event, payload: { id: string; patch: Partial<Account> }) => {
+    updateAccount(payload.id, payload.patch)
+    return snapshot()
+  })
+  ipcMain.handle('account:reload', (_event, id: string) => {
+    const rt = runtimes.get(id)
+    if (rt) void rt.view.webContents.loadURL(GAME_URL)
+  })
+  ipcMain.handle('account:reload-all', () => {
+    for (const [id, rt] of runtimes) {
+      const account = accounts.find((a) => a.id === id)
+      if (account?.running) void rt.view.webContents.loadURL(GAME_URL)
+    }
+  })
+  ipcMain.handle('account:clear-session', (_event, id: string) => clearSession(id))
+  ipcMain.handle('account:focus', (_event, id: string) => focusAccount(id))
+  ipcMain.handle('layout:set', (_event, mode: LayoutMode) => {
+    if (mode === 'grid' || mode === 'spotlight' || mode === 'single') {
+      layout = mode
+      saveState()
+      placeViews()
+      publish()
+    }
+    return snapshot()
+  })
+  ipcMain.handle('sidebar:position', (_event, value: SidebarPosition) => {
+    if (value === 'left' || value === 'right' || value === 'top' || value === 'bottom') {
+      sidebarPosition = value
+      saveState()
+      publish()
+    }
+    return snapshot()
+  })
+  ipcMain.handle('sidebar:compact', (_event, value: boolean) => {
+    compact = Boolean(value)
+    saveState()
+    publish()
+    return snapshot()
+  })
+  ipcMain.handle('alerts:set', (_event, patch: Partial<AlertSettings>) => {
+    alerts = {
+      potions: intOrZero(patch?.potions, alerts.potions),
+      balls: intOrZero(patch?.balls, alerts.balls),
+      mode:
+        patch?.mode === 'painel' || patch?.mode === 'notificacao' || patch?.mode === 'ambos'
+          ? patch.mode
+          : alerts.mode,
+    }
+    saveState()
+    publish()
+    return snapshot()
+  })
+  ipcMain.on('stage:set', (_event, rect: Rect) => {
+    stage.x = Math.round(rect.x)
+    stage.y = Math.round(rect.y)
+    stage.width = Math.round(rect.width)
+    stage.height = Math.round(rect.height)
+    placeViews()
+    placeLives()
+  })
+  ipcMain.handle('app:keepawake', (_event, on: boolean) => {
+    if (on) startKeepAwake()
+    else stopKeepAwake()
+    publish()
+    return snapshot()
+  })
+  ipcMain.handle('account:diagnose', async (_event, id: string) => {
+    const account = accounts.find((item) => item.id === id)
+    const rt = runtimes.get(id)
+    if (!account || !rt) return { ok: false, error: 'Conta nao encontrada' }
+    try {
+      const result = await rt.view.webContents.executeJavaScript(
+        readerScriptFor({ gold: account.selectors.gold, xp: account.selectors.xp, debug: true }),
+      )
+      const file = path.join(app.getPath('temp'), 'poke-idle-hud-' + id + '.txt')
+      fs.writeFileSync(
+        file,
+        JSON.stringify({ conta: account.label, url: rt.view.webContents.getURL(), ...result }, null, 2),
+        'utf8',
+      )
+      shell.showItemInFolder(file)
+      return { ok: true, file }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+  ipcMain.handle(
+    'lives:set',
+    (_event, payload: { id?: unknown; lives?: unknown; on?: unknown }) => {
+      const account = accounts.find((item) => item.id === payload?.id)
+      if (!account) return snapshot()
+      if (Array.isArray(payload.lives)) {
+        const seen = new Set<string>()
+        const next: LiveRef[] = []
+        for (const raw of payload.lives) {
+          const ref = parseLive(raw)
+          if (!ref) continue
+          const key = ref.platform + '|' + ref.login
+          if (seen.has(key)) continue
+          seen.add(key)
+          next.push(ref)
+        }
+        account.lives = next.slice(0, MAX_LIVES)
+      }
+      if (typeof payload.on === 'boolean') account.livesOn = payload.on
+      if (account.lives.length === 0) account.livesOn = false
+      saveState()
+      syncLives(account)
+      void refreshLiveInfo(account)
+      return snapshot()
+    },
+  )
+  ipcMain.handle('lives:partners', async (_event, id: string) => {
+    const account = accounts.find((item) => item.id === id)
+    if (!account) return { error: 'Conta nao encontrada' }
+    try {
+      return await readPartners(account)
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : String(error) }
+    }
+  })
+  ipcMain.handle('lives:auto', (_event, on: boolean) => {
+    autoBonus = Boolean(on)
+    saveState()
+    if (autoBonus) {
+      if (!mainId) mainId = pickMain()?.id ?? null
+      startAutoBonus()
+      void applyAutoBonus()
+    } else if (autoTimer) {
+      clearInterval(autoTimer)
+      autoTimer = null
+    }
+    publish()
+    return snapshot()
+  })
+  ipcMain.handle('lives:main', (_event, id: string) => {
+    if (!accounts.some((item) => item.id === id)) return snapshot()
+    // So uma conta abre lives no auto bonus: a anterior fecha as dela.
+    const previous = accounts.find((item) => item.id === mainId)
+    if (previous && previous.id !== id && previous.livesOn) {
+      previous.livesOn = false
+      syncLives(previous)
+    }
+    mainId = id
+    saveState()
+    if (autoBonus) void applyAutoBonus()
+    publish()
+    return snapshot()
+  })
+  ipcMain.handle('lives:login', (_event, payload: { id: string; platform: string }) => {
+    const account = accounts.find((item) => item.id === payload?.id)
+    if (!account) return
+    openLiveLogin(account, payload.platform === 'kick' ? 'kick' : 'twitch')
+  })
+  ipcMain.handle('lives:mosaic', (_event, open: boolean) => {
+    setMosaic(Boolean(open))
+    return snapshot()
+  })
+  ipcMain.handle('lives:refresh', async (_event, id: string) => {
+    const account = accounts.find((item) => item.id === id)
+    if (account) await refreshLiveInfo(account)
+    for (const rt of liveViews.values()) {
+      if (!account || rt.accountId === account.id) {
+        void rt.view.webContents.loadURL(LIVE_URL[rt.platform] + rt.login)
+      }
+    }
+    return snapshot()
+  })
+  ipcMain.handle('app:metrics', () => collectMetrics())
+  ipcMain.handle('app:check-update', async () => {
+    const url = process.env.PIM_UPDATE_URL
+    if (!url) return { ok: false, error: 'PIM_UPDATE_URL nao definido' }
+    try {
+      const response = await net.fetch(url)
+      if (!response.ok) return { ok: false, error: 'HTTP ' + response.status }
+      const data = (await response.json()) as { version?: string; url?: string }
+      const current = '0.1.0'
+      if (data.version && data.version !== current) {
+        return { ok: true, available: true, version: data.version, url: data.url || '' }
+      }
+      return { ok: true, available: false, version: data.version || current }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+  ipcMain.handle('stats:history', (_event, id: string) => {
+    const cutoff = Date.now() - 24 * 60 * 60_000
+    return statsHistory.filter((s) => s.id === id && s.t >= cutoff)
+  })
+  ipcMain.handle('app:open-data-folder', () => shell.openPath(app.getPath('userData')))
+  ipcMain.handle('app:export-config', async () => {
+    const result = await dialog.showSaveDialog(win!, { defaultPath: 'poke-idle-manager-backup.json', filters: [{ name: 'JSON', extensions: ['json'] }] })
+    if (result.canceled || !result.filePath) return { ok: false }
+    try {
+      flushState()
+      fs.copyFileSync(dataFile('accounts.json'), result.filePath)
+      return { ok: true, file: result.filePath }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+  ipcMain.handle('app:import-config', async () => {
+    const result = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: 'JSON', extensions: ['json'] }] })
+    if (result.canceled || !result.filePaths.length) return { ok: false }
+    try {
+      const raw = fs.readFileSync(result.filePaths[0], 'utf8')
+      JSON.parse(raw)
+      fs.writeFileSync(dataFile('accounts.json'), raw, 'utf8')
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+  ipcMain.handle('app:quit', () => {
+    void quitApp()
+  })
+  ipcMain.handle('app:open-external', (_event, url: string) => {
+    if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return { ok: false }
+    void shell.openExternal(url)
+    return { ok: true }
+  })
+  ipcMain.handle('stage:overlay', (_event, open: boolean) => {
+    setOverlay(Boolean(open))
+    return true
+  })
+  ipcMain.handle('mellowtel:status', () => ({
+    available: Boolean(mellowtel),
+    optIn: Boolean(mellowtel && mellowtel.getOptInStatus()),
+  }))
+  ipcMain.handle('mellowtel:toggleSupport', async () => {
+    if (!mellowtel) return { ok: false, error: 'Sem chave MELLOWTEL_KEY configurada.' }
+    try {
+      if (mellowtel.getOptInStatus()) {
+        await mellowtel.optOut()
+        return { ok: true, optIn: false }
+      }
+      // O guia pede consentimento explicito antes de ligar o compartilhamento.
+      // O SDK devolve undefined quando o usuario ja respondeu antes, entao o
+      // resultado so bloqueia quando a resposta desta vez foi negativa.
+      if (!win || win.isDestroyed()) return { ok: false, error: 'Janela indisponivel.' }
+      const decision = await mellowtel.requestConsent(
+        win,
+        'Apoiar o app e manter os recursos gratuitos',
+      )
+      if (decision === false) return { ok: true, optIn: false }
+      await mellowtel.optIn()
+      await mellowtel.init()
+      return { ok: true, optIn: Boolean(mellowtel.getOptInStatus()) }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+}
+
+// Liga o SDK quando existe chave. Sem chave o apoio fica desligado.
+function startMellowtel(): void {
+  const key = (process.env.MELLOWTEL_KEY || '').trim()
+  if (!key) {
+    console.warn('MELLOWTEL_KEY ausente: apoio por banda desligado.')
+    mellowtel = null
+    return
+  }
+  try {
+    mellowtel = new Mellowtel(key, { disableLogs: false })
+    if (mellowtel.getOptInStatus()) void mellowtel.init()
+  } catch (error) {
+    console.error('Falha ao iniciar Mellowtel', error)
+    mellowtel = null
+  }
+}
+
+// Esconde as views do jogo e das lives enquanto um modal do painel esta aberto.
+// Views nativas ficam por cima do HTML; sem isso o modal fica coberto.
+function setOverlay(open: boolean): void {
+  overlayOpen = open
+  if (!win) return
+  if (open) {
+    for (const rt of runtimes.values()) rt.view.setVisible(false)
+    for (const rt of liveViews.values()) rt.view.setVisible(false)
+    return
+  }
+  placeViews()
+  placeLives()
+  // As lives ficam visiveis de novo (atras do jogo ou na frente, no mosaico).
+  for (const rt of liveViews.values()) rt.view.setVisible(true)
+  applyLiveOrder()
+}
+
+// ---------- lives oficiais (Twitch e Kick) ----------
+// A conta assiste as lives numa janela separada. O player fica fora da vista
+// (a janela so aparece no mosaico), mas o chat fica carregado na pagina do
+// canal, que e o que o jogo procura.
+
+interface LiveInfo {
+  linked: { twitch: boolean; kick: boolean }
+  coins: number
+  todaySeconds: number
+  capSeconds: number
+  seasonSeconds: number
+  watching: string[]
+  family: string | null
+  error: string
+  at: number
+}
+
+interface LiveRuntime {
+  view: WebContentsView
+  accountId: string
+  platform: LivePlatform
+  login: string
+  url: string
+}
+
+interface PartnerInfo {
+  platform: LivePlatform
+  login: string
+  name: string
+  live: boolean
+  viewers: number
+  // Selo de bonus do jogo (BONUS ATIVADO): so essas lives contam.
+  bonus: boolean
+  // As 2 lives no topo da lista do jogo (moldura dourada): pagam bonus extra.
+  featured: boolean
+}
+
+const liveInfo = new Map<string, LiveInfo>()
+const liveViews = new Map<string, LiveRuntime>()
+let mosaicOpen = false
+// Auto bonus: a conta principal abre as lives com maior bonus e o app vigia o
+// bonus de cast. Ligado pelo usuario no painel de Lives.
+let autoBonus = false
+let mainId: string | null = null
+let autoTimer: NodeJS.Timeout | null = null
+
+const LIVE_URL: Record<LivePlatform, string> = {
+  twitch: 'https://www.twitch.tv/',
+  kick: 'https://kick.com/',
+}
+
+function parseLive(raw: unknown): LiveRef | null {
+  const item = raw as { platform?: unknown; login?: unknown }
+  const platform: LivePlatform | null =
+    item?.platform === 'kick' ? 'kick' : item?.platform === 'twitch' ? 'twitch' : null
+  const login = typeof item?.login === 'string' ? item.login.trim().toLowerCase() : ''
+  if (!platform || !/^[a-z0-9_]{2,30}$/.test(login)) return null
+  return { platform, login }
+}
+
+function liveKey(accountId: string, ref: LiveRef): string {
+  return accountId + '|' + ref.platform + '|' + ref.login
+}
+
+// Cada conta tem a propria sessao na Twitch e na Kick. O login e feito uma vez.
+function livePartition(accountId: string, platform: LivePlatform): string {
+  return 'persist:poke-live-' + accountId + '-' + platform
+}
+
+// ---------- leitura do bonus e das moedas (somente leitura) ----------
+
+function accountToken(id: string): string {
+  try {
+    const raw = JSON.parse(fs.readFileSync(tokenFile(id), 'utf8'))
+    return typeof raw?.accessToken === 'string' ? raw.accessToken : ''
+  } catch {
+    return ''
+  }
+}
+
+async function liveRequest(id: string, route: string): Promise<Record<string, any>> {
+  const token = accountToken(id)
+  if (!token) throw new Error('sem sessao do jogo salva')
+  const response = await net.fetch('https://poke.idleworld.online/api/live-store' + route, {
+    headers: { authorization: 'Bearer ' + token },
+  })
+  if (!response.ok) throw new Error('HTTP ' + response.status)
+  return (await response.json()) as Record<string, any>
+}
+
+async function refreshLiveInfo(account: Account): Promise<void> {
+  const previous = liveInfo.get(account.id)
+  try {
+    const data = await liveRequest(account.id, '')
+    liveInfo.set(account.id, {
+      linked: { twitch: Boolean(data?.accounts?.twitch), kick: Boolean(data?.accounts?.kick) },
+      coins: Number(data?.wallet?.coins) || 0,
+      todaySeconds: Number(data?.rules?.todaySeconds) || 0,
+      capSeconds: Number(data?.rules?.dailyCapSeconds) || 0,
+      seasonSeconds: Number(data?.wallet?.seasonWatchSeconds) || 0,
+      watching: Array.isArray(data?.watching?.me) ? data.watching.me.map(String) : [],
+      family: typeof data?.family?.name === 'string' ? data.family.name : null,
+      error: '',
+      at: Date.now(),
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    liveInfo.set(account.id, {
+      linked: previous?.linked ?? { twitch: false, kick: false },
+      coins: previous?.coins ?? 0,
+      todaySeconds: previous?.todaySeconds ?? 0,
+      capSeconds: previous?.capSeconds ?? 0,
+      seasonSeconds: previous?.seasonSeconds ?? 0,
+      watching: previous?.watching ?? [],
+      family: previous?.family ?? null,
+      error: message,
+      at: Date.now(),
+    })
+  }
+  publish()
+}
+
+// ---------- janela das lives ----------
+// A live fica na propria janela do app, embaixo do jogo. Se a view sumisse da
+// tela (janela escondida), a Twitch pausava o video e o tempo nao contava.
+
+function placeLives(): void {
+  if (!win) return
+  const views = [...liveViews.values()]
+  if (views.length === 0) return
+  const n = views.length
+  const cols = n <= 1 ? 1 : n <= 4 ? 2 : 3
+  const rows = Math.ceil(n / cols)
+  const gap = 4
+  const cellW = Math.floor((stage.width - gap * (cols + 1)) / cols)
+  const cellH = Math.floor((stage.height - gap * (rows + 1)) / rows)
+  views.forEach((rt, index) => {
+    const col = index % cols
+    const row = Math.floor(index / cols)
+    rt.view.setBounds({
+      x: stage.x + gap + col * (cellW + gap),
+      y: stage.y + gap + row * (cellH + gap),
+      width: Math.max(0, cellW),
+      height: Math.max(0, cellH),
+    })
+  })
+}
+
+// Quem fica na frente: o jogo ou as lives. O mosaico bota as lives na frente.
+function applyLiveOrder(): void {
+  if (!win) return
+  const target = mosaicOpen
+    ? [...liveViews.values()].map((rt) => rt.view)
+    : accounts.map((account) => runtimes.get(account.id)?.view).filter(Boolean)
+  for (const view of target) {
+    if (!view) continue
+    try {
+      win.contentView.removeChildView(view)
+      win.contentView.addChildView(view)
+    } catch {
+      // A view ja saiu.
+    }
+  }
+  // Reordenar nao pode mostrar as lives por cima de um modal aberto.
+  if (overlayOpen) for (const rt of liveViews.values()) rt.view.setVisible(false)
+}
+
+function attachLive(account: Account, ref: LiveRef): void {
+  const key = liveKey(account.id, ref)
+  if (liveViews.has(key) || !win) return
+  const partition = livePartition(account.id, ref.platform)
+  session.fromPartition(partition).setUserAgent(chromeUserAgent())
+  const view = new WebContentsView({
+    webPreferences: {
+      partition,
+      contextIsolation: true,
+      sandbox: true,
+      backgroundThrottling: true,
+      spellcheck: false,
+    },
+  })
+  const wc = view.webContents
+  wc.setAudioMuted(true)
+  // Zoom menor: menos pixels para pintar e menos memoria de textura.
+  wc.setZoomFactor(0.5)
+  wc.setWindowOpenHandler(() => ({ action: 'deny' }))
+  const rt: LiveRuntime = { view, accountId: account.id, platform: ref.platform, login: ref.login, url: '' }
+  liveViews.set(key, rt)
+  wc.on('did-finish-load', () => {
+    rt.url = wc.getURL()
+    publish()
+  })
+  wc.on('did-fail-load', (_event, code, _desc, _url, isMainFrame) => {
+    if (!isMainFrame || code === -3) return
+    setTimeout(() => {
+      if (!liveViews.has(key)) return
+      void wc.loadURL(LIVE_URL[ref.platform] + ref.login)
+    }, 15000)
+  })
+  wc.on('render-process-gone', () => {
+    setTimeout(() => {
+      if (!liveViews.has(key)) return
+      void wc.loadURL(LIVE_URL[ref.platform] + ref.login)
+    }, 10000)
+  })
+  // Entra embaixo: o jogo fica por cima enquanto o mosaico esta fechado.
+  win.contentView.addChildView(view, 0)
+  void wc.loadURL(LIVE_URL[ref.platform] + ref.login)
+  placeLives()
+  applyLiveOrder()
+  // Live nova aberta pelo painel de Lives: nao pode cobrir o modal.
+  view.setVisible(!overlayOpen)
+}
+
+function closeLive(key: string): void {
+  const rt = liveViews.get(key)
+  if (!rt) return
+  liveViews.delete(key)
+  try {
+    if (win && !win.isDestroyed()) win.contentView.removeChildView(rt.view)
+  } catch {
+    // A view ja saiu.
+  }
+  try {
+    ;(rt.view.webContents as unknown as { close?: () => void }).close?.()
+  } catch {
+    // Segue sem a view.
+  }
+}
+
+function closeAccountLives(accountId: string): void {
+  for (const key of [...liveViews.keys()]) {
+    if (liveViews.get(key)?.accountId === accountId) closeLive(key)
+  }
+}
+
+// Deixa as lives abertas iguais ao que a conta escolheu e ao botao liga/desliga.
+function syncLives(account: Account): void {
+  const want = account.livesOn ? account.lives.slice(0, MAX_LIVES) : []
+  for (const [key, rt] of [...liveViews]) {
+    if (rt.accountId !== account.id) continue
+    if (want.some((ref) => liveKey(account.id, ref) === key)) continue
+    closeLive(key)
+  }
+  for (const ref of want) attachLive(account, ref)
+  // Sem nenhuma live aberta o mosaico nao tem o que mostrar.
+  if (mosaicOpen && liveViews.size === 0) mosaicOpen = false
+  placeLives()
+  applyLiveOrder()
+  publish()
+}
+
+function setMosaic(open: boolean): void {
+  mosaicOpen = open && liveViews.size > 0
+  placeLives()
+  applyLiveOrder()
+  publish()
+}
+
+// ---------- auto bonus (lives + cast) ----------
+
+// Streamers parceiros do app: abrem logo depois das lives em destaque.
+// Ex.: ['twitch:alguem', 'kick:outro']. Vazio = nenhum parceiro ainda.
+const APP_PARTNERS: string[] = []
+
+async function readPartners(account: Account): Promise<PartnerInfo[]> {
+  const data = await liveRequest(account.id, '/partners')
+  const list = Array.isArray(data?.partners) ? data.partners : []
+  // O jogo poe as 2 lives em destaque no topo da lista de cada plataforma.
+  let twitchTop = 0
+  let kickTop = 0
+  const result: PartnerInfo[] = []
+  for (const item of list as any[]) {
+    const platform: LivePlatform = item?.platform === 'kick' ? 'kick' : 'twitch'
+    const login = typeof item?.login === 'string' ? item.login.trim().toLowerCase() : ''
+    if (!/^[a-z0-9_]{2,30}$/.test(login)) continue
+    const live = Boolean(item?.live)
+    result.push({
+      platform,
+      login,
+      name: typeof item?.displayName === 'string' ? item.displayName : login,
+      live,
+      viewers: Number(item?.viewers) || 0,
+      bonus: Boolean(item?.bonusActive),
+      featured: live && (platform === 'kick' ? kickTop++ < 2 : twitchTop++ < 2),
+    })
+  }
+  return result
+}
+
+// A conta principal e a que esta vinculada a Twitch ou a Kick.
+function pickMain(): Account | null {
+  const chosen = accounts.find((a) => a.id === mainId)
+  if (chosen) return chosen
+  const linked = accounts.find((a) => {
+    const info = liveInfo.get(a.id)
+    return Boolean(info && (info.linked.twitch || info.linked.kick))
+  })
+  return linked ?? accounts[0] ?? null
+}
+
+// Prioridade dentro da plataforma: destaque, parceiro do app, menos viewers.
+function rankChannels(list: PartnerInfo[]): PartnerInfo[] {
+  const weight = (item: PartnerInfo): number => {
+    if (item.featured) return 0
+    if (APP_PARTNERS.includes(item.platform + ':' + item.login)) return 1
+    return 2
+  }
+  return list
+    .slice()
+    .sort((a, b) => weight(a) - weight(b) || a.viewers - b.viewers)
+}
+
+// O jogo soma as lives abertas de UMA plataforma por vez. Teste feito em
+// 14/12/2026: 5 lives da Twitch com as 2 em destaque deram 35%; sem elas, 25%;
+// 4 lives em Twitch e Kick deram 17,5%. Por isso so entra a plataforma que tem
+// mais lives valendo, e so a live ao vivo com o selo de bonus (BONUS ATIVADO).
+function rankedPlatform(list: PartnerInfo[]): PartnerInfo[] {
+  const live = list.filter((item) => item.live && item.bonus)
+  const twitch = rankChannels(live.filter((item) => item.platform === 'twitch'))
+  const kick = rankChannels(live.filter((item) => item.platform === 'kick'))
+  return twitch.length >= kick.length ? twitch : kick
+}
+
+// Abre as melhores lives na conta principal. Roda de tempos em tempos.
+let autoBusy = false
+let autoFailed = false
+
+async function applyAutoBonus(): Promise<void> {
+  if (!autoBonus || autoBusy) return
+  autoBusy = true
+  try {
+    // Sem nenhuma conta vinculada ainda: le o vinculo de todas antes de escolher.
+    const hasLinked = accounts.some((a) => {
+      const info = liveInfo.get(a.id)
+      return Boolean(info && (info.linked.twitch || info.linked.kick))
+    })
+    if (!mainId && !hasLinked) {
+      for (const account of accounts) await refreshLiveInfo(account)
+    }
+    const main = pickMain()
+    if (!main) return
+    if (mainId !== main.id) {
+      // Trocar a conta principal fecha as lives da anterior: so uma abre lives.
+      const previous = accounts.find((a) => a.id === mainId)
+      if (previous && previous.livesOn) {
+        previous.livesOn = false
+        syncLives(previous)
+      }
+      mainId = main.id
+      saveState()
+    }
+    const pool = rankedPlatform(await readPartners(main))
+    // O usuario pode desligar o auto bonus enquanto a leitura acontece.
+    if (!autoBonus) return
+    // Sem nenhuma live valida agora: mantem o que esta aberto.
+    if (pool.length === 0) return
+    const platform = pool[0].platform
+    const byLogin = new Map(pool.map((item) => [item.login, item]))
+    const isPriority = (login: string): boolean => {
+      const item = byLogin.get(login)
+      return Boolean(item && (item.featured || APP_PARTNERS.includes(platform + ':' + login)))
+    }
+    // Toda troca de canal reinicia o bonus no jogo, que leva minutos para ligar.
+    // Entao o que ja esta aberto e ainda vale fica como esta, mesmo que outro
+    // canal tenha menos viewers. So entram destaques e parceiros que faltam.
+    const best: LiveRef[] = main.lives
+      .filter((ref) => ref.platform === platform && byLogin.has(ref.login))
+      .slice(0, MAX_LIVES)
+    for (const item of pool) {
+      if (best.length >= MAX_LIVES) break
+      if (best.some((ref) => ref.login === item.login)) continue
+      best.push({ platform, login: item.login })
+    }
+    for (const item of pool) {
+      if (!isPriority(item.login)) continue
+      if (best.some((ref) => ref.login === item.login)) continue
+      const weak = best.findIndex((ref) => !isPriority(ref.login))
+      if (weak === -1) break
+      best[weak] = { platform, login: item.login }
+    }
+    // Compara sem depender da ordem: trocar a ordem nao muda o bonus.
+    const sameSet =
+      best.length === main.lives.length &&
+      best.every((ref) =>
+        main.lives.some((old) => old.platform === ref.platform && old.login === ref.login),
+      )
+    if (!sameSet || !main.livesOn) {
+      main.lives = best
+      main.livesOn = true
+      saveState()
+      syncLives(main)
+      void refreshLiveInfo(main)
+    }
+    autoFailed = false
+    publish()
+  } catch (error) {
+    // Sem sessao do jogo agora: avisa uma vez e tenta de novo no proximo ciclo.
+    if (!autoFailed) {
+      autoFailed = true
+      notify('Auto bônus: não consegui ler as lives do jogo. A conta principal precisa estar logada.')
+    }
+    void error
+  } finally {
+    autoBusy = false
+  }
+}
+
+function startAutoBonus(): void {
+  if (autoTimer) clearInterval(autoTimer)
+  autoTimer = setInterval(() => void applyAutoBonus(), 5 * 60_000)
+}
+
+// O cast de 10% e automatico no jogo. O app so avisa se ele cair.
+const castOff = new Map<string, number>()
+
+function checkCastBonus(account: Account): void {
+  if (!autoBonus) return
+  const hunt = hunts.get(account.id)
+  if (!hunt || !hunt.boostsSeen) return
+  if (hunt.boosts.some((boost) => boost.key === 'cast')) {
+    castOff.delete(account.id)
+    return
+  }
+  const at = castOff.get(account.id) ?? 0
+  if (Date.now() - at < 60 * 60_000) return
+  castOff.set(account.id, Date.now())
+  notify(`${account.label}: bônus de cast (10%) desligado. Abra o jogo nesta conta.`)
+}
+
+// Login da Twitch ou da Kick uma vez por conta. A sessao fica no computador.
+function openLiveLogin(account: Account, platform: LivePlatform): void {
+  const partition = livePartition(account.id, platform)
+  session.fromPartition(partition).setUserAgent(chromeUserAgent())
+  const loginWin = new BrowserWindow({
+    width: 1020,
+    height: 780,
+    title: platform === 'twitch' ? 'Entrar na Twitch' : 'Entrar na Kick',
+    backgroundColor: '#0a0d10',
+    webPreferences: { partition, contextIsolation: true, sandbox: true },
+  })
+  loginWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  void loginWin.loadURL(platform === 'twitch' ? 'https://www.twitch.tv/login' : 'https://kick.com/')
+}
+
+// ---------- janela ----------
+
+function createTray(): void {
+  try {
+    const icon = nativeImage.createFromPath(path.join(app.getAppPath(), 'src', 'assets', 'tray.png'))
+    tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon)
+  } catch {
+    tray = new Tray(nativeImage.createEmpty())
+  }
+  if (tray) {
+    tray.setToolTip('Poke Idle Manager')
+    const menu = Menu.buildFromTemplate([
+      { label: 'Mostrar', click: () => win?.show() },
+      { label: 'Sair', click: () => void quitApp() },
+    ])
+    tray.setContextMenu(menu)
+    tray.on('click', () => win?.show())
+  }
+}
+
+async function quitApp(): Promise<void> {
+  if (quitting) return
+  quitting = true
+  flushState()
+  saveHudCache()
+  await saveAllGameTokens()
+  globalShortcut.unregisterAll()
+  if (mellowtel) {
+    try {
+      await mellowtel.shutdown()
+    } catch {}
+  }
+  tray?.destroy()
+  tray = null
+  win?.destroy()
+  app.quit()
+}
+
+function createWindow(): void {
+  win = new BrowserWindow({
+    width: 1400,
+    height: 900,
+    minWidth: 900,
+    minHeight: 600,
+    show: false,
+    backgroundColor: '#0d1014',
+    title: 'Poke Idle Manager',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      sandbox: true,
+    },
+  })
+
+  // O app sempre abre maximizado. O usuario ainda pode restaurar a janela.
+  win.maximize()
+
+  if (isSmoke) {
+    win.webContents.on('console-message', (_event, level, message, line, source) => {
+      console.log('CONSOLE ' + level + ': ' + message + ' (' + source + ':' + line + ')')
+    })
+    win.webContents.on('preload-error', (_event, preloadPath, error) => {
+      console.log('PRELOAD ERROR ' + preloadPath + ': ' + String(error))
+    })
+  }
+
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'))
+  win.once('ready-to-show', () => {
+    if (isSmoke) return
+    win?.show()
+    // As lives so abrem com a janela na tela: com a pagina escondida a
+    // Twitch pausa o video e o tempo nao conta.
+    setTimeout(() => {
+      for (const account of accounts) {
+        if (account.livesOn) syncLives(account)
+        void refreshLiveInfo(account)
+      }
+      if (autoBonus) {
+        startAutoBonus()
+        void applyAutoBonus()
+      }
+    }, 600)
+  })
+  // Antes de fechar, guarda os tokens do jogo e o estado do painel.
+  // O botao fechar esconde na bandeja; Sair no menu da bandeja encerra de verdade.
+  let closing = false
+  win.on('close', (event) => {
+    if (quitting || closing) return
+    event.preventDefault()
+    win?.hide()
+  })
+  win.on('closed', () => {
+    win = null
+  })
+}
+
+function collectMetrics(): { game: { id: string; label: string; ram: number; cpu: number }[]; lives: { accountId: string; platform: string; login: string; ram: number; cpu: number }[]; total: { ram: number; cpu: number } } {
+  const metrics = app.getAppMetrics()
+  const game: { id: string; label: string; ram: number; cpu: number }[] = []
+  for (const account of accounts) {
+    const rt = runtimes.get(account.id)
+    if (!rt) continue
+    let pid = 0
+    try {
+      pid = rt.view.webContents.getOSProcessId()
+    } catch {
+      continue
+    }
+    const metric = metrics.find((m) => m.pid === pid)
+    game.push({
+      id: account.id,
+      label: account.label,
+      ram: metric ? Math.round(metric.memory.workingSetSize / 1024) : 0,
+      cpu: metric ? Math.round(metric.cpu.percentCPUUsage) : 0,
+    })
+  }
+  const lives: { accountId: string; platform: string; login: string; ram: number; cpu: number }[] = []
+  for (const rt of liveViews.values()) {
+    let pid = 0
+    try {
+      pid = rt.view.webContents.getOSProcessId()
+    } catch {
+      continue
+    }
+    const metric = metrics.find((m) => m.pid === pid)
+    lives.push({
+      accountId: rt.accountId,
+      platform: rt.platform,
+      login: rt.login,
+      ram: metric ? Math.round(metric.memory.workingSetSize / 1024) : 0,
+      cpu: metric ? Math.round(metric.cpu.percentCPUUsage) : 0,
+    })
+  }
+  const totalRam = [...game, ...lives].reduce((sum, item) => sum + item.ram, 0)
+  const totalCpu = [...game, ...lives].reduce((sum, item) => sum + item.cpu, 0)
+  return { game, lives, total: { ram: totalRam, cpu: totalCpu } }
+}
+
+function reportMetrics(): void {
+  if (!win || win.isDestroyed()) return
+  const data = collectMetrics()
+  console.log('METRICS ' + JSON.stringify(data))
+}
+
+function reportStats(): void {
+  if (!win || win.isDestroyed()) return
+  const data = collectMetrics()
+  const result: Record<string, { ram: number; cpu: number }> = {}
+  for (const g of data.game) result[g.id] = { ram: g.ram, cpu: g.cpu }
+  win.webContents.send('accounts:stats', result)
+}
+
+// A live precisa comecar a tocar sozinha, senao a Twitch nao conta a presenca.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
+
+if (process.env.PIM_DEBUG === '1') {
+  // Canal local para inspecionar a pagina durante o desenvolvimento.
+  app.commandLine.appendSwitch('remote-debugging-port', '9222')
+}
+
+app.whenReady().then(() => {
+  loadState()
+  loadHudCache()
+  loadStatsHistory()
+  void loadItemCatalog()
+  void loadCreatureCatalog()
+  registerSpriteProtocol()
+  registerIpc()
+  createWindow()
+  createTray()
+
+  // SDK de compartilhamento de banda (Mellowtel), conforme guia de integração.
+  startMellowtel()
+  try {
+    for (let i = 1; i <= 4; i++) {
+      globalShortcut.register('Control+Shift+' + i, () => {
+        const target = accounts[i - 1]
+        if (target) focusAccount(target.id)
+      })
+    }
+    globalShortcut.register('Control+Shift+M', () => setMosaic(!mosaicOpen))
+  } catch {
+    // Atalhos globais nao sao essenciais.
+  }
+  // Guarda os tokens do jogo de tempos em tempos, para nao perder a sessao.
+  setInterval(() => void saveAllGameTokens(), 30000)
+  setInterval(() => saveHudCache(), 60000)
+  setInterval(() => sampleStatsHistory(), 5 * 60_000)
+  // O bônus de live pode cair sem o jogo mandar um quadro novo.
+  setInterval(() => {
+    for (const account of accounts) {
+      if (account.running) checkStreamBonus(account)
+    }
+  }, 60_000)
+  startKeepAwake()
+  // Verifica contas travadas: sem quadro do jogo ha mais de 5 min, recarrega.
+  setInterval(() => {
+    const now = Date.now()
+    for (const account of accounts) {
+      if (!account.running) continue
+      const rt = runtimes.get(account.id)
+      if (!rt || rt.status === 'loading') continue
+      const last = lastActivity.get(account.id) || 0
+      if (last && now - last < 5 * 60_000) continue
+      // Evita recarregar contas que acabaram de abrir.
+      const good = lastGoodRead.get(account.id) || 0
+      if (good && now - good < 5 * 60_000) continue
+      const lr = lastReload.get(account.id) || 0
+      if (now - lr < 10 * 60_000) continue
+      // Nao recarrega mais de uma vez a cada 10 min.
+      lastReload.set(account.id, now)
+      notify(account.label + ': leitura parada ha mais de 5 min. Recarregando.')
+      void rt.view.webContents.loadURL(GAME_URL)
+    }
+  }, 60_000)
+  // Avisa se o HUD parou de ter ouro/XP por mais de 10 min (possivel atualizacao do jogo).
+  setInterval(() => {
+    const now = Date.now()
+    for (const account of accounts) {
+      if (!account.running) continue
+      const good = lastGoodRead.get(account.id) || 0
+      const last = lastActivity.get(account.id) || 0
+      if (!last) continue
+      if (good && now - good < 10 * 60_000) continue
+      if (now - last < 10 * 60_000) continue
+      notify(account.label + ': leitura do HUD parou. Talvez o jogo tenha mudado; use Sel. para ajustar.')
+    }
+  }, 10 * 60_000)
+  // Bonus e moedas da live sao lidos do jogo de tempos em tempos.
+  setTimeout(() => {
+    for (const account of accounts) void refreshLiveInfo(account)
+  }, 4000)
+  setInterval(() => {
+    for (const account of accounts) {
+      if (account.running) void refreshLiveInfo(account)
+    }
+  }, 60_000)
+
+  if (isSmokeReader) {
+    void (async () => {
+      const target = process.argv[process.argv.indexOf('--smoke-reader') + 1]
+      const probe = new BrowserWindow({ show: false, width: 800, height: 600 })
+      try {
+        await probe.loadFile(target)
+        const result = await probe.webContents.executeJavaScript(
+          readerScriptFor({ gold: '', xp: '', debug: true }),
+        )
+        console.log('READER ' + JSON.stringify(result))
+        app.exit(result && result.ok ? 0 : 1)
+      } catch (error) {
+        console.log('READER FAIL: ' + String(error))
+        app.exit(1)
+      }
+    })()
+    return
+  }
+
+  if (isSmokeHud) {
+    const account = addAccount()
+    const rt = account ? runtimes.get(account.id) : null
+    if (!rt) {
+      console.log('SMOKE HUD FAIL: conta nao criada')
+      app.exit(1)
+      return
+    }
+    const timer = setTimeout(() => {
+      console.log('SMOKE HUD FAIL: tempo esgotado')
+      app.exit(1)
+    }, 90000)
+    rt.view.webContents.once('did-finish-load', async () => {
+      clearTimeout(timer)
+      try {
+        const result = await rt.view.webContents.executeJavaScript(
+          readerScriptFor({ gold: '', xp: '', debug: true }),
+        )
+        console.log('SMOKE HUD ' + JSON.stringify(result).slice(0, 900))
+        app.exit(result && result.ok ? 0 : 1)
+      } catch (error) {
+        console.log('SMOKE HUD FAIL: ' + String(error))
+        app.exit(1)
+      }
+    })
+    return
+  }
+
+  if (isSmokeGame) {
+    const account = addAccount()
+    const rt = account ? runtimes.get(account.id) : null
+    if (!rt) {
+      console.log('SMOKE GAME FAIL: conta nao criada')
+      app.exit(1)
+      return
+    }
+    const timer = setTimeout(() => {
+      console.log('SMOKE GAME FAIL: tempo esgotado')
+      app.exit(1)
+    }, 90000)
+    rt.view.webContents.once('did-finish-load', () => {
+      clearTimeout(timer)
+      console.log('SMOKE GAME OK url=' + rt.view.webContents.getURL())
+      console.log('SMOKE GAME title=' + rt.view.webContents.getTitle())
+      console.log('SMOKE GAME status=' + rt.status)
+      app.exit(0)
+    })
+    return
+  }
+
+  if (isSmoke) {
+    win?.webContents.once('did-finish-load', async () => {
+      try {
+        const ok = await win!.webContents.executeJavaScript(
+          'Boolean(document.getElementById("stage")) && Boolean(window.api) && document.body.dataset.app === "ready"',
+        )
+        console.log(ok ? 'SMOKE OK' : 'SMOKE FAIL: interface ou preload ausente')
+        app.exit(ok ? 0 : 1)
+      } catch (err) {
+        console.log('SMOKE FAIL:', err)
+        app.exit(1)
+      }
+    })
+    return
+  }
+
+  for (const account of accounts) attach(account)
+  if (!accounts.find((a) => a.id === activeId)) activeId = accounts[0]?.id ?? null
+  placeViews()
+  setInterval(reportStats, 3000)
+  if (process.env.PIM_METRICS === '1') {
+    setInterval(reportMetrics, 5000)
+  }
+
+  app.on('activate', () => {
+    if (win) win.show()
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})
+
+app.on('before-quit', () => {
+  quitting = true
+  stopKeepAwake()
+})
