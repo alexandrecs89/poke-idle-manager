@@ -17,6 +17,7 @@ Toda ação é sua.
 - [Termos de uso](https://pokeidlemanager.com/termos.html)
 - [Privacidade e cookies](https://pokeidlemanager.com/privacidade.html)
 - [Guia para agentes de IA](https://pokeidlemanager.com/llms.txt)
+- [Código-fonte no GitHub](https://github.com/alexandrecs89/poke-idle-manager) — licença GPL-3.0
 
 ## O que você vê na tela
 

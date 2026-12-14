@@ -24,6 +24,8 @@
 - Endereço e telefone: o projeto é só online. Não tem endereço comercial nem
   telefone. O contato é por e-mail.
 - Perfil do criador na Twitch: https://www.twitch.tv/charles_zarde
+- Código-fonte: https://github.com/alexandrecs89/poke-idle-manager — licença
+  GPL-3.0. O nome e o ícone do projeto não entram na licença.
 
 ## Páginas
 
