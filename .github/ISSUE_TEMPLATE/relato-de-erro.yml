@@ -1,0 +1,93 @@
+name: Relato de erro
+description: Algo no Poke Idle Manager não funcionou como devia.
+title: "[Erro] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado pelo relato. Preencha os campos abaixo.
+
+        Antes de enviar, confira se a versão é a última:
+        https://pokeidlemanager.com/changelog
+
+        Não escreva e-mail, senha ou dado da sua conta do jogo. O app não precisa disso.
+
+  - type: input
+    id: versao-app
+    attributes:
+      label: Versão do app
+      description: O número está no nome do arquivo que você baixou, por exemplo PokeIdleManager-Setup-0.1.0.exe. Se não souber, escreva "não sei".
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tipo-arquivo
+    attributes:
+      label: Qual arquivo você usou
+      options:
+        - Instalador (Setup)
+        - Versão portátil (Portable)
+        - Não sei
+    validations:
+      required: true
+
+  - type: input
+    id: versao-windows
+    attributes:
+      label: Versão do Windows
+      description: Abra o menu Iniciar, digite "winver" e copie a linha "Versão".
+      placeholder: "Windows 11, versão 24H2 (build 26100)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para repetir
+      description: Escreva um passo por linha, na ordem. Comece pelo que você fez antes do erro.
+      placeholder: |
+        1. Abri o app.
+        2. Adicionei a conta 2.
+        3. Cliquei em "Atualizar".
+        4. O XP da conta 2 ficou em 0.
+    validations:
+      required: true
+
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava
+      placeholder: O XP da conta 2 devia mostrar o valor do jogo.
+    validations:
+      required: true
+
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu
+      description: Se apareceu mensagem de erro, copie o texto todo.
+      placeholder: A conta 2 mostrou 0 e a conta 1 mostrou o valor certo.
+    validations:
+      required: true
+
+  - type: textarea
+    id: print
+    attributes:
+      label: Captura de tela (opcional)
+      description: Arraste a imagem para cá. Apague nome de personagem ou dado que você não quer mostrar.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmacoes
+    attributes:
+      label: Confirmações
+      options:
+        - label: Uso a última versão publicada.
+          required: true
+        - label: Não escrevi senha nem e-mail do jogo neste relato.
+          required: true
+        - label: Li a página de segurança e este relato não é uma falha de segurança.
+          required: true
