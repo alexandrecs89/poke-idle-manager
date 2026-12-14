@@ -203,3 +203,98 @@ footer nav a:hover { color: var(--paper-2) !important; border-bottom-color: var(
   .hero h1 { font-size: 30px !important; }
   .nav-download { padding: 5px 9px !important; }
 }
+
+/* ------------------------------------------------------------ tema escuro */
+/* O mesmo desenho com a tinta invertida. O botão do topo troca o tema. */
+:root[data-tema="escuro"] {
+  --paper: #14110d;
+  --paper-2: #1c1813;
+  --paper-3: #241f19;
+  --ink: #efe7d8;
+  --ink-soft: #a79c88;
+  --brick: #d9604f;
+  --forest: #63c79b;
+  --amber: #e0a32b;
+  --line: #3b332a;
+  --line-ink: #efe7d8;
+
+  --bg: #14110d;
+  --panel: #1c1813;
+  --panel-2: #241f19;
+  --text: #efe7d8;
+  --muted: #a79c88;
+  --accent: #d9604f;
+  --red: #d9604f;
+  --green: #63c79b;
+}
+
+:root[data-tema="escuro"] footer {
+  background: #241f19 !important;
+  color: #cbbfa9 !important;
+  border-top: 2px solid var(--line-ink) !important;
+}
+:root[data-tema="escuro"] footer nav a { color: #cbbfa9 !important; }
+:root[data-tema="escuro"] .nav-download { background: var(--brick) !important; color: #14110d !important; }
+:root[data-tema="escuro"] .card,
+:root[data-tema="escuro"] .box,
+:root[data-tema="escuro"] .steps li { box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5); }
+:root[data-tema="escuro"] .shot img,
+:root[data-tema="escuro"] .mock { box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.55); }
+
+/* Botão de tema, injetado por /tema.js em todas as páginas. */
+.tema-btn {
+  font-family: "Arial Narrow", "Segoe UI", Arial, sans-serif;
+  font-size: 11px !important;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink) !important;
+  background: transparent;
+  border: 2px solid var(--ink);
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.tema-btn:hover { background: var(--ink); color: var(--paper) !important; }
+
+/* O mock do painel segue o app: papel, tinta e borda grossa. */
+.mock {
+  background: #f3ecdf !important;
+  border: 2px solid #17140f !important;
+  color: #17140f !important;
+}
+.mock-topbar { background: #fbf7ed !important; border-bottom: 2px solid #17140f !important; }
+.mock-brand strong { color: #17140f !important; }
+.mock-brand small { color: #574f3f !important; }
+.mock-tabs span { color: #574f3f !important; }
+.mock-tabs .on { background: #17140f !important; border-color: #17140f !important; color: #fbf7ed !important; }
+.mock-add { background: #b2352a !important; border: 2px solid #17140f !important; color: #fbf7ed !important; }
+.mock-body { background: #f3ecdf !important; }
+.mock-side { background: #fbf7ed !important; border-right: 2px solid #17140f !important; }
+.mock-side-title { color: #574f3f !important; }
+.mock-acct { background: #f3ecdf !important; border: 1.5px solid #17140f !important; border-radius: 0 !important; }
+.mock-acct.on { border-color: #b2352a !important; }
+.mock-head b { color: #17140f !important; }
+.mock-badge { border: 1.5px solid #b9800f !important; border-radius: 0 !important; color: #b9800f !important; }
+.mock-sub { color: #574f3f !important; }
+.mock-sub .ok { color: #1d5a44 !important; }
+.mock-row { color: #574f3f !important; }
+.mock-row b { color: #17140f !important; }
+.mock-row b.profit { color: #1d5a44 !important; }
+.mock-chips span { border: 1.5px solid #b9800f !important; border-radius: 0 !important; color: #b9800f !important; }
+.mock-acct-actions span {
+  background: #fbf7ed !important;
+  border: 1.5px solid #17140f !important;
+  border-radius: 0 !important;
+  color: #17140f !important;
+}
+.mock-stage { background: #eee4d2 !important; gap: 6px !important; }
+.mock-tile {
+  background: #fbf7ed !important;
+  border: 1.5px solid #17140f !important;
+  border-radius: 0 !important;
+  color: #574f3f !important;
+}
+.mock-tile.empty { border-style: dashed !important; color: #8b8266 !important; }
+.mock-ball { background: #b2352a !important; box-shadow: inset 0 0 0 3px #f3ecdf, 0 0 0 2px #17140f !important; }
+.mock-dot { background: #1d5a44 !important; }
+.mock-dot.idle { background: #a79c88 !important; }

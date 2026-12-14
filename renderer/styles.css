@@ -990,3 +990,324 @@ body[data-sidebar="bottom"] .card.drag-over-after {
   border-color: var(--accent);
   background: rgba(242, 201, 76, 0.12);
 }
+
+/* ==================================================================
+   Tema "manual de campo" — papel, tinta e duas cores de destaque.
+   Claro é o padrão; escuro usa os mesmos desenhos com a tinta invertida.
+   O botão de tema troca `data-tema` no <html>.
+   ================================================================== */
+
+:root,
+:root[data-tema="claro"] {
+  --papel: #f3ecdf;
+  --papel-2: #fbf7ed;
+  --papel-3: #eee4d2;
+  --tinta: #17140f;
+  --tinta-2: #574f3f;
+  --tijolo: #b2352a;
+  --mato: #1d5a44;
+  --ambar: #b9800f;
+  --linha-2: #d5c9b2;
+  --sombra: rgba(23, 20, 15, 0.16);
+}
+
+:root[data-tema="escuro"] {
+  --papel: #14110d;
+  --papel-2: #1c1813;
+  --papel-3: #241f19;
+  --tinta: #efe7d8;
+  --tinta-2: #a79c88;
+  --tijolo: #d9604f;
+  --mato: #63c79b;
+  --ambar: #e0a32b;
+  --linha-2: #3b332a;
+  --sombra: rgba(0, 0, 0, 0.5);
+}
+
+/* Nomes antigos passam a apontar para os tokens do tema. */
+:root {
+  --bg: var(--papel);
+  --panel: var(--papel-2);
+  --panel-2: var(--papel-3);
+  --line: var(--linha-2);
+  --text: var(--tinta);
+  --muted: var(--tinta-2);
+  --accent: var(--tijolo);
+  --ok: var(--mato);
+  --warn: var(--ambar);
+  --bad: var(--tijolo);
+  --info: var(--mato);
+}
+
+body {
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  font-size: 13px;
+}
+
+.brand strong,
+.sidebar-title,
+.card-name,
+.card-main,
+.affiliate-label,
+.rec-section,
+.modal-head,
+button,
+select,
+input {
+  font-family: "Arial Narrow", "Segoe UI", Arial, sans-serif;
+}
+
+.brand strong {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+}
+
+.brand small {
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  flex: none;
+}
+
+.topbar {
+  background: var(--papel-2);
+  border-bottom: 2px solid var(--tinta);
+  padding: 7px 12px;
+}
+
+/* Botões: canto reto, borda grossa e sombra dura. */
+button {
+  background: var(--papel-2);
+  color: var(--tinta);
+  border: 1.5px solid var(--tinta);
+  border-radius: 0;
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  padding: 4px 9px;
+  box-shadow: 2px 2px 0 var(--sombra);
+}
+
+button:hover:not(:disabled) {
+  background: var(--papel-3);
+  border-color: var(--tinta);
+}
+
+button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+button.primary {
+  background: var(--tijolo);
+  border-color: var(--tinta);
+  color: var(--papel-2);
+  text-transform: uppercase;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--tijolo);
+  filter: brightness(1.06);
+}
+
+button.on {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel-2);
+}
+
+.layouts {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 6px;
+  border-radius: 0;
+}
+
+.layouts button {
+  box-shadow: none;
+  border-color: var(--linha-2);
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.layouts button.active {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel-2);
+}
+
+input,
+select {
+  background: var(--papel-2);
+  color: var(--tinta);
+  border: 1.5px solid var(--linha-2);
+  border-radius: 0;
+  font-size: 12px;
+  padding: 3px 5px;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--tijolo);
+  outline-offset: 1px;
+}
+
+.sidebar {
+  background: var(--papel-2);
+  border-right: 2px solid var(--tinta);
+}
+
+.sidebar-title {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 800;
+  color: var(--tinta-2);
+}
+
+.sidebar-controls select {
+  background: var(--papel-2);
+  border: 1.5px solid var(--linha-2);
+  border-radius: 0;
+}
+
+.card {
+  background: var(--papel-2);
+  border: 1.5px solid var(--tinta);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--sombra);
+}
+
+.card.active {
+  border-color: var(--tijolo);
+  box-shadow: 3px 3px 0 rgba(178, 53, 42, 0.28);
+}
+
+.card-name {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 800;
+}
+
+.card-main {
+  border: 1.5px solid var(--ambar);
+  border-radius: 0;
+  color: var(--ambar);
+  font-weight: 800;
+}
+
+.card-status,
+.card-game,
+.card-live,
+.card-hud,
+.note,
+.rec-text,
+.affiliate-tag {
+  color: var(--tinta-2);
+}
+
+.resource-box,
+.affiliate-box,
+.rec-card {
+  background: var(--papel-2);
+  border: 1.5px solid var(--linha-2);
+  border-radius: 0;
+  color: var(--tinta-2);
+}
+
+.affiliate-box {
+  background: var(--papel-3);
+  border-color: var(--tinta);
+}
+
+.rec-link {
+  background: transparent;
+  border-color: var(--tijolo);
+  color: var(--tijolo);
+  box-shadow: none;
+}
+
+.modal-box {
+  background: var(--papel-2);
+  border: 2px solid var(--tinta);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--sombra);
+}
+
+.modal-head {
+  border-bottom: 2px solid var(--tinta);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.stage {
+  background: var(--papel-3);
+}
+
+.stage-empty {
+  color: var(--tinta-2);
+}
+
+.stage-empty b {
+  color: var(--tinta);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.toast {
+  background: var(--tinta);
+  color: var(--papel-2);
+  border: 2px solid var(--tinta);
+  border-radius: 0;
+}
+
+#signup {
+  border-color: var(--ambar);
+  color: var(--tijolo);
+  text-transform: uppercase;
+}
+
+/* Caixas internas que ainda usavam fundo escuro fixo. */
+.alert-bar,
+.boost-chip,
+.live-chip,
+.card-hudbox {
+  background: var(--papel-3) !important;
+  border: 1.5px solid var(--linha-2) !important;
+  border-radius: 0 !important;
+}
+
+.boost-off {
+  background: var(--papel-3) !important;
+  border: 1.5px solid var(--ambar) !important;
+  border-radius: 0 !important;
+  color: var(--ambar) !important;
+}
+
+.boost-chip { color: var(--mato) !important; }
+
+.sidebar-controls select,
+.modal-row select,
+.modal-row input[type="text"] {
+  background: var(--papel-2) !important;
+  border: 1.5px solid var(--linha-2) !important;
+  border-radius: 0 !important;
+}
+
+.card-hud b,
+.card-hud strong {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.card-hud .neg,
+.card-hud .bad {
+  color: var(--tijolo) !important;
+}

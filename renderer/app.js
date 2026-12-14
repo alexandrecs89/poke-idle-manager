@@ -1097,4 +1097,35 @@ api.getState().then((state) => {
   render()
   document.body.dataset.app = 'ready'
 })
+
+// Tema claro/escuro. O site usa o mesmo desenho; aqui a escolha fica salva.
+const TEMA_CHAVE = 'pim:tema'
+function aplicarTema(tema) {
+  const escolhido = tema === 'escuro' ? 'escuro' : 'claro'
+  document.documentElement.dataset.tema = escolhido
+  const botao = el('theme-toggle')
+  if (botao) {
+    botao.textContent = escolhido === 'escuro' ? '☀' : '☾'
+    botao.title = escolhido === 'escuro' ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'
+  }
+}
+try {
+  const salvo = localStorage.getItem(TEMA_CHAVE)
+  const prefereEscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+  aplicarTema(salvo || (prefereEscuro ? 'escuro' : 'claro'))
+} catch {
+  aplicarTema('claro')
+}
+const botaoTema = el('theme-toggle')
+if (botaoTema) {
+  botaoTema.addEventListener('click', () => {
+    const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'
+    aplicarTema(novo)
+    try {
+      localStorage.setItem(TEMA_CHAVE, novo)
+    } catch {
+      // Sem armazenamento, a escolha vale só nesta sessão.
+    }
+  })
+}
 })()
