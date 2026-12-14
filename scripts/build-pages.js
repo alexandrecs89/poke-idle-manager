@@ -22,6 +22,7 @@ const webDir = path.resolve(__dirname, '..', 'web');
 const SITE = 'https://pokeidlemanager.com';
 const HOJE = '2026-12-14';
 const TWITCH = 'https://www.twitch.tv/charles_zarde';
+const REPO = 'https://github.com/alexandrecs89/poke-idle-manager';
 const EMAIL = 'contato@pokeidlemanager.com';
 
 const MENU = [
@@ -478,6 +479,17 @@ PAGINAS.push({
         O autor também joga. Por isso o app não clica, não captura e não faz nada no lugar do
         jogador: ele só organiza os números que o jogo já mostra. Toda ação no jogo é do
         jogador.
+      </p>
+
+      <h2>Código aberto</h2>
+      <p>
+        O código do app está público em
+        <a href="${REPO}" target="_blank" rel="noopener">github.com/alexandrecs89/poke-idle-manager</a>,
+        sob a licença GPL-3.0. Qualquer pessoa pode ler o código e conferir que o app só lê o jogo.
+      </p>
+      <p>
+        O nome e o ícone do projeto não entram na licença. Quem alterar o código e distribuir
+        precisa usar outro nome.
       </p>
 
       <h2>Onde acompanhar</h2>
