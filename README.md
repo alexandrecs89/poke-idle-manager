@@ -69,7 +69,7 @@ chave da Mellowtel no texto dos arquivos. Ele não mostra os valores.
 ```bash
 node scripts/build-downloads.js    # refaz web/downloads.json com versão, tamanho e SHA-256
 node scripts/preparar-release.js   # confere o SHA-256 e monta release-publico/
-gh release create v0.1.2 release-publico/* --title "0.1.2" --notes-file release-publico/NOTAS-DA-VERSAO.md
+gh release create v0.1.3 release-publico/* --title "0.1.3" --notes-file release-publico/NOTAS-DA-VERSAO.md
 ```
 
 A release leva os mesmos `.exe` do site, com o mesmo SHA-256. O script falha se
