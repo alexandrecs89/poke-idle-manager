@@ -1,0 +1,15 @@
+# Descoberta para agentes de IA: cartão do servidor MCP e catálogo do domínio.
+<IfModule mod_mime.c>
+  <FilesMatch "server-card\.json$">
+    ForceType application/mcp-server-card+json
+  </FilesMatch>
+  <FilesMatch "ai-catalog\.json$">
+    ForceType application/ai-catalog+json
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "*"
+      # Cache curto: o cartão muda junto com o servidor e precisa acompanhar.
+    Header set Cache-Control "public, no-cache"
+</IfModule>

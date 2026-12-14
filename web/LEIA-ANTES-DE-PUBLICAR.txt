@@ -1,0 +1,125 @@
+PUBLICAR NA HOSTINGER — passo a passo
+=====================================
+
+ZIPs prontos (pasta dist-web do projeto)
+----------------------------------------
+  dist-web/pokeidlemanager.com.zip                -> site completo (169 MB)
+  dist-web/pokeidlemanager.com-sem-downloads.zip  -> só HTML e textos (27 KB)
+  dist-web/downloads.zip                          -> só os 2 .exe (169 MB)
+
+Os arquivos dentro dos ZIPs ficam na raiz (index.html, .htaccess, downloads/).
+Extraia direto em public_html.
+
+Modo mais seguro (recomendado)
+------------------------------
+O gerenciador de arquivos da Hostinger pode recusar um upload de 169 MB.
+Faça em duas partes:
+1. Envie pokeidlemanager.com-sem-downloads.zip e use "Extrair".
+   Isso cria index.html, .htaccess, etc. em public_html.
+2. Envie downloads.zip e use "Extrair". Isso cria a pasta downloads/.
+3. Apague os dois .zip do servidor depois de extrair.
+
+Modo rapido (se o upload de 169 MB funcionar)
+---------------------------------------------
+1. Apague o index.html padrao da Hostinger em public_html, se existir.
+2. Envie pokeidlemanager.com.zip e use "Extrair".
+3. Apague o .zip do servidor.
+
+O que o site precisa ter em public_html
+---------------------------------------
+  index.html
+  privacidade.html
+  404.html
+  favicon.png
+  robots.txt
+  sitemap.xml
+  .htaccess            (arquivo oculto; ligue "mostrar arquivos ocultos")
+  sobre.html
+  contato.html
+  termos.html
+  index.md
+  sobre.md              (versao em Markdown do Sobre)
+  contato.md            (versao em Markdown do Contato)
+  llms.txt
+  downloads.json       (versao, tamanho e SHA-256 dos .exe)
+  guias.html            (indice dos guias)
+  requisitos.html
+  comparacao.html
+  changelog.html
+  autor.html
+  guia-4-contas.html
+  guia-xp.html
+  guia-bonus-live.html
+  guia-instalacao.html
+  guia-seguranca.html
+  en/                  (versao em ingles; pasta com index.html)
+  favicon.ico
+  apple-touch-icon.png
+  og-image.png
+  2fbaaa29737454c783918b3573138b96.txt   (chave do IndexNow; nao apague)
+  BingSiteAuth.xml     (validacao do Bing; nao apague)
+  mcp.php              (servidor MCP em /mcp; precisa de PHP ligado)
+  mcp-dados.json
+  server-card.json
+  .well-known/.htaccess
+  .well-known/ai-catalog.json
+  .well-known/mcp/server-card.json
+  downloads/
+    PokeIdleManager-Setup-0.1.0.exe
+    PokeIdleManager-Portable-0.1.0.exe
+
+5. Ligue "Mostrar arquivos ocultos" e confirme que o .htaccess subiu.
+6. Ative o SSL gratis em "Seguranca" > "SSL" e ligue "Forcar HTTPS".
+7. Rode node scripts/build-pages.js antes do envio, se o texto de alguma pagina mudou.
+
+Conferir depois de publicar
+---------------------------
+  https://pokeidlemanager.com/                    -> pagina inicial
+  https://pokeidlemanager.com/privacidade.html    -> privacidade
+  https://pokeidlemanager.com/sitemap.xml         -> sitemap
+  https://pokeidlemanager.com/qualquer-coisa      -> pagina 404
+  https://pokeidlemanager.com/mcp/server-card     -> cartao do servidor MCP
+  https://pokeidlemanager.com/mcp (POST JSON-RPC) -> servidor MCP
+  http://pokeidlemanager.com/                     -> deve ir para https
+
+Teste do download: o botao "Baixar instalador" deve baixar 84 MB.
+
+E-mail
+------
+O site usa contato@pokeidlemanager.com no rodape. Crie essa caixa em
+hPanel > E-mail antes de enviar os formularios de afiliado.
+
+Quando a versao do app mudar
+----------------------------
+1. Gere os instaladores em release/.
+2. Copie para web/downloads/ com o nome novo (troque 0.1.0).
+3. Atualize os links e o SHA-256 na pagina index.html.
+4. Rode node scripts/build-downloads.js (refaz downloads.json).
+5. Rode node scripts/indexnow.js (avisa o Bing que mudou).
+6. Gere os ZIPs de novo: node scripts/pack-web.js
+7. Rode node scripts/preparar-release.js e publique a release no GitHub.
+
+Repositorio publico (decisao do dono do projeto)
+------------------------------------------------
+O codigo pode ir para um repositorio publico. Quatro cuidados:
+
+1. NUNCA publique o .env. Ele tem a chave MELLOWTEL_KEY e o package.json copia
+   esse arquivo para dentro do .exe (extraResources). Rode antes de cada envio:
+     node scripts/check-publicacao.js
+   Ele confere o .gitignore, a lista do Git e procura a senha do FTP e a chave
+   da Mellowtel no texto dos arquivos. Nao mostra os valores.
+
+2. Licenca: GPL-3.0 (arquivo LICENSE). O nome e o icone NAO entram na licenca;
+   estao em TRADEMARCA.md. Quem alterar o codigo tem de usar outro nome.
+
+3. Apoio por banda (Mellowtel): ja esta declarado na pagina de privacidade,
+   no llms.txt, no index.md e no box de download da pagina inicial. Nao remova.
+
+4. Os .exe vao na release com o MESMO SHA-256 do site:
+     node scripts/preparar-release.js
+     gh release create v0.1.0 release-publico/* --title "0.1.0"
+       --notes-file release-publico/NOTAS-DA-VERSAO.md
+   O script falha se o SHA-256 de web/downloads/ nao bater com downloads.json.
+
+O .env e o deploy.env ficam no .gitignore. O projeto ainda nao tem .git:
+rode git init quando decidir publicar.

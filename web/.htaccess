@@ -1,0 +1,119 @@
+# Hostinger (Apache + LiteSpeed) — site do Poke Idle Manager
+
+Options -Indexes
+DirectoryIndex index.php index.html
+
+# Sempre HTTPS e sem "www", para um único endereço.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^(.*)$ https://pokeidlemanager.com/$1 [R=301,L]
+  RewriteCond %{HTTP_HOST} ^www\.pokeidlemanager\.com$ [NC]
+  RewriteRule ^(.*)$ https://pokeidlemanager.com/$1 [R=301,L]
+
+  # Leitura em Markdown, antes dos atalhos: [END] para o processamento.
+  # Só vale quando o cliente pede text/markdown e não aceita text/html.
+  RewriteCond %{HTTP_ACCEPT} text/markdown
+  RewriteCond %{HTTP_ACCEPT} !text/html
+  RewriteRule ^(about|sobre(\.html)?)/?$ sobre.md [E=SERVE_MARKDOWN:1,END]
+  RewriteCond %{HTTP_ACCEPT} text/markdown
+  RewriteCond %{HTTP_ACCEPT} !text/html
+  RewriteRule ^(contact|contato(\.html)?)/?$ contato.md [E=SERVE_MARKDOWN:1,END]
+  RewriteCond %{HTTP_ACCEPT} text/markdown
+  RewriteCond %{HTTP_ACCEPT} !text/html
+  RewriteRule ^$ index.md [E=SERVE_MARKDOWN:1,END]
+
+  # Endereços curtos em inglês para as páginas do projeto.
+  # O agente reconhece os atalhos; o visitante vê o texto em português, na mesma página.
+  RewriteRule ^about/?$ sobre.html [END]
+  RewriteRule ^contact/?$ contato.html [END]
+  RewriteRule ^terms/?$ termos.html [END]
+  RewriteRule ^privacy/?$ privacidade.html [END]
+  RewriteRule ^guides/?$ guias.html [END]
+  RewriteRule ^requirements/?$ requisitos.html [END]
+  RewriteRule ^comparison/?$ comparacao.html [END]
+  RewriteRule ^changelog/?$ changelog.html [END]
+  RewriteRule ^author/?$ autor.html [END]
+  RewriteRule ^guide/four-accounts/?$ guia-4-contas.html [END]
+  RewriteRule ^guide/xp-per-hour/?$ guia-xp.html [END]
+  RewriteRule ^guide/live-bonus/?$ guia-bonus-live.html [END]
+  RewriteRule ^guide/install/?$ guia-instalacao.html [END]
+  RewriteRule ^guide/read-only/?$ guia-seguranca.html [END]
+  RewriteRule ^en/?$ en/index.html [END]
+
+  # Servidor MCP: o endpoint fica em /mcp (arquivo mcp.php) e o cartão em /mcp/server-card.
+  # /mcp não é pasta, então o servidor não redireciona e não perde o POST.
+  RewriteRule ^mcp/?$ mcp.php [END]
+  RewriteRule ^mcp/server-card/?$ server-card.json [END]
+</IfModule>
+
+ErrorDocument 404 /404.html
+
+# Leitura em Markdown: um agente que pede só text/markdown recebe o .md da página.
+# A regra fica no bloco de rewrite acima, antes dos atalhos.
+# Navegador pede text/html e continua recebendo HTML, então a CDN nunca guarda
+# Markdown para quem quer HTML. A resposta em Markdown não entra em cache.
+<IfModule mod_headers.c>
+  Header set Vary "Accept" env=SERVE_MARKDOWN
+  Header set Cache-Control "no-store" env=SERVE_MARKDOWN
+</IfModule>
+
+# A versão em Markdown também está em /index.md, /sobre.md e /contato.md.
+
+# Aviso para agentes: existe um llms.txt e uma versão em Markdown.
+<IfModule mod_headers.c>
+  Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\""
+</IfModule>
+
+# Cartão do servidor MCP: tipo próprio e leitura por qualquer cliente.
+<IfModule mod_mime.c>
+  <FilesMatch "server-card\.json$">
+    ForceType application/mcp-server-card+json
+  </FilesMatch>
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "server-card\.json$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, no-cache"
+  </FilesMatch>
+</IfModule>
+
+# Tipo do instalador, para o navegador baixar em vez de abrir.
+<IfModule mod_mime.c>
+  AddType application/vnd.microsoft.portable-executable .exe
+  AddType image/png .png
+  AddType application/xml .xml
+  AddType text/markdown .md
+  AddType text/plain .txt
+</IfModule>
+
+# Compactação.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/xml
+</IfModule>
+
+# Cache. O HTML fica curto; imagens e arquivos ficam longos.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 5 minutes"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType application/vnd.microsoft.portable-executable "access plus 1 month"
+</IfModule>
+
+# O HTML muda de vez em quando: cache curto ajuda o agente a ver a versão nova.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+# Cabeçalhos de segurança simples.
+<IfModule mod_headers.c>
+  # O navegador só fala com este site por HTTPS, por 1 ano.
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>

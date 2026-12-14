@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-web/
+.env
+deploy.env
+release/
+release-publico/
+web/downloads/
+screenshots/
+test-fixtures/
+.agents/
+.claude/
+.freebuff/
+.cloud-attachments/
+skills-lock.json
