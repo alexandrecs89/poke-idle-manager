@@ -77,12 +77,12 @@
             "applicationCategory": "GameApplication",
             "applicationSubCategory": "Painel de contas",
             "operatingSystem": "Windows 10, Windows 11",
-            "softwareVersion": "0.1.1",
+            "softwareVersion": "0.1.2",
             "datePublished": "2026-12-14",
             "fileSize": "88548513",
             "inLanguage": "pt-BR",
             "url": "https://pokeidlemanager.com/",
-            "downloadUrl": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.1.exe",
+            "downloadUrl": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.2.exe",
             "installUrl": "https://pokeidlemanager.com/#download",
             "description": "Programa grátis para Windows que mostra até 4 contas do Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de live. Só lê o jogo; toda ação é do usuário.",
             "featureList": [
@@ -326,6 +326,10 @@
       .shot { margin: 22px 0 0; }
       .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #0b1015; }
       .shot figcaption { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+      .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-top: 22px; }
+      .shots .shot { margin: 0; }
+      .shots img { max-width: 100%; }
+      @media (max-width: 620px) { .shots { grid-template-columns: 1fr; } }
 
       section { padding: 40px 0; border-top: 1px solid var(--line); }
       h2 { margin: 0 0 6px; font-size: 22px; }
@@ -450,6 +454,7 @@
         section { padding: 30px 0; }
       }
     </style>
+    <link rel="stylesheet" href="/estilo.css?v=2" />
   </head>
   <body>
     <header>
@@ -484,8 +489,8 @@
             Ele só lê o que o jogo mostra. Quem joga e clica é você.
           </p>
           <div class="actions">
-            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
-            <a class="btn ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Versão portátil</a>
+            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.2.exe" download>Baixar instalador</a>
+            <a class="btn ghost" href="/downloads/PokeIdleManager-Portable-0.1.2.exe" download>Versão portátil</a>
             <a class="btn ghost" href="https://poke.idleworld.online/?ref=QS84C9H" target="_blank" rel="noopener">Criar conta no jogo</a>
           </div>
           <p class="meta">Instalador de 84 MB. Não pede cartão, não tem anúncio e não tem aposta.</p>
@@ -590,10 +595,16 @@
           <li><div><b>Deixe o farm rodando</b>O app lê os números e as lives. Você pode minimizar e cuidar da sua vida.</div></li>
         </ol>
 
-        <figure class="shot">
-          <img src="/img/app-contas.png" alt="Duas contas adicionadas no painel do Poke Idle Manager, cada uma com o seu cartão e o aviso Precisa de login" width="1920" height="1017" loading="lazy" />
-          <figcaption>Duas contas adicionadas. Cada conta tem o seu cartão e a sua sessão do jogo. Os números aparecem depois do login.</figcaption>
-        </figure>
+        <div class="shots">
+          <figure class="shot wide">
+            <img src="/img/painel.gif" alt="Animação curta do painel do Poke Idle Manager, com quatro contas e os números mudando" width="284" height="983" loading="lazy" />
+            <figcaption>Painel ao vivo, com quatro contas. Os nomes foram trocados por Alfa, Bravo, Charlie e Delta.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/img/app-contas.png" alt="Quatro contas no painel do Poke Idle Manager: Alfa, Bravo, Charlie e Delta" width="285" height="983" loading="lazy" />
+            <figcaption>Cada conta tem o seu cartão: XP por hora, ouro, Pokémon, mapa e bônus de live.</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section id="lives">
@@ -626,19 +637,19 @@
 
       <section id="download">
         <h2>Baixar</h2>
-        <p class="lead">Versão 0.1.1 para Windows 10 e 11, 64 bits. Escolha uma das duas.</p>
+        <p class="lead">Versão 0.1.2 para Windows 10 e 11, 64 bits. Escolha uma das duas.</p>
         <div class="download">
           <div class="dl strong">
             <b>Instalador</b>
             <span>Instala no computador, cria o atalho na área de trabalho e pode ser removido pelo painel do Windows.</span>
-            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador (.exe)</a>
-            <small>Poke Idle Manager Setup 0.1.1 · 84 MB</small>
+            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.2.exe" download>Baixar instalador (.exe)</a>
+            <small>Poke Idle Manager Setup 0.1.2 · 84 MB</small>
           </div>
           <div class="dl">
             <b>Versão portátil</b>
             <span>Um arquivo só. Roda sem instalar, direto de uma pasta ou de um pendrive.</span>
-            <a class="btn" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Baixar portátil (.exe)</a>
-            <small>Poke Idle Manager 0.1.1 · 84 MB</small>
+            <a class="btn" href="/downloads/PokeIdleManager-Portable-0.1.2.exe" download>Baixar portátil (.exe)</a>
+            <small>Poke Idle Manager 0.1.2 · 84 MB</small>
           </div>
         </div>
         <form
@@ -646,9 +657,9 @@
           class="box"
           style="margin-top: 12px"
           method="get"
-          action="/downloads/PokeIdleManager-Setup-0.1.1.exe"
+          action="/downloads/PokeIdleManager-Setup-0.1.2.exe"
           toolname="baixar_poke_idle_manager"
-          tooldescription="Escolhe e baixa o Poke Idle Manager para Windows 10 ou 11. Duas opções: instalador ou versão portátil. Sempre a versão 0.1.1, grátis."
+          tooldescription="Escolhe e baixa o Poke Idle Manager para Windows 10 ou 11. Duas opções: instalador ou versão portátil. Sempre a versão 0.1.2, grátis."
         >
           <h3>Escolher e baixar</h3>
           <p>Mesmo app, dois formatos. O botão baixa o arquivo na hora.</p>
@@ -659,7 +670,7 @@
               type="submit"
               name="versao"
               value="portatil"
-              formaction="/downloads/PokeIdleManager-Portable-0.1.1.exe"
+              formaction="/downloads/PokeIdleManager-Portable-0.1.2.exe"
             >Baixar portátil (.exe)</button>
           </p>
         </form>
@@ -673,12 +684,12 @@
           </p>
           <p class="note">Confira o arquivo baixado (SHA-256):</p>
           <p class="note" style="overflow-wrap: anywhere">
-            Instalador: <code>1c0046d09484b93c23bbd7175ce7604f8bd10960429b4bc352263dae458acf41</code><br />
-            Portátil: <code>d6c0caf94e30f8266ed3fd3d3f0bbf603a8d7ea142a867600daf9eb203310c19</code>
+            Instalador: <code>c9724731d7f340a025f1bf3ad6016e7e785700d38c6a685cd1230dd6a212367c</code><br />
+            Portátil: <code>c7ab88e65ddf724830a4562ea52fff425474fca070d7dfe61725e3f046797aed</code>
           </p>
           <p class="note">
             No Windows, abra o PowerShell na pasta do arquivo e rode
-            <code>Get-FileHash .\PokeIdleManager-Setup-0.1.1.exe -Algorithm SHA256</code>.
+            <code>Get-FileHash .\PokeIdleManager-Setup-0.1.2.exe -Algorithm SHA256</code>.
           </p>
           <p class="note">
             O app tem um apoio opcional por compartilhamento de banda, desligado por padrão.
@@ -850,10 +861,10 @@
               content: [{
                 type: 'text',
                 text: [
-                  'Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.1.exe',
-                  'SHA-256: 1c0046d09484b93c23bbd7175ce7604f8bd10960429b4bc352263dae458acf41',
-                  'Portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.1.exe',
-                  'SHA-256: d6c0caf94e30f8266ed3fd3d3f0bbf603a8d7ea142a867600daf9eb203310c19',
+                  'Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.2.exe',
+                  'SHA-256: c9724731d7f340a025f1bf3ad6016e7e785700d38c6a685cd1230dd6a212367c',
+                  'Portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.2.exe',
+                  'SHA-256: c7ab88e65ddf724830a4562ea52fff425474fca070d7dfe61725e3f046797aed',
                 ].join('\n'),
               }],
             }),

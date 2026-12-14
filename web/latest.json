@@ -1,8 +1,8 @@
 {
   "projeto": "Poke Idle Manager",
-  "version": "0.1.1",
-  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.1.exe",
-  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.1.exe",
+  "version": "0.1.2",
+  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.2.exe",
+  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.2.exe",
   "notas": "O app agora avisa quando existe versao nova. O aviso aparece no proprio app e leva para a pagina de download.",
   "site": "https://pokeidlemanager.com/",
   "changelog": "https://pokeidlemanager.com/changelog.html",
