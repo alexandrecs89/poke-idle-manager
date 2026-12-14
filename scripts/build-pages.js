@@ -41,6 +41,7 @@ const RODAPE = [
   ['/comparison', 'Comparação'],
   ['/changelog', 'Changelog'],
   ['/author', 'Autor'],
+  ['/what-it-reads', 'O que o app lê'],
   ['/about', 'Sobre'],
   ['/contact', 'Contato'],
   ['/terms', 'Termos'],
@@ -245,8 +246,8 @@ PAGINAS.push({
         Veja a <a href="/requirements">página de requisitos</a>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.0.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.0.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -311,8 +312,8 @@ PAGINAS.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.0.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.0.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -406,7 +407,13 @@ PAGINAS.push({
   corpo: `
       <p>Esta lista começa na primeira versão pública. Nada é anunciado antes de estar no ar.</p>
 
-      <h2>0.1.0 — 14 de dezembro de 2026</h2>
+      <h2>0.1.1 — 14 de dezembro de 2026</h2>
+      <ul>
+        <li>O app avisa quando existe versão nova. O aviso aparece no próprio app e leva para a página de download.</li>
+        <li>O aviso lê o arquivo <a href="/latest.json">latest.json</a> do site.</li>
+      </ul>
+
+      <h2>0.1.1 — 14 de dezembro de 2026</h2>
       <p>Primeira versão pública, para Windows 10 e 11 de 64 bits.</p>
       <ul>
         <li>Até 4 contas do Poke Idle World em uma janela.</li>
@@ -506,6 +513,90 @@ PAGINAS.push({
 `,
 });
 
+// ------------------------------------------------------ o que o app lê
+const paginaLeitura = {
+  arquivo: 'o-que-o-app-le.html',
+  titulo: 'O que o app lê do jogo — Poke Idle Manager',
+  descricao:
+    'Lista exata do que o Poke Idle Manager lê do Poke Idle World: campos do HUD, quadros do WebSocket e o nome do personagem. O app não clica e não envia ação.',
+  kicker: 'Leitura',
+  h1: 'O que o app lê do jogo',
+};
+PAGINAS.push({
+  ...paginaLeitura,
+  jsonld: artigo(paginaLeitura),
+  corpo: `
+      <p>
+        Esta página lista o que o app lê e de onde vem cada dado. A lista foi tirada do
+        código do app: <code>src/reader.ts</code> e <code>src/main.ts</code>.
+      </p>
+
+      <h2>A regra</h2>
+      <p>
+        O app só lê. Ele não clica no jogo, não aperta tecla, não envia ação e não joga por
+        ninguém. Toda ação no jogo é do jogador.
+      </p>
+
+      <h2>O que ele lê na tela do jogo</h2>
+      <table>
+        <thead><tr><th>Dado</th><th>De onde vem</th><th>Para que serve</th></tr></thead>
+        <tbody>
+          <tr><td><b>Ouro total</b></td><td>Texto visível do jogo: o elemento <code>.nsh-gold</code> ou um rótulo com "ouro", "gold", "moedas" ou "coins".</td><td>Cartão da conta.</td></tr>
+          <tr><td><b>XP total</b></td><td>Só quando o jogo mostra o XP do treinador. O HUD normal não mostra.</td><td>Cartão da conta.</td></tr>
+          <tr><td><b>Ouro por hora e XP por hora</b></td><td>Painel Hunt Analyzer do próprio jogo, ou o texto "X XP/h" e "$ X/h" que o jogo mostra.</td><td>Cartão e histórico de 24 h.</td></tr>
+          <tr><td><b>Saldo e XP da sessão</b></td><td>Painel Hunt Analyzer.</td><td>Cartão da conta.</td></tr>
+          <tr><td><b>Poções e bolas</b></td><td>Inventário aberto e painel Captura. Bola infinita não entra na conta.</td><td>Aviso de item acabando.</td></tr>
+          <tr><td><b>Rótulos e valores</b></td><td>Atributos <code>aria-label</code>, <code>title</code> e <code>alt</code> dos elementos visíveis.</td><td>Achar o número certo quando o jogo muda o layout.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>O que ele lê da conexão do jogo</h2>
+      <p>
+        O jogo recebe o progresso pelo WebSocket. O app escuta os quadros que o jogo já
+        recebe, pelo depurador do próprio Electron. Nada é enviado ao servidor do jogo.
+      </p>
+      <ul>
+        <li>Ouro, XP, bolas e poções de cada conta.</li>
+        <li>O que rendeu e o que custou nos últimos 15 minutos.</li>
+        <li>Pokémon e mapa ativos, com o número da Pokédex.</li>
+        <li>Bônus de live e de cast que o jogo mostra.</li>
+      </ul>
+
+      <h2>Duas leituras fora do jogo</h2>
+      <ul>
+        <li>
+          <b>Nome do personagem:</b> o app lê o token que o próprio jogo guardou no navegador
+          e pede o nome à API do jogo. É uma leitura. O app não guarda e-mail nem senha.
+        </li>
+        <li>
+          <b>Catálogo de criaturas:</b> o app baixa o arquivo público
+          <code>creatures.json</code> do site do jogo, para saber o preço de captura e o
+          número da Pokédex.
+        </li>
+      </ul>
+
+      <h2>O que o app não faz</h2>
+      <ul>
+        <li>Não clica, não aperta tecla e não envia ação para o jogo.</li>
+        <li>Não guarda e-mail, senha ou dado de pagamento.</li>
+        <li>Não cria conta, não vende item e não passa do limite de 4 contas.</li>
+        <li>Não tem aposta, jogo de azar ou anúncio de aposta.</li>
+      </ul>
+
+      <h2>Como conferir</h2>
+      <p>
+        O código está público em
+        <a href="${REPO}" target="_blank" rel="noopener">github.com/alexandrecs89/poke-idle-manager</a>,
+        sob a licença GPL-3.0. A leitura da tela fica em <code>src/reader.ts</code> e a
+        leitura do WebSocket fica em <code>src/main.ts</code>.
+      </p>
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
+      </p>
+`,
+});
+
 // ------------------------------------------------------------------ guias
 const fourAccounts = {
   arquivo: 'guia-4-contas.html',
@@ -552,7 +643,7 @@ ${listaPassos(fourAccounts.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.0.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -672,7 +763,7 @@ const installGuide = {
     { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O arquivo tem 84 MB.' },
     { titulo: 'Passe pelo aviso do Windows', texto: 'Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.' },
     { titulo: 'Instale ou abra', texto: 'O instalador cria o atalho na área de trabalho. A versão portátil só abre.' },
-    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.0.exe -Algorithm SHA256 e compare com o valor do site.' },
+    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.1.exe -Algorithm SHA256 e compare com o valor do site.' },
   ],
 };
 PAGINAS.push({
@@ -695,10 +786,10 @@ ${listaPassos(installGuide.passos)}
       <h2>SHA-256 dos arquivos</h2>
       <div class="box">
         <p>
-          Instalador:<br /><code>e1041db6e0462e7603eec2e2fd28e6aad227acd1725f005a4d88028dc58648a5</code>
+          Instalador:<br /><code>1c0046d09484b93c23bbd7175ce7604f8bd10960429b4bc352263dae458acf41</code>
         </p>
         <p style="margin-top:8px">
-          Portátil:<br /><code>11fb1977be8d35ed522486554f541af35042f3cc5a169910d41b7c1f5f5e9f35</code>
+          Portátil:<br /><code>d6c0caf94e30f8266ed3fd3d3f0bbf603a8d7ea142a867600daf9eb203310c19</code>
         </p>
       </div>
       <p>
@@ -713,8 +804,8 @@ ${listaPassos(installGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.0.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.0.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -825,11 +916,11 @@ PAGINAS.push({
 
       <h2>Download</h2>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.0.exe" download>Download installer (.exe)</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.0.exe" download>Download portable (.exe)</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Download installer (.exe)</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Download portable (.exe)</a>
       </p>
       <p>
-        Version 0.1.0, 84 MB. The Windows SmartScreen may warn on first run, because the app
+        Version 0.1.1, 84 MB. The Windows SmartScreen may warn on first run, because the app
         has no paid code signature yet. Click "More info" and then "Run anyway". The SHA-256
         values are on the Portuguese site: <a href="/downloads.json">downloads.json</a>.
       </p>
@@ -867,6 +958,7 @@ const SITEMAP = [
   { url: '/comparacao.html', prioridade: '0.7', frequencia: 'monthly', arquivo: 'comparacao.html' },
   { url: '/changelog.html', prioridade: '0.6', frequencia: 'weekly', arquivo: 'changelog.html' },
   { url: '/autor.html', prioridade: '0.6', frequencia: 'yearly', arquivo: 'autor.html' },
+  { url: '/o-que-o-app-le.html', prioridade: '0.7', frequencia: 'monthly', arquivo: 'o-que-o-app-le.html' },
   { url: '/guia-4-contas.html', prioridade: '0.7', frequencia: 'monthly', arquivo: 'guia-4-contas.html' },
   { url: '/guia-xp.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'guia-xp.html' },
   { url: '/guia-bonus-live.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'guia-bonus-live.html' },

@@ -52,6 +52,9 @@ for (const [nome, valor] of Object.entries({ ...env, ...deploy })) {
   // Só valores com tamanho de segredo. Ignora host, usuário e diretório.
   if (!valor || valor.length < 8) continue;
   if (/^(ftp|ftps|sftp)$/i.test(valor)) continue;
+  // Endereco e nome de usuario nao sao segredo: so a senha e a chave sao.
+  if (/URL|HOST|USER|DIR|SECURE|PORT/i.test(nome)) continue;
+  if (/^https?:\/\//i.test(valor)) continue;
   if (/^(ftp\.|localhost|127\.)/i.test(valor)) continue;
   if (/^domains\//i.test(valor)) continue;
   if (/^u\d+$/i.test(valor)) continue;

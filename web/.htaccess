@@ -34,6 +34,7 @@ DirectoryIndex index.php index.html
   RewriteRule ^comparison/?$ comparacao.html [END]
   RewriteRule ^changelog/?$ changelog.html [END]
   RewriteRule ^author/?$ autor.html [END]
+  RewriteRule ^what-it-reads/?$ o-que-o-app-le.html [END]
   RewriteRule ^guide/four-accounts/?$ guia-4-contas.html [END]
   RewriteRule ^guide/xp-per-hour/?$ guia-xp.html [END]
   RewriteRule ^guide/live-bonus/?$ guia-bonus-live.html [END]

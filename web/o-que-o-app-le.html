@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>O que o app lê do jogo — Poke Idle Manager</title>
+    <meta name="description" content="Lista exata do que o Poke Idle Manager lê do Poke Idle World: campos do HUD, quadros do WebSocket e o nome do personagem. O app não clica e não envia ação." />
+    <link rel="canonical" href="https://pokeidlemanager.com/o-que-o-app-le.html" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0f141a" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Poke Idle Manager" />
+    <meta property="og:title" content="O que o app lê do jogo — Poke Idle Manager" />
+    <meta property="og:description" content="Lista exata do que o Poke Idle Manager lê do Poke Idle World: campos do HUD, quadros do WebSocket e o nome do personagem. O app não clica e não envia ação." />
+    <meta property="og:url" content="https://pokeidlemanager.com/o-que-o-app-le.html" />
+    <meta property="og:image" content="https://pokeidlemanager.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://pokeidlemanager.com/og-image.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://pokeidlemanager.com/o-que-o-app-le.html#artigo",
+  "headline": "O que o app lê do jogo",
+  "description": "Lista exata do que o Poke Idle Manager lê do Poke Idle World: campos do HUD, quadros do WebSocket e o nome do personagem. O app não clica e não envia ação.",
+  "inLanguage": "pt-BR",
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-14",
+  "mainEntityOfPage": "https://pokeidlemanager.com/o-que-o-app-le.html",
+  "author": {
+    "@type": "Person",
+    "name": "charles_zarde",
+    "url": "https://www.twitch.tv/charles_zarde"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pokeidlemanager.com/#organizacao",
+    "name": "Poke Idle Manager",
+    "url": "https://pokeidlemanager.com/"
+  },
+  "image": "https://pokeidlemanager.com/og-image.png"
+}
+    </script>
+    <style>
+      :root { --bg:#0f141a; --panel:#161d26; --line:#26313d; --text:#e6edf3; --muted:#8b9bab; --accent:#f2c94c; --red:#e04b4b; --green:#3fb950; }
+      * { box-sizing: border-box; }
+      body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 "Segoe UI", system-ui, sans-serif; }
+      .wrap { width: min(760px, 92vw); margin: 0 auto; }
+      header { border-bottom: 1px solid var(--line); }
+      .bar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; }
+      .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; }
+      .ball { width:24px; height:24px; border-radius:50%; background:linear-gradient(180deg,var(--red) 0 50%,#f4f6f8 50% 100%); border:2px solid #0c1015; box-shadow: inset 0 0 0 3px #f4f6f8; flex:none; }
+      .brand strong { font-size:15px; }
+      a { color: var(--accent); }
+      nav { display:flex; gap:12px; flex-wrap:wrap; }
+      nav a { font-size:13px; text-decoration:none; }
+      main { padding: 34px 0 48px; }
+      h1 { font-size: 27px; margin: 0 0 6px; }
+      h2 { font-size: 17px; margin: 28px 0 6px; }
+      h3 { font-size: 15px; margin: 18px 0 4px; }
+      p, li { color: var(--muted); font-size: 14px; }
+      ul, ol { padding-left: 20px; }
+      li { margin-bottom: 6px; }
+      code { font: 12px/1.4 ui-monospace, Consolas, monospace; background:#0b1015; border:1px solid var(--line); border-radius:5px; padding:1px 5px; overflow-wrap:anywhere; }
+      .date { font-size: 12px; color: var(--muted); margin: 0 0 18px; }
+      .kicker { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 8px; }
+      .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 14px 0 0; }
+      .box p { margin: 0; }
+      .cta { display:inline-block; margin: 10px 8px 0 0; padding: 10px 16px; border:1px solid var(--accent); border-radius:8px; background:var(--accent); color:#1a1204; font-weight:600; font-size:14px; text-decoration:none; }
+      .cta.ghost { background:transparent; color:var(--text); border-color:var(--line); }
+      table { width:100%; border-collapse: collapse; margin: 12px 0 0; font-size: 13px; }
+      th, td { border:1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; color: var(--muted); }
+      th { color: var(--text); background:#121820; font-weight:600; }
+      td b, th b { color: var(--text); }
+      .sim { color: var(--green); font-weight:600; }
+      .nao { color: var(--red); font-weight:600; }
+      .cards { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); margin-top:14px; }
+      .card { display:flex; flex-direction:column; gap:6px; padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); text-decoration:none; }
+      .card:hover { border-color: var(--accent); }
+      .card b { color: var(--text); font-size:14px; }
+      .card span { color: var(--muted); font-size:13px; }
+      footer { border-top:1px solid var(--line); padding: 20px 0 40px; font-size: 12px; color: var(--muted); }
+      footer nav a { margin: 0 12px 0 0; }
+      @media (max-width: 520px) { h1 { font-size: 22px; } .bar { flex-wrap: wrap; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/"><span class="ball"></span><strong>Poke Idle Manager</strong></a>
+        <nav>
+          <a href="/">Início</a>
+          <a href="/guides">Guias</a>
+          <a href="/requirements">Requisitos</a>
+          <a href="/comparison">Comparação</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/about">Sobre</a>
+          <a href="/contact">Contato</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="kicker">Leitura</p>
+      <h1>O que o app lê do jogo</h1>
+      <p class="date">Última atualização: 14 de dezembro de 2026</p>
+
+      <p>
+        Esta página lista o que o app lê e de onde vem cada dado. A lista foi tirada do
+        código do app: <code>src/reader.ts</code> e <code>src/main.ts</code>.
+      </p>
+
+      <h2>A regra</h2>
+      <p>
+        O app só lê. Ele não clica no jogo, não aperta tecla, não envia ação e não joga por
+        ninguém. Toda ação no jogo é do jogador.
+      </p>
+
+      <h2>O que ele lê na tela do jogo</h2>
+      <table>
+        <thead><tr><th>Dado</th><th>De onde vem</th><th>Para que serve</th></tr></thead>
+        <tbody>
+          <tr><td><b>Ouro total</b></td><td>Texto visível do jogo: o elemento <code>.nsh-gold</code> ou um rótulo com "ouro", "gold", "moedas" ou "coins".</td><td>Cartão da conta.</td></tr>
+          <tr><td><b>XP total</b></td><td>Só quando o jogo mostra o XP do treinador. O HUD normal não mostra.</td><td>Cartão da conta.</td></tr>
+          <tr><td><b>Ouro por hora e XP por hora</b></td><td>Painel Hunt Analyzer do próprio jogo, ou o texto "X XP/h" e "$ X/h" que o jogo mostra.</td><td>Cartão e histórico de 24 h.</td></tr>
+          <tr><td><b>Saldo e XP da sessão</b></td><td>Painel Hunt Analyzer.</td><td>Cartão da conta.</td></tr>
+          <tr><td><b>Poções e bolas</b></td><td>Inventário aberto e painel Captura. Bola infinita não entra na conta.</td><td>Aviso de item acabando.</td></tr>
+          <tr><td><b>Rótulos e valores</b></td><td>Atributos <code>aria-label</code>, <code>title</code> e <code>alt</code> dos elementos visíveis.</td><td>Achar o número certo quando o jogo muda o layout.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>O que ele lê da conexão do jogo</h2>
+      <p>
+        O jogo recebe o progresso pelo WebSocket. O app escuta os quadros que o jogo já
+        recebe, pelo depurador do próprio Electron. Nada é enviado ao servidor do jogo.
+      </p>
+      <ul>
+        <li>Ouro, XP, bolas e poções de cada conta.</li>
+        <li>O que rendeu e o que custou nos últimos 15 minutos.</li>
+        <li>Pokémon e mapa ativos, com o número da Pokédex.</li>
+        <li>Bônus de live e de cast que o jogo mostra.</li>
+      </ul>
+
+      <h2>Duas leituras fora do jogo</h2>
+      <ul>
+        <li>
+          <b>Nome do personagem:</b> o app lê o token que o próprio jogo guardou no navegador
+          e pede o nome à API do jogo. É uma leitura. O app não guarda e-mail nem senha.
+        </li>
+        <li>
+          <b>Catálogo de criaturas:</b> o app baixa o arquivo público
+          <code>creatures.json</code> do site do jogo, para saber o preço de captura e o
+          número da Pokédex.
+        </li>
+      </ul>
+
+      <h2>O que o app não faz</h2>
+      <ul>
+        <li>Não clica, não aperta tecla e não envia ação para o jogo.</li>
+        <li>Não guarda e-mail, senha ou dado de pagamento.</li>
+        <li>Não cria conta, não vende item e não passa do limite de 4 contas.</li>
+        <li>Não tem aposta, jogo de azar ou anúncio de aposta.</li>
+      </ul>
+
+      <h2>Como conferir</h2>
+      <p>
+        O código está público em
+        <a href="https://github.com/alexandrecs89/poke-idle-manager" target="_blank" rel="noopener">github.com/alexandrecs89/poke-idle-manager</a>,
+        sob a licença GPL-3.0. A leitura da tela fica em <code>src/reader.ts</code> e a
+        leitura do WebSocket fica em <code>src/main.ts</code>.
+      </p>
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
+      </p>
+
+    </main>
+
+    <footer>
+      <div class="wrap">
+        Poke Idle Manager é um painel independente. Não é afiliado aos criadores do Poke Idle World.
+        <nav style="margin-top:8px">
+          <a href="/guides">Guias</a>
+          <a href="/requirements">Requisitos</a>
+          <a href="/comparison">Comparação</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/author">Autor</a>
+          <a href="/what-it-reads">O que o app lê</a>
+          <a href="/about">Sobre</a>
+          <a href="/contact">Contato</a>
+          <a href="/terms">Termos</a>
+          <a href="/privacy">Privacidade</a>
+          <a href="/en/">English</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

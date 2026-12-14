@@ -1462,13 +1462,14 @@ function registerIpc(): void {
   })
   ipcMain.handle('app:metrics', () => collectMetrics())
   ipcMain.handle('app:check-update', async () => {
-    const url = process.env.PIM_UPDATE_URL
+    // Endereco do aviso de versao nova. O .env pode trocar; sem ele, usa o site.
+    const url = process.env.PIM_UPDATE_URL || 'https://pokeidlemanager.com/latest.json'
     if (!url) return { ok: false, error: 'PIM_UPDATE_URL nao definido' }
     try {
       const response = await net.fetch(url)
       if (!response.ok) return { ok: false, error: 'HTTP ' + response.status }
       const data = (await response.json()) as { version?: string; url?: string }
-      const current = '0.1.0'
+      const current = app.getVersion()
       if (data.version && data.version !== current) {
         return { ok: true, available: true, version: data.version, url: data.url || '' }
       }
