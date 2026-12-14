@@ -1,0 +1,205 @@
+/* Poke Idle Manager — estilo "manual de campo".
+   Papel, tinta e duas cores de destaque. Sem gradiente, sem vidro, sem sombra
+   borrada. Carregado depois do CSS de cada página, então vale por último. */
+
+:root {
+  --paper: #f3ecdf;
+  --paper-2: #fbf7ed;
+  --paper-3: #eee4d2;
+  --ink: #17140f;
+  --ink-soft: #574f3f;
+  --brick: #b2352a;
+  --forest: #1d5a44;
+  --amber: #d99b21;
+  --line: #d5c9b2;
+  --line-ink: #17140f;
+
+  /* Nomes antigos, mantidos para as páginas que já usam. */
+  --bg: #f3ecdf;
+  --panel: #fbf7ed;
+  --panel-2: #eee4d2;
+  --text: #17140f;
+  --muted: #574f3f;
+  --accent: #b2352a;
+  --red: #b2352a;
+  --green: #1d5a44;
+}
+
+html { background: var(--paper); }
+
+body {
+  background: var(--paper) !important;
+  color: var(--ink);
+  font: 16px/1.62 Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  -webkit-font-smoothing: antialiased;
+  border-top: 7px solid var(--brick);
+}
+
+a { color: var(--brick); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: var(--ink); }
+
+h1, h2, h3, h4, .brand strong, nav, .btn, .cta, .kicker, th, figcaption, .mock,
+.bar strong, footer, .date, .mock-row, .mock-sub {
+  font-family: "Arial Narrow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+h1 { font-weight: 800; letter-spacing: -0.015em; }
+h2 {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  font-size: 19px;
+  border-bottom: 3px solid var(--line-ink);
+  padding-bottom: 7px;
+}
+h3 { font-weight: 700; letter-spacing: 0.01em; }
+
+code {
+  font: 12.5px/1.45 ui-monospace, Consolas, "Courier New", monospace;
+  background: var(--paper-3) !important;
+  border: 1px dashed var(--ink) !important;
+  border-radius: 0 !important;
+  color: var(--ink);
+  padding: 2px 6px !important;
+}
+
+/* ---------------------------------------------------------------- topo */
+header {
+  background: var(--paper) !important;
+  backdrop-filter: none !important;
+  border-bottom: 3px solid var(--line-ink) !important;
+}
+.bar { padding: 12px 0 !important; }
+.brand strong { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 800; }
+.brand small { font-family: Georgia, serif; font-style: italic; }
+.ball { box-shadow: inset 0 0 0 3px #fbf7ed, 0 0 0 2px var(--ink) !important; border-color: var(--ink) !important; }
+
+nav a {
+  color: var(--ink) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11.5px !important;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 2px;
+}
+nav a:hover { border-bottom-color: var(--brick); color: var(--brick) !important; }
+.nav-download {
+  color: var(--paper-2) !important;
+  background: var(--ink);
+  padding: 6px 11px !important;
+  border-bottom: none !important;
+}
+.nav-download:hover { background: var(--brick); color: var(--paper-2) !important; }
+
+/* ---------------------------------------------------------------- herói */
+.hero { padding: 56px 0 48px !important; }
+.hero h1 { font-size: 42px !important; line-height: 1.08 !important; letter-spacing: -0.02em !important; }
+.hero p.lead { font-size: 17px !important; color: var(--ink-soft) !important; }
+.kicker {
+  color: var(--brick) !important;
+  letter-spacing: 0.2em !important;
+  font-weight: 800 !important;
+  font-size: 10.5px !important;
+}
+
+/* ------------------------------------------------------------- botões */
+.btn, .cta {
+  border: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  background: var(--paper-2) !important;
+  color: var(--ink) !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 12.5px !important;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.btn:hover, .cta:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); border-color: var(--ink) !important; }
+.btn.primary, .cta:not(.ghost) { background: var(--brick) !important; color: var(--paper-2) !important; }
+.btn.primary:hover, .cta:not(.ghost):hover { filter: none !important; }
+.btn.ghost, .cta.ghost { background: var(--paper-2) !important; color: var(--ink) !important; }
+
+/* ------------------------------------------------------------ seções */
+section { border-top: 1px solid var(--line) !important; padding: 44px 0 !important; }
+section:first-of-type { border-top: 3px solid var(--line-ink) !important; }
+.lead { color: var(--ink-soft) !important; font-size: 16px !important; }
+
+.card, .box {
+  background: var(--paper-2) !important;
+  border: 1.5px solid var(--ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 5px 5px 0 rgba(23, 20, 15, 0.10);
+}
+.card b { color: var(--ink) !important; text-transform: uppercase; letter-spacing: 0.04em; font-size: 12.5px !important; }
+.card span, .box p { color: var(--ink-soft) !important; }
+.card:hover { border-color: var(--brick) !important; box-shadow: 5px 5px 0 rgba(178, 53, 42, 0.22); }
+
+.steps li {
+  background: var(--paper-2) !important;
+  border: 1.5px solid var(--ink) !important;
+  border-radius: 0 !important;
+  color: var(--ink-soft) !important;
+  font-size: 15px !important;
+}
+.steps li::before {
+  border-radius: 0 !important;
+  background: var(--ink) !important;
+  color: var(--paper-2) !important;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.steps b { color: var(--ink) !important; font-size: 15px !important; }
+
+table { border: 1.5px solid var(--ink) !important; }
+th, td { border-color: var(--line) !important; font-family: inherit; }
+th { background: var(--ink) !important; color: var(--paper-2) !important; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11.5px !important; }
+td { color: var(--ink-soft) !important; }
+td b, th b { color: var(--ink) !important; }
+
+/* --------------------------------------------------------------- mock */
+.mock {
+  border: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 8px 8px 0 rgba(23, 20, 15, 0.16) !important;
+  color: #e6edf3;
+}
+.mock-note { font-family: Georgia, serif; font-style: italic; color: var(--ink-soft) !important; }
+
+.shot img {
+  border: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 8px 8px 0 rgba(23, 20, 15, 0.16);
+  background: var(--paper-3);
+}
+.shot figcaption { color: var(--ink-soft); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ------------------------------------------------------------- rodapé */
+footer {
+  background: var(--ink) !important;
+  color: #d9cfbc !important;
+  border-top: none !important;
+  margin-top: 8px;
+  padding: 30px 0 42px !important;
+  font-size: 12px !important;
+}
+footer a { color: var(--paper-2) !important; }
+footer nav a {
+  color: #d9cfbc !important;
+  font-size: 10.5px !important;
+  border-bottom-color: transparent;
+}
+footer nav a:hover { color: var(--paper-2) !important; border-bottom-color: var(--amber); }
+
+/* ------------------------------------------------- páginas geradas */
+.date { color: var(--ink-soft) !important; font-size: 11px !important; text-transform: uppercase; letter-spacing: 0.09em; }
+.cards { gap: 14px !important; }
+.box { padding: 16px 18px !important; }
+.sim { color: var(--forest) !important; }
+.nao { color: var(--brick) !important; }
+
+@media (max-width: 620px) {
+  .hero h1 { font-size: 30px !important; }
+  .nav-download { padding: 5px 9px !important; }
+}

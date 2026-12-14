@@ -65,8 +65,8 @@ O que o site precisa ter em public_html
   .well-known/ai-catalog.json
   .well-known/mcp/server-card.json
   downloads/
-    PokeIdleManager-Setup-0.1.1.exe
-    PokeIdleManager-Portable-0.1.1.exe
+    PokeIdleManager-Setup-0.1.2.exe
+    PokeIdleManager-Portable-0.1.2.exe
 
 5. Ligue "Mostrar arquivos ocultos" e confirme que o .htaccess subiu.
 6. Ative o SSL gratis em "Seguranca" > "SSL" e ligue "Forcar HTTPS".
@@ -92,7 +92,7 @@ hPanel > E-mail antes de enviar os formularios de afiliado.
 Quando a versao do app mudar
 ----------------------------
 1. Gere os instaladores em release/.
-2. Copie para web/downloads/ com o nome novo (troque 0.1.1).
+2. Copie para web/downloads/ com o nome novo (troque 0.1.2).
 3. Atualize os links e o SHA-256 na pagina index.html.
 4. Rode node scripts/build-downloads.js (refaz downloads.json).
 5. Rode node scripts/indexnow.js (avisa o Bing que mudou).
@@ -117,7 +117,7 @@ O codigo pode ir para um repositorio publico. Quatro cuidados:
 
 4. Os .exe vao na release com o MESMO SHA-256 do site:
      node scripts/preparar-release.js
-     gh release create v0.1.1 release-publico/* --title "0.1.1"
+     gh release create v0.1.2 release-publico/* --title "0.1.2"
        --notes-file release-publico/NOTAS-DA-VERSAO.md
    O script falha se o SHA-256 de web/downloads/ nao bater com downloads.json.
 

@@ -3,14 +3,14 @@ const fs = require('node:fs')
 const path = require('node:path')
 const sharp = require('sharp')
 
+// Quatro quadros em uma janela: o desenho do app, sem bola e sem letra.
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="104" fill="#0f141a"/>
-  <circle cx="256" cy="256" r="150" fill="#f4f6f8"/>
-  <path d="M106 256a150 150 0 0 1 300 0z" fill="#e04b4b"/>
-  <rect x="106" y="240" width="300" height="32" fill="#0c1015"/>
-  <circle cx="256" cy="256" r="54" fill="#0c1015"/>
-  <circle cx="256" cy="256" r="38" fill="#f4f6f8"/>
-  <circle cx="256" cy="256" r="18" fill="#f2c94c"/>
+  <rect width="512" height="512" rx="92" fill="#17140f"/>
+  <rect x="96" y="96" width="320" height="320" fill="none" stroke="#d99b21" stroke-width="6"/>
+  <rect x="116" y="116" width="128" height="128" fill="#f3ecdf"/>
+  <rect x="268" y="116" width="128" height="128" fill="#f3ecdf"/>
+  <rect x="116" y="268" width="128" height="128" fill="#b2352a"/>
+  <rect x="268" y="268" width="128" height="128" fill="#f3ecdf"/>
 </svg>`
 
 // Monta um .ico com um PNG dentro (formato aceito pelo Windows).

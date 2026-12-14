@@ -42,14 +42,14 @@ contato@pokeidlemanager.com. Perfil do criador: https://www.twitch.tv/charles_za
 
 ## Download
 
-- Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.1.exe
-- Portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.1.exe
+- Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.2.exe
+- Portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.2.exe
 - Dados dos arquivos em JSON (versão, tamanho, data e SHA-256): https://pokeidlemanager.com/downloads.json
 - O instalador instala no Windows e cria um atalho no menu Iniciar. A versão
   portátil roda sem instalar.
-- Para conferir o arquivo, use `Get-FileHash .\PokeIdleManager-Setup-0.1.1.exe -Algorithm SHA256`.
-  SHA-256 do instalador: `1c0046d09484b93c23bbd7175ce7604f8bd10960429b4bc352263dae458acf41`.
-  SHA-256 do portátil: `d6c0caf94e30f8266ed3fd3d3f0bbf603a8d7ea142a867600daf9eb203310c19`.
+- Para conferir o arquivo, use `Get-FileHash .\PokeIdleManager-Setup-0.1.2.exe -Algorithm SHA256`.
+  SHA-256 do instalador: `c9724731d7f340a025f1bf3ad6016e7e785700d38c6a685cd1230dd6a212367c`.
+  SHA-256 do portátil: `c7ab88e65ddf724830a4562ea52fff425474fca070d7dfe61725e3f046797aed`.
 
 ## Dúvidas comuns
 

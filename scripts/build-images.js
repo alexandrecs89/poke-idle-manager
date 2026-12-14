@@ -41,12 +41,14 @@ function ico(pngs) {
 // Imagem 1200x630 para cartões de link. Só usa texto que já está no site.
 function svgOg(iconeBase64) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#0f141a"/>
-  <rect x="0" y="0" width="1200" height="6" fill="#5ee6a8"/>
-  <image x="72" y="150" width="200" height="200" href="data:image/png;base64,${iconeBase64}"/>
-  <text x="72" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="66" font-weight="700" fill="#ffffff">Poke Idle Manager</text>
-  <text x="72" y="512" font-family="Segoe UI, Arial, sans-serif" font-size="32" fill="#a9b6c2">Até 4 contas do Poke Idle World em uma janela.</text>
-  <text x="72" y="566" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#5ee6a8">Grátis para Windows. O app só lê o jogo.</text>
+  <rect width="1200" height="630" fill="#f3ecdf"/>
+  <rect x="0" y="0" width="1200" height="10" fill="#b2352a"/>
+  <rect x="72" y="118" width="212" height="212" fill="none" stroke="#17140f" stroke-width="3"/>
+  <image x="72" y="118" width="212" height="212" href="data:image/png;base64,${iconeBase64}"/>
+  <text x="72" y="420" font-family="Arial Narrow, Segoe UI, Arial, sans-serif" font-size="72" font-weight="700" fill="#17140f" letter-spacing="-1">Poke Idle Manager</text>
+  <line x1="72" y1="448" x2="1128" y2="448" stroke="#17140f" stroke-width="3"/>
+  <text x="72" y="498" font-family="Georgia, serif" font-size="32" fill="#574f3f">Até 4 contas do Poke Idle World em uma janela.</text>
+  <text x="72" y="552" font-family="Arial Narrow, Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#b2352a" letter-spacing="2">GRÁTIS PARA WINDOWS · O APP SÓ LÊ O JOGO</text>
 </svg>`
 }
 

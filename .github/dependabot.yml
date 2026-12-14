@@ -1,0 +1,26 @@
+# Dependabot abre pull request quando uma dependência tem versão nova.
+# As correções de segurança já estão ligadas nas configurações do repositório.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "npm"
+    groups:
+      # Electron e o pacote da Mellowtel mudam juntos com frequência.
+      electron:
+        patterns:
+          - "electron*"
+      mellowtel:
+        patterns:
+          - "mellowtel*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3

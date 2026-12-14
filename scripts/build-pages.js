@@ -122,6 +122,7 @@ function layout(p) {
 ${JSON.stringify(p.jsonld, null, 2)}
     </script>
     <style>${CSS}    </style>
+    <link rel="stylesheet" href="/estilo.css?v=2" />
   </head>
   <body>
     <header>
@@ -246,8 +247,8 @@ PAGINAS.push({
         Veja a <a href="/requirements">página de requisitos</a>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.2.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.2.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -312,8 +313,8 @@ PAGINAS.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.2.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.2.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -407,13 +408,20 @@ PAGINAS.push({
   corpo: `
       <p>Esta lista começa na primeira versão pública. Nada é anunciado antes de estar no ar.</p>
 
+      <h2>0.1.2 — 14 de dezembro de 2026</h2>
+      <ul>
+        <li>Ícone novo do projeto, no app, no instalador e no site.</li>
+        <li>Site com visual novo: papel, tinta e duas cores de destaque.</li>
+        <li>Capturas reais do painel e um GIF curto mostrando as contas.</li>
+      </ul>
+
       <h2>0.1.1 — 14 de dezembro de 2026</h2>
       <ul>
         <li>O app avisa quando existe versão nova. O aviso aparece no próprio app e leva para a página de download.</li>
         <li>O aviso lê o arquivo <a href="/latest.json">latest.json</a> do site.</li>
       </ul>
 
-      <h2>0.1.1 — 14 de dezembro de 2026</h2>
+      <h2>0.1.0 — 14 de dezembro de 2026</h2>
       <p>Primeira versão pública, para Windows 10 e 11 de 64 bits.</p>
       <ul>
         <li>Até 4 contas do Poke Idle World em uma janela.</li>
@@ -591,7 +599,7 @@ PAGINAS.push({
         leitura do WebSocket fica em <code>src/main.ts</code>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.2.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
       </p>
 `,
@@ -643,7 +651,7 @@ ${listaPassos(fourAccounts.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.2.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -763,7 +771,7 @@ const installGuide = {
     { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O arquivo tem 84 MB.' },
     { titulo: 'Passe pelo aviso do Windows', texto: 'Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.' },
     { titulo: 'Instale ou abra', texto: 'O instalador cria o atalho na área de trabalho. A versão portátil só abre.' },
-    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.1.exe -Algorithm SHA256 e compare com o valor do site.' },
+    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.2.exe -Algorithm SHA256 e compare com o valor do site.' },
   ],
 };
 PAGINAS.push({
@@ -786,10 +794,10 @@ ${listaPassos(installGuide.passos)}
       <h2>SHA-256 dos arquivos</h2>
       <div class="box">
         <p>
-          Instalador:<br /><code>1c0046d09484b93c23bbd7175ce7604f8bd10960429b4bc352263dae458acf41</code>
+          Instalador:<br /><code>c9724731d7f340a025f1bf3ad6016e7e785700d38c6a685cd1230dd6a212367c</code>
         </p>
         <p style="margin-top:8px">
-          Portátil:<br /><code>d6c0caf94e30f8266ed3fd3d3f0bbf603a8d7ea142a867600daf9eb203310c19</code>
+          Portátil:<br /><code>c7ab88e65ddf724830a4562ea52fff425474fca070d7dfe61725e3f046797aed</code>
         </p>
       </div>
       <p>
@@ -804,8 +812,8 @@ ${listaPassos(installGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.2.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.2.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -916,11 +924,11 @@ PAGINAS.push({
 
       <h2>Download</h2>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Download installer (.exe)</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Download portable (.exe)</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.2.exe" download>Download installer (.exe)</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.2.exe" download>Download portable (.exe)</a>
       </p>
       <p>
-        Version 0.1.1, 84 MB. The Windows SmartScreen may warn on first run, because the app
+        Version 0.1.2, 84 MB. The Windows SmartScreen may warn on first run, because the app
         has no paid code signature yet. Click "More info" and then "Run anyway". The SHA-256
         values are on the Portuguese site: <a href="/downloads.json">downloads.json</a>.
       </p>
