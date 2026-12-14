@@ -77,12 +77,12 @@
             "applicationCategory": "GameApplication",
             "applicationSubCategory": "Painel de contas",
             "operatingSystem": "Windows 10, Windows 11",
-            "softwareVersion": "0.1.0",
+            "softwareVersion": "0.1.1",
             "datePublished": "2026-12-14",
             "fileSize": "88548513",
             "inLanguage": "pt-BR",
             "url": "https://pokeidlemanager.com/",
-            "downloadUrl": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.0.exe",
+            "downloadUrl": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.1.exe",
             "installUrl": "https://pokeidlemanager.com/#download",
             "description": "Programa grátis para Windows que mostra até 4 contas do Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de live. Só lê o jogo; toda ação é do usuário.",
             "featureList": [
@@ -323,6 +323,9 @@
       .mock-tile .mock-ball { opacity: 0.35; }
       .mock-tile.empty { border-style: dashed; color: #5c6b7a; }
       .mock-note { margin: 10px 0 0; font-size: 11px; color: var(--muted); text-align: center; }
+      .shot { margin: 22px 0 0; }
+      .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #0b1015; }
+      .shot figcaption { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 
       section { padding: 40px 0; border-top: 1px solid var(--line); }
       h2 { margin: 0 0 6px; font-size: 22px; }
@@ -481,8 +484,8 @@
             Ele só lê o que o jogo mostra. Quem joga e clica é você.
           </p>
           <div class="actions">
-            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.0.exe" download>Baixar instalador</a>
-            <a class="btn ghost" href="/downloads/PokeIdleManager-Portable-0.1.0.exe" download>Versão portátil</a>
+            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador</a>
+            <a class="btn ghost" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Versão portátil</a>
             <a class="btn ghost" href="https://poke.idleworld.online/?ref=QS84C9H" target="_blank" rel="noopener">Criar conta no jogo</a>
           </div>
           <p class="meta">Instalador de 84 MB. Não pede cartão, não tem anúncio e não tem aposta.</p>
@@ -571,6 +574,11 @@
             <span>O login é feito uma vez dentro do app. Ele não guarda e-mail nem senha do jogo.</span>
           </div>
         </div>
+
+        <figure class="shot">
+          <img src="/img/app-janela.png" alt="Janela do Poke Idle Manager aberta, sem contas, com o botão + Conta no canto superior direito" width="1920" height="1017" loading="lazy" />
+          <figcaption>Janela do app sem contas abertas. O botão “+ Conta” fica no topo, à direita.</figcaption>
+        </figure>
       </section>
 
       <section id="como">
@@ -581,6 +589,11 @@
           <li><div><b>Faça o login uma vez</b>Entre no jogo dentro do painel. A sessão fica no seu computador e continua nas próximas vezes.</div></li>
           <li><div><b>Deixe o farm rodando</b>O app lê os números e as lives. Você pode minimizar e cuidar da sua vida.</div></li>
         </ol>
+
+        <figure class="shot">
+          <img src="/img/app-contas.png" alt="Duas contas adicionadas no painel do Poke Idle Manager, cada uma com o seu cartão e o aviso Precisa de login" width="1920" height="1017" loading="lazy" />
+          <figcaption>Duas contas adicionadas. Cada conta tem o seu cartão e a sua sessão do jogo. Os números aparecem depois do login.</figcaption>
+        </figure>
       </section>
 
       <section id="lives">
@@ -613,19 +626,19 @@
 
       <section id="download">
         <h2>Baixar</h2>
-        <p class="lead">Versão 0.1.0 para Windows 10 e 11, 64 bits. Escolha uma das duas.</p>
+        <p class="lead">Versão 0.1.1 para Windows 10 e 11, 64 bits. Escolha uma das duas.</p>
         <div class="download">
           <div class="dl strong">
             <b>Instalador</b>
             <span>Instala no computador, cria o atalho na área de trabalho e pode ser removido pelo painel do Windows.</span>
-            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.0.exe" download>Baixar instalador (.exe)</a>
-            <small>Poke Idle Manager Setup 0.1.0 · 84 MB</small>
+            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.1.exe" download>Baixar instalador (.exe)</a>
+            <small>Poke Idle Manager Setup 0.1.1 · 84 MB</small>
           </div>
           <div class="dl">
             <b>Versão portátil</b>
             <span>Um arquivo só. Roda sem instalar, direto de uma pasta ou de um pendrive.</span>
-            <a class="btn" href="/downloads/PokeIdleManager-Portable-0.1.0.exe" download>Baixar portátil (.exe)</a>
-            <small>Poke Idle Manager 0.1.0 · 84 MB</small>
+            <a class="btn" href="/downloads/PokeIdleManager-Portable-0.1.1.exe" download>Baixar portátil (.exe)</a>
+            <small>Poke Idle Manager 0.1.1 · 84 MB</small>
           </div>
         </div>
         <form
@@ -633,9 +646,9 @@
           class="box"
           style="margin-top: 12px"
           method="get"
-          action="/downloads/PokeIdleManager-Setup-0.1.0.exe"
+          action="/downloads/PokeIdleManager-Setup-0.1.1.exe"
           toolname="baixar_poke_idle_manager"
-          tooldescription="Escolhe e baixa o Poke Idle Manager para Windows 10 ou 11. Duas opções: instalador ou versão portátil. Sempre a versão 0.1.0, grátis."
+          tooldescription="Escolhe e baixa o Poke Idle Manager para Windows 10 ou 11. Duas opções: instalador ou versão portátil. Sempre a versão 0.1.1, grátis."
         >
           <h3>Escolher e baixar</h3>
           <p>Mesmo app, dois formatos. O botão baixa o arquivo na hora.</p>
@@ -646,7 +659,7 @@
               type="submit"
               name="versao"
               value="portatil"
-              formaction="/downloads/PokeIdleManager-Portable-0.1.0.exe"
+              formaction="/downloads/PokeIdleManager-Portable-0.1.1.exe"
             >Baixar portátil (.exe)</button>
           </p>
         </form>
@@ -660,12 +673,12 @@
           </p>
           <p class="note">Confira o arquivo baixado (SHA-256):</p>
           <p class="note" style="overflow-wrap: anywhere">
-            Instalador: <code>e1041db6e0462e7603eec2e2fd28e6aad227acd1725f005a4d88028dc58648a5</code><br />
-            Portátil: <code>11fb1977be8d35ed522486554f541af35042f3cc5a169910d41b7c1f5f5e9f35</code>
+            Instalador: <code>1c0046d09484b93c23bbd7175ce7604f8bd10960429b4bc352263dae458acf41</code><br />
+            Portátil: <code>d6c0caf94e30f8266ed3fd3d3f0bbf603a8d7ea142a867600daf9eb203310c19</code>
           </p>
           <p class="note">
             No Windows, abra o PowerShell na pasta do arquivo e rode
-            <code>Get-FileHash .\PokeIdleManager-Setup-0.1.0.exe -Algorithm SHA256</code>.
+            <code>Get-FileHash .\PokeIdleManager-Setup-0.1.1.exe -Algorithm SHA256</code>.
           </p>
           <p class="note">
             O app tem um apoio opcional por compartilhamento de banda, desligado por padrão.
@@ -837,10 +850,10 @@
               content: [{
                 type: 'text',
                 text: [
-                  'Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.0.exe',
-                  'SHA-256: e1041db6e0462e7603eec2e2fd28e6aad227acd1725f005a4d88028dc58648a5',
-                  'Portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.0.exe',
-                  'SHA-256: 11fb1977be8d35ed522486554f541af35042f3cc5a169910d41b7c1f5f5e9f35',
+                  'Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.1.exe',
+                  'SHA-256: 1c0046d09484b93c23bbd7175ce7604f8bd10960429b4bc352263dae458acf41',
+                  'Portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.1.exe',
+                  'SHA-256: d6c0caf94e30f8266ed3fd3d3f0bbf603a8d7ea142a867600daf9eb203310c19',
                 ].join('\n'),
               }],
             }),

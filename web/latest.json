@@ -1,0 +1,11 @@
+{
+  "projeto": "Poke Idle Manager",
+  "version": "0.1.1",
+  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.1.exe",
+  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.1.exe",
+  "notas": "O app agora avisa quando existe versao nova. O aviso aparece no proprio app e leva para a pagina de download.",
+  "site": "https://pokeidlemanager.com/",
+  "changelog": "https://pokeidlemanager.com/changelog.html",
+  "downloads": "https://pokeidlemanager.com/downloads.json",
+  "publicadoEm": "2026-12-14"
+}

@@ -35,6 +35,7 @@
 - [Comparação](https://pokeidlemanager.com/comparacao.html): app contra quatro abas; instalador contra portátil.
 - [Changelog](https://pokeidlemanager.com/changelog.html): versões publicadas, com data.
 - [Autor](https://pokeidlemanager.com/autor.html): quem faz o projeto.
+- [O que o app lê](https://pokeidlemanager.com/o-que-o-app-le.html): lista exata dos dados lidos do jogo.
 - [Sobre](https://pokeidlemanager.com/sobre.html): quem faz o projeto e por quê.
 - [Contato](https://pokeidlemanager.com/contato.html): como falar com o projeto.
 - [Termos de uso](https://pokeidlemanager.com/termos.html): regras de uso do app e do site.
@@ -45,10 +46,10 @@
 
 ## Download
 
-- Instalador (NSIS): https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.0.exe
-- Versão portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.0.exe
-- SHA-256 do instalador: e1041db6e0462e7603eec2e2fd28e6aad227acd1725f005a4d88028dc58648a5
-- SHA-256 do portátil: 11fb1977be8d35ed522486554f541af35042f3cc5a169910d41b7c1f5f5e9f35
+- Instalador (NSIS): https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.1.exe
+- Versão portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.1.exe
+- SHA-256 do instalador: 1c0046d09484b93c23bbd7175ce7604f8bd10960429b4bc352263dae458acf41
+- SHA-256 do portátil: d6c0caf94e30f8266ed3fd3d3f0bbf603a8d7ea142a867600daf9eb203310c19
 - Dados dos arquivos em JSON (versão, tamanho, data e SHA-256): https://pokeidlemanager.com/downloads.json
 
 ## Para agentes de IA
