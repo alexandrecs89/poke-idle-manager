@@ -76,6 +76,14 @@ function main() {
     process.exit(1);
   }
 
+  // Lista quebrada nao vai para o servidor: o site e o app leem o mesmo arquivo.
+  try {
+    execFileSync(process.execPath, [path.join(__dirname, 'check-dados.js')], { stdio: 'inherit' });
+  } catch {
+    console.error('A lista de parceiros tem erro. Corrija antes de enviar.');
+    process.exit(1);
+  }
+
   const all = args.has('--all');
   const dry = args.has('--dry');
   const files = collect(webDir).filter((file) => all || !file.rel.startsWith('downloads/'));

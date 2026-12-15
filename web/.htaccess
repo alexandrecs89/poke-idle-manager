@@ -48,6 +48,14 @@ DirectoryIndex index.php index.html
   RewriteRule ^en/changelog/?$ en/changelog.html [END]
   RewriteRule ^en/guide/install/?$ en/guia-instalacao.html [END]
   RewriteRule ^en/guide/read-only/?$ en/guia-seguranca.html [END]
+  # Versión en español: direcciones propias, con el texto en español.
+  RewriteRule ^es/?$ es/index.html [END]
+  RewriteRule ^es/guias/?$ es/guias.html [END]
+  RewriteRule ^es/requisitos/?$ es/requisitos.html [END]
+  RewriteRule ^es/comparacion/?$ es/comparacion.html [END]
+  RewriteRule ^es/changelog/?$ es/changelog.html [END]
+  RewriteRule ^es/guia/instalacion/?$ es/guia-instalacion.html [END]
+  RewriteRule ^es/guia/solo-lectura/?$ es/guia-seguridad.html [END]
   RewriteRule ^streamers/?$ programa-streamers.html [END]
 
   # Servidor MCP: o endpoint fica em /mcp (arquivo mcp.php) e o cartão em /mcp/server-card.

@@ -142,6 +142,7 @@ function contadoresVazios(): array
             'site' => ['setup' => 0, 'portatil' => 0],
             'app' => ['setup' => 0, 'portatil' => 0],
         ],
+        'funil' => ['instalacao' => 0, 'uso' => 0],
     ];
 }
 
@@ -160,6 +161,9 @@ function lerContadores(): array
         foreach (['setup', 'portatil'] as $tipo) {
             $base['downloads'][$canal][$tipo] = (int) ($lido['downloads'][$canal][$tipo] ?? 0);
         }
+    }
+    foreach (['instalacao', 'uso'] as $etapa) {
+        $base['funil'][$etapa] = (int) ($lido['funil'][$etapa] ?? 0);
     }
     return $base;
 }
@@ -473,6 +477,9 @@ $csrf = (string) $_SESSION['csrf'];
       $baixadosApp = (int) $baixados['app']['setup'] + (int) $baixados['app']['portatil'];
       $baixadosTotal = $baixadosSite + $baixadosApp;
       $taxa = $cliquesTotal > 0 ? round($baixadosTotal / $cliquesTotal * 100, 1) : null;
+      $instalacoes = (int) ($contadores['funil']['instalacao'] ?? 0);
+      $usos = (int) ($contadores['funil']['uso'] ?? 0);
+      $taxaInstalacao = $baixadosTotal > 0 ? round($instalacoes / $baixadosTotal * 100, 1) : null;
       ?>
 
       <h2>Cliques e downloads</h2>
@@ -506,6 +513,24 @@ $csrf = (string) $_SESSION['csrf'];
 <?php endforeach; ?>
         </tbody>
       </table>
+      <h2>Funil</h2>
+      <table class="numeros">
+        <thead><tr><th>Etapa</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          <tr><td>Cliques em parceiro</td><td class="num"><?= (int) $cliquesTotal ?></td></tr>
+          <tr><td>Downloads (site + app)</td><td class="num"><?= (int) $baixadosTotal ?></td></tr>
+          <tr><td>Instalações (primeira abertura)</td><td class="num"><b><?= (int) $instalacoes ?></b></td></tr>
+          <tr><td>Dias com o app aberto</td><td class="num"><b><?= (int) $usos ?></b></td></tr>
+        </tbody>
+      </table>
+      <p class="info">
+<?php if ($taxaInstalacao === null): ?>
+        A taxa de instalação aparece quando houver o primeiro download.
+<?php else: ?>
+        Instalações por 100 downloads: <?= e((string) $taxaInstalacao) ?>.
+<?php endif; ?>
+        O app conta a primeira abertura e um dia de uso. Sem IP, sem cookie e sem id de usuário.
+      </p>
       <p class="info">
         <b>Resumo:</b> <?= (int) $cliquesTotal ?> clique(s) e <?= (int) $baixadosTotal ?> download(s).
 <?php if ($taxa === null): ?>

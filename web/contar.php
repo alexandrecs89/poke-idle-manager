@@ -10,7 +10,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('X-Content-Type-Options: nosniff');
 
 const CONTADORES_ARQ = __DIR__ . '/contadores.json';
-const TIPOS = ['parceiro', 'download'];
+const TIPOS = ['parceiro', 'download', 'instalacao', 'uso'];
 const DOWNLOADS = ['setup', 'portatil'];
 
 function responder(int $codigo, array $corpo): void
@@ -45,6 +45,9 @@ if ($id === '' || strlen($id) > 40) {
 if ($tipo === 'download' && !in_array($id, DOWNLOADS, true)) {
     responder(400, ['ok' => false, 'erro' => 'download invalido']);
 }
+if (($tipo === 'instalacao' || $tipo === 'uso') && $id !== 'app') {
+    responder(400, ['ok' => false, 'erro' => 'id invalido']);
+}
 
 $vazio = [
     'desde' => gmdate('c'),
@@ -54,6 +57,7 @@ $vazio = [
         'site' => ['setup' => 0, 'portatil' => 0],
         'app' => ['setup' => 0, 'portatil' => 0],
     ],
+    'funil' => ['instalacao' => 0, 'uso' => 0],
 ];
 
 $arquivo = @fopen(CONTADORES_ARQ, 'c+');
@@ -80,8 +84,13 @@ foreach (['site', 'app'] as $canal) {
         $contadores['downloads'][$canal] = ['setup' => 0, 'portatil' => 0];
     }
 }
+if (!isset($contadores['funil']) || !is_array($contadores['funil'])) {
+    $contadores['funil'] = ['instalacao' => 0, 'uso' => 0];
+}
 
-if ($tipo === 'parceiro') {
+if ($tipo === 'instalacao' || $tipo === 'uso') {
+    $contadores['funil'][$tipo] = (int) ($contadores['funil'][$tipo] ?? 0) + 1;
+} elseif ($tipo === 'parceiro') {
     if (!isset($contadores['parceiros'][$id]) || !is_array($contadores['parceiros'][$id])) {
         $contadores['parceiros'][$id] = ['site' => 0, 'app' => 0];
     }

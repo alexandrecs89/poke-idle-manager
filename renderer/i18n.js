@@ -46,6 +46,10 @@
     'Ativar ou desativar o apoio via compartilhamento de banda': 'Turn the bandwidth-sharing support on or off',
     'Apoio indisponível neste momento': 'Support unavailable right now',
     'Apoio opcional': 'Optional support',
+    'Personagem:': 'Character:',
+    'Pokémon:': 'Pokémon:',
+    'Mapa:': 'Map:',
+    'Nível': 'Level',
     'O app usa um pouco da sua internet que está sem uso, com o serviço Mellowtel. Isso gera uma receita pequena para o projeto. Nada é compartilhado sem você ligar. Você desliga quando quiser neste mesmo botão.':
       'The app uses a little of your unused internet, through the Mellowtel service. This gives the project a small income. Nothing is shared unless you turn it on. You can turn it off in this same button at any time.',
     'Termos e privacidade do apoio:': 'Support terms and privacy:',
@@ -69,6 +73,10 @@
     // barra de versao nova
     'Versão nova disponível.': 'New version available.',
     Baixar: 'Download',
+    'Instalar e fechar': 'Install and close',
+    'Instalando...': 'Installing...',
+    'Exportar histórico (CSV)': 'Export history (CSV)',
+    'Exportar histórico': 'Export history',
     'Esconder este aviso': 'Hide this alert',
     // lista de contas
     Contas: 'Accounts',

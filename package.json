@@ -1,6 +1,6 @@
 {
   "name": "poke-idle-manager",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "private": true,
   "author": "Poke Idle Manager",
   "license": "GPL-3.0-only",
@@ -17,6 +17,7 @@
     "dist": "npm run build && npm run icon && electron-builder --win nsis portable",
     "dist:msix": "npm run build && npm run icon && electron-builder --win msix",
     "check:publico": "node scripts/check-publicacao.js",
+    "check:dados": "node scripts/check-dados.js",
     "links": "node scripts/checar-links.js",
     "copia": "node scripts/copiar-dados.js",
     "release:preparar": "node scripts/preparar-release.js"
@@ -73,5 +74,8 @@
   },
   "dependencies": {
     "mellowtel-electron": "^700.0.37"
+  },
+  "overrides": {
+    "sharp": "^0.35.6"
   }
 }
