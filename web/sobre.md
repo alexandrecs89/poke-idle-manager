@@ -27,7 +27,8 @@ aposta ou jogo de azar aparece no site.
 ## Dados
 
 O app não guarda e-mail nem senha do jogo. Ele guarda só a sessão que o jogo
-cria, no seu computador. O site não tem cadastro, login nem banco de dados.
+cria, no seu computador. A conta da plataforma é opcional e guarda e-mail e hash da
+senha no servidor.
 Veja a página de privacidade: https://pokeidlemanager.com/privacy
 
 ## Contato

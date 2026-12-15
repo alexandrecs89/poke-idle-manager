@@ -7,6 +7,10 @@ release/
 release-publico/
 web/downloads/
 web/painel-config.php
+web/relatos.json
+web/relatos-limite.json
+web/contas.json
+web/contas-limite.json
 screenshots/
 test-fixtures/
 .agents/

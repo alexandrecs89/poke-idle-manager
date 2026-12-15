@@ -28,6 +28,10 @@ const CONFIG_ARQ = __DIR__ . '/painel-config.php';
 const CONTADORES_ARQ = __DIR__ . '/contadores.json';
 const BACKUP_DIR = __DIR__ . '/backups';
 const BACKUPS_MAX = 20;
+const RELATOS_ARQ = __DIR__ . '/relatos.json';
+const RELATOS_LIMITE_ARQ = __DIR__ . '/relatos-limite.json';
+
+require __DIR__ . '/relato-lib.php';
 
 // Lista de países (código ISO de 2 letras => nome em português).
 $LISTA_PAISES = is_file(__DIR__ . '/paises.php') ? require __DIR__ . '/paises.php' : [];
@@ -166,6 +170,34 @@ function lerContadores(): array
         $base['funil'][$etapa] = (int) ($lido['funil'][$etapa] ?? 0);
     }
     return $base;
+}
+
+function lerRelatos(): array
+{
+    $bruto = is_file(RELATOS_ARQ) ? (string) file_get_contents(RELATOS_ARQ) : '';
+    $lido = json_decode($bruto, true);
+    if (!is_array($lido)) {
+        return [];
+    }
+    $lista = [];
+    foreach ($lido as $item) {
+        if (!is_array($item)) {
+            continue;
+        }
+        $texto = limparRelato($item['texto'] ?? '', 1500);
+        if ($texto === '') {
+            continue;
+        }
+        $lista[] = [
+            'quando' => (string) ($item['quando'] ?? ''),
+            'texto' => $texto,
+            'detalhes' => limparRelato($item['detalhes'] ?? '', 300),
+            'versao' => (string) preg_replace('/[^0-9A-Za-z._-]/', '', (string) ($item['versao'] ?? '')),
+            'sistema' => limparRelato($item['sistema'] ?? '', 40),
+            'log' => limparRelato($item['log'] ?? '', 2500),
+        ];
+    }
+    return array_reverse($lista);
 }
 
 // ------------------------------------------------------------------ login
@@ -357,6 +389,17 @@ if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] 
     }
 }
 
+// Apagar os relatos recebidos.
+if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] ?? '') === 'apagar-relatos') {
+    if (!hash_equals((string) $_SESSION['csrf'], (string) ($_POST['csrf'] ?? ''))) {
+        $erro = 'Página vencida. Recarregue e tente de novo.';
+    } elseif ((!is_file(RELATOS_ARQ) || @unlink(RELATOS_ARQ)) && (!is_file(RELATOS_LIMITE_ARQ) || @unlink(RELATOS_LIMITE_ARQ))) {
+        $aviso = 'Relatos apagados.';
+    } else {
+        $erro = 'Não consegui apagar os relatos.';
+    }
+}
+
 $dados = lerDados();
 $parceiros = $dados['parceiros'];
 $streamers = $dados['streamers'];
@@ -464,6 +507,7 @@ $csrf = (string) $_SESSION['csrf'];
       arsort($totais);
       $baixados = $contadores['downloads'];
       $backups = listarBackups();
+      $relatos = lerRelatos();
 
       // Resumo: cliques, downloads e a taxa entre os dois.
       $cliquesSite = 0;
@@ -544,6 +588,36 @@ $csrf = (string) $_SESSION['csrf'];
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
         <button type="submit">Zerar contadores</button>
       </form>
+
+      <h2>Relatos</h2>
+      <p class="info">Relatos enviados pelo app. O painel tira e-mails, IPs, tokens, números longos e nomes de usuário do Windows antes de guardar e de mostrar. O painel não guarda o IP de quem enviou.</p>
+<?php if (!$relatos): ?>
+      <p class="vazio">Nenhum relato recebido ainda.</p>
+<?php else: ?>
+      <p class="info"><?= count($relatos) ?> relato(s). Mais novo primeiro.</p>
+<?php foreach ($relatos as $r): ?>
+      <div class="linha">
+        <p class="info">
+          <b><?= e(date('d/m/Y H:i', strtotime($r['quando'] ?: 'now'))) ?> UTC</b>
+          · Versão <?= e($r['versao'] !== '' ? $r['versao'] : '?') ?>
+          · Windows <?= e($r['sistema'] !== '' ? $r['sistema'] : '?') ?>
+<?php if ($r['detalhes'] !== ''): ?>          · <?= e($r['detalhes']) ?>
+<?php endif; ?>        </p>
+        <div style="white-space:pre-wrap"><?= e($r['texto']) ?></div>
+<?php if ($r['log'] !== ''): ?>
+        <details style="margin-top:6px">
+          <summary>Últimas linhas do registro</summary>
+          <pre style="white-space:pre-wrap;margin:6px 0 0;font-size:12px"><?= e($r['log']) ?></pre>
+        </details>
+<?php endif; ?>
+      </div>
+<?php endforeach; ?>
+      <form class="inline-form" method="post" action="/painel" onsubmit="return confirm('Apagar todos os relatos?')">
+        <input type="hidden" name="acao" value="apagar-relatos" />
+        <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
+        <button type="submit" class="apagar">Apagar relatos</button>
+      </form>
+<?php endif; ?>
 
       <h2>Backups</h2>
       <p class="info">Antes de cada gravação, o painel guarda uma cópia. Ficam as últimas <?= (int) BACKUPS_MAX ?>.</p>

@@ -68,6 +68,13 @@ DirectoryIndex index.php index.html
   RewriteRule ^painel-config\.php$ - [F,L]
   # Backups do painel: só o painel lê, por dentro do disco.
   RewriteRule ^backups/ - [F,L]
+  # Relatos: o painel lê do disco; o arquivo não é público.
+  RewriteRule ^relatos\.json$ - [F,L]
+  RewriteRule ^relatos-limite\.json$ - [F,L]
+  # Contas da plataforma: só conta.php lê e grava. Os dados ficam fora da
+  # pasta pública quando o servidor permite (pim-dados); o bloqueio abaixo é o reforço.
+  RewriteRule ^(contas|contas-limite|relatos|relatos-limite)\.json$ - [F,L]
+  RewriteRule ^pim-dados/ - [F,L]
 </IfModule>
 
 ErrorDocument 404 /404.html
@@ -132,9 +139,20 @@ ErrorDocument 404 /404.html
   </FilesMatch>
 </IfModule>
 
+# Dados que não podem ser servidos direto, mesmo que a regra de rewrite falhe.
+<FilesMatch "^(contas|contas-limite|relatos|relatos-limite)\.json$|^painel-config\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
 # Painel do dono e dados dos parceiros: nunca guardar em cache nem na CDN.
 <IfModule mod_headers.c>
-  <FilesMatch "^(painel\.php|dados\.json|contar\.php|contadores\.json)$">
+  <FilesMatch "^(painel\.php|dados\.json|contar\.php|contadores\.json|relato\.php|relatos\.json|relatos-limite\.json|conta\.php|contas\.json|contas-limite\.json)$">
     Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
     Header set Pragma "no-cache"
   </FilesMatch>
