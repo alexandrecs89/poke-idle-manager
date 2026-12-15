@@ -6,6 +6,7 @@ deploy.env
 release/
 release-publico/
 web/downloads/
+web/painel-config.php
 screenshots/
 test-fixtures/
 .agents/

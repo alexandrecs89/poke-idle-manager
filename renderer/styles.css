@@ -669,6 +669,24 @@ main {
   opacity: 0.4;
 }
 
+.update-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--linha-2, var(--line));
+  background: var(--papel-3, rgba(0, 0, 0, 0.18));
+  font-size: 13px;
+}
+
+.update-bar[hidden] { display: none; }
+.update-actions { display: flex; gap: 8px; align-items: center; }
+
+.card-spark { width: 96px; height: 20px; display: block; }
+.card-spark polyline { stroke: currentColor; }
+.spark-box { display: inline-flex; align-items: center; opacity: 0.7; }
+
 .toast {
   position: fixed;
   bottom: 16px;
@@ -1296,11 +1314,23 @@ select:focus {
 
 .sidebar-controls select,
 .modal-row select,
-.modal-row input[type="text"] {
+.modal-row input[type="text"],
+.alert-bar input,
+.alert-bar select {
   background: var(--papel-2) !important;
   border: 1.5px solid var(--linha-2) !important;
   border-radius: 0 !important;
+  color: var(--tinta) !important;
 }
+
+/* Caixas de marcar seguem a cor do tema. Sem o azul do Windows. */
+input[type="checkbox"] {
+  accent-color: var(--tijolo);
+}
+
+/* Hover de cartao e de icone no tema claro. */
+.card:hover { border-color: var(--tijolo) !important; }
+.icon:hover:not(:disabled) { background: var(--papel-3) !important; }
 
 .card-hud b,
 .card-hud strong {

@@ -46,6 +46,12 @@ DirectoryIndex index.php index.html
   # /mcp não é pasta, então o servidor não redireciona e não perde o POST.
   RewriteRule ^mcp/?$ mcp.php [END]
   RewriteRule ^mcp/server-card/?$ server-card.json [END]
+
+  # Painel do dono: /painel abre painel.php. O arquivo da senha não é servido.
+  RewriteRule ^painel/?$ painel.php [END]
+  RewriteRule ^painel-config\.php$ - [F,L]
+  # Backups do painel: só o painel lê, por dentro do disco.
+  RewriteRule ^backups/ - [F,L]
 </IfModule>
 
 ErrorDocument 404 /404.html
@@ -107,6 +113,17 @@ ErrorDocument 404 /404.html
 <IfModule mod_headers.c>
   <FilesMatch "\.html$">
     Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+# Painel do dono e dados dos parceiros: nunca guardar em cache nem na CDN.
+<IfModule mod_headers.c>
+  <FilesMatch "^(painel\.php|dados\.json|contar\.php|contadores\.json)$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+  </FilesMatch>
+  <FilesMatch "^painel\.php$">
+    Header set X-Robots-Tag "noindex, nofollow"
   </FilesMatch>
 </IfModule>
 

@@ -1,0 +1,601 @@
+<?php
+declare(strict_types=1);
+
+// Painel do dono do site: parceiros e streamers parceiros.
+// Endereço público: https://pokeidlemanager.com/painel (regra no .htaccess).
+// A senha fica em painel-config.php, fora do Git. Crie com: node scripts/painel-senha.js
+// Os dados ficam em dados.json, o mesmo arquivo que o site e o app leem.
+
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex, nofollow');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: same-origin');
+
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'httponly' => true,
+    'samesite' => 'Lax',
+    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+]);
+session_name('pim_painel');
+session_start();
+
+const DADOS_ARQ = __DIR__ . '/dados.json';
+const CONFIG_ARQ = __DIR__ . '/painel-config.php';
+const CONTADORES_ARQ = __DIR__ . '/contadores.json';
+const BACKUP_DIR = __DIR__ . '/backups';
+const BACKUPS_MAX = 20;
+
+function e($valor): string
+{
+    return htmlspecialchars((string) $valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function texto($valor, int $maximo): string
+{
+    $limpo = trim((string) preg_replace('/\s+/u', ' ', (string) $valor));
+    return function_exists('mb_substr') ? mb_substr($limpo, 0, $maximo, 'UTF-8') : substr($limpo, 0, $maximo);
+}
+
+function lerDados(): array
+{
+    $bruto = is_file(DADOS_ARQ) ? (string) file_get_contents(DADOS_ARQ) : '';
+    $dados = json_decode($bruto, true);
+    if (!is_array($dados)) {
+        $dados = [];
+    }
+    if (!isset($dados['parceiros']) || !is_array($dados['parceiros'])) {
+        $dados['parceiros'] = [];
+    }
+    if (!isset($dados['streamers']) || !is_array($dados['streamers'])) {
+        $dados['streamers'] = [];
+    }
+    return $dados;
+}
+
+function salvarDados(array $dados): bool
+{
+    $saida = [
+        'versao' => 1,
+        'atualizado' => gmdate('c'),
+        'parceiros' => array_values($dados['parceiros']),
+        'streamers' => array_values($dados['streamers']),
+    ];
+    $json = json_encode($saida, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
+    $arquivo = @fopen(DADOS_ARQ, 'c+');
+    if (!$arquivo) {
+        return false;
+    }
+    $ok = flock($arquivo, LOCK_EX);
+    if ($ok) {
+        ftruncate($arquivo, 0);
+        rewind($arquivo);
+        $ok = fwrite($arquivo, $json) !== false;
+        fflush($arquivo);
+        flock($arquivo, LOCK_UN);
+    }
+    fclose($arquivo);
+    return $ok;
+}
+
+// ------------------------------------------------------- backups e contadores
+
+// Copia o dados.json atual antes de cada gravacao. Se a lista quebrar, da para voltar.
+function fazerBackup(): void
+{
+    if (!is_file(DADOS_ARQ)) {
+        return;
+    }
+    if (!is_dir(BACKUP_DIR) && !@mkdir(BACKUP_DIR, 0755, true)) {
+        return;
+    }
+    $destino = BACKUP_DIR . '/dados-' . gmdate('Ymd-His') . '.json';
+    @copy(DADOS_ARQ, $destino);
+    $arquivos = glob(BACKUP_DIR . '/dados-*.json') ?: [];
+    sort($arquivos);
+    while (count($arquivos) > BACKUPS_MAX) {
+        $velho = array_shift($arquivos);
+        if (is_string($velho)) {
+            @unlink($velho);
+        }
+    }
+}
+
+function listarBackups(): array
+{
+    $lista = [];
+    foreach (glob(BACKUP_DIR . '/dados-*.json') ?: [] as $caminho) {
+        $arquivo = basename($caminho);
+        if (!preg_match('/^dados-\d{8}-\d{6}\.json$/', $arquivo)) {
+            continue;
+        }
+        $lista[] = [
+            'arquivo' => $arquivo,
+            'quando' => gmdate('d/m/Y H:i', (int) @filemtime($caminho)) . ' UTC',
+            'bytes' => (int) @filesize($caminho),
+        ];
+    }
+    usort($lista, static fn (array $a, array $b): int => strcmp($b['arquivo'], $a['arquivo']));
+    return array_slice($lista, 0, 10);
+}
+
+function contadoresVazios(): array
+{
+    return [
+        'desde' => gmdate('c'),
+        'atualizado' => gmdate('c'),
+        'parceiros' => [],
+        'downloads' => [
+            'site' => ['setup' => 0, 'portatil' => 0],
+            'app' => ['setup' => 0, 'portatil' => 0],
+        ],
+    ];
+}
+
+function lerContadores(): array
+{
+    $bruto = is_file(CONTADORES_ARQ) ? (string) file_get_contents(CONTADORES_ARQ) : '';
+    $lido = json_decode($bruto, true);
+    if (!is_array($lido)) {
+        return contadoresVazios();
+    }
+    $base = contadoresVazios();
+    $base['desde'] = $lido['desde'] ?? $base['desde'];
+    $base['atualizado'] = $lido['atualizado'] ?? '';
+    $base['parceiros'] = is_array($lido['parceiros'] ?? null) ? $lido['parceiros'] : [];
+    foreach (['site', 'app'] as $canal) {
+        foreach (['setup', 'portatil'] as $tipo) {
+            $base['downloads'][$canal][$tipo] = (int) ($lido['downloads'][$canal][$tipo] ?? 0);
+        }
+    }
+    return $base;
+}
+
+// ------------------------------------------------------------------ login
+
+$config = is_file(CONFIG_ARQ) ? include CONFIG_ARQ : null;
+$hash = is_array($config) && isset($config['hash']) ? (string) $config['hash'] : '';
+$sal = is_array($config) && isset($config['sal']) ? (string) $config['sal'] : '';
+$iteracoes = is_array($config) && isset($config['iteracoes']) ? (int) $config['iteracoes'] : 210000;
+
+if ($hash === '' || $sal === '') {
+    http_response_code(503);
+    echo '<!doctype html><meta charset="utf-8"><title>Painel desligado</title>';
+    echo '<p>Painel desligado: falta a senha. Rode <code>node scripts/painel-senha.js</code> no computador e envie o site por FTP.</p>';
+    exit;
+}
+
+if (empty($_SESSION['csrf'])) {
+    $_SESSION['csrf'] = bin2hex(random_bytes(16));
+}
+
+$erro = '';
+$aviso = '';
+$logado = !empty($_SESSION['logado']);
+
+// Sair.
+if (isset($_GET['sair'])) {
+    $_SESSION = [];
+    session_destroy();
+    header('Location: /painel');
+    exit;
+}
+
+// Entrar.
+if (!$logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] ?? '') === 'entrar') {
+    $token = (string) ($_POST['csrf'] ?? '');
+    $senha = (string) ($_POST['senha'] ?? '');
+    $travaAte = (int) ($_SESSION['trava_ate'] ?? 0);
+    if ($travaAte > time()) {
+        $erro = 'Muitas tentativas. Espere alguns minutos.';
+    } elseif (!hash_equals((string) $_SESSION['csrf'], $token)) {
+        $erro = 'Página vencida. Tente de novo.';
+    } elseif (hash_equals($hash, hash_pbkdf2('sha256', $senha, (string) hex2bin($sal), $iteracoes, 64, false))) {
+        session_regenerate_id(true);
+        $_SESSION['logado'] = true;
+        $_SESSION['csrf'] = bin2hex(random_bytes(16));
+        $_SESSION['tentativas'] = 0;
+        header('Location: /painel');
+        exit;
+    } else {
+        $tentativas = (int) ($_SESSION['tentativas'] ?? 0) + 1;
+        $_SESSION['tentativas'] = $tentativas;
+        if ($tentativas >= 5) {
+            $_SESSION['trava_ate'] = time() + 600;
+            $_SESSION['tentativas'] = 0;
+            $erro = 'Muitas tentativas. Espere 10 minutos.';
+        } else {
+            sleep(1);
+            $erro = 'Senha errada.';
+        }
+    }
+}
+
+// Salvar.
+if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] ?? '') === 'salvar') {
+    $token = (string) ($_POST['csrf'] ?? '');
+    if (!hash_equals((string) $_SESSION['csrf'], $token)) {
+        $erro = 'Página vencida. Recarregue e tente de novo.';
+    } else {
+        $erros = [];
+        $parceiros = [];
+        $usados = [];
+        $pnomes = is_array($_POST['pnome'] ?? null) ? $_POST['pnome'] : [];
+        foreach ($pnomes as $chave => $nomeBruto) {
+            $i = (string) $chave;
+            $nome = texto($nomeBruto, 60);
+            $grupo = texto($_POST['pgrupo'][$i] ?? '', 60);
+            $descricao = texto($_POST['ptexto'][$i] ?? '', 200);
+            $link = trim((string) ($_POST['plink'][$i] ?? ''));
+            if ($nome === '' && $link === '' && $grupo === '' && $descricao === '') {
+                continue;
+            }
+            if ($nome === '') {
+                $erros[] = 'Um parceiro está sem nome.';
+                continue;
+            }
+            if (!preg_match('~^https?://~i', $link) || !filter_var($link, FILTER_VALIDATE_URL)) {
+                $erros[] = 'O link de ' . $nome . ' não é um endereço http(s) válido.';
+                continue;
+            }
+            $id = strtolower((string) ($_POST['pid'][$i] ?? ''));
+            $id = (string) preg_replace('/[^a-z0-9-]/', '', $id);
+            if ($id === '' || isset($usados[$id])) {
+                $id = 'p-' . bin2hex(random_bytes(4));
+            }
+            $usados[$id] = true;
+            $parceiros[] = [
+                'id' => $id,
+                'nome' => $nome,
+                'grupo' => $grupo,
+                'texto' => $descricao,
+                'link' => $link,
+                'etiqueta' => !empty($_POST['petiqueta'][$i]),
+                'visivel' => !empty($_POST['pvisivel'][$i]),
+            ];
+        }
+
+        $streamers = [];
+        $usados = [];
+        $scanais = is_array($_POST['scanal'] ?? null) ? $_POST['scanal'] : [];
+        foreach ($scanais as $chave => $canalBruto) {
+            $i = (string) $chave;
+            $canal = strtolower(trim((string) $canalBruto));
+            $nome = texto($_POST['snome'][$i] ?? '', 60);
+            if ($canal === '' && $nome === '') {
+                continue;
+            }
+            if (!preg_match('/^[a-z0-9_]{2,30}$/', $canal)) {
+                $erros[] = 'O canal "' . $canal . '" não é um login válido. Use letras, números e _ (2 a 30).';
+                continue;
+            }
+            $plataforma = (($_POST['splataforma'][$i] ?? '') === 'kick') ? 'kick' : 'twitch';
+            $id = strtolower((string) ($_POST['sid'][$i] ?? ''));
+            $id = (string) preg_replace('/[^a-z0-9-]/', '', $id);
+            if ($id === '' || isset($usados[$id])) {
+                $id = 's-' . bin2hex(random_bytes(4));
+            }
+            $usados[$id] = true;
+            $streamers[] = [
+                'id' => $id,
+                'plataforma' => $plataforma,
+                'canal' => $canal,
+                'nome' => $nome !== '' ? $nome : $canal,
+                'visivel' => !empty($_POST['svisivel'][$i]),
+            ];
+        }
+
+        if ($erros) {
+            $erro = implode(' ', $erros);
+        } elseif (fazerBackup() && salvarDados(['parceiros' => $parceiros, 'streamers' => $streamers])) {
+            $aviso = 'Dados salvos. O site já mostra a mudança. O app pega a lista ao abrir.';
+        } else {
+            $erro = 'Não consegui gravar dados.json. Confira a permissão do arquivo no servidor.';
+        }
+    }
+}
+
+// Restaurar um backup antigo.
+if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] ?? '') === 'restaurar') {
+    if (!hash_equals((string) $_SESSION['csrf'], (string) ($_POST['csrf'] ?? ''))) {
+        $erro = 'Página vencida. Recarregue e tente de novo.';
+    } else {
+        $arquivo = (string) ($_POST['arquivo'] ?? '');
+        if (!preg_match('/^dados-\d{8}-\d{6}\.json$/', $arquivo)) {
+            $erro = 'Backup inválido.';
+        } else {
+            $bruto = (string) @file_get_contents(BACKUP_DIR . '/' . $arquivo);
+            $lido = json_decode($bruto, true);
+            if (!is_array($lido) || !is_array($lido['parceiros'] ?? null) || !is_array($lido['streamers'] ?? null)) {
+                $erro = 'Este backup não tem uma lista válida.';
+            } elseif (fazerBackup() && salvarDados(['parceiros' => $lido['parceiros'], 'streamers' => $lido['streamers']])) {
+                $aviso = 'Backup ' . $arquivo . ' restaurado. A lista anterior ficou salva em backups.';
+            } else {
+                $erro = 'Não consegui restaurar o backup.';
+            }
+        }
+    }
+}
+
+// Zerar os contadores de cliques.
+if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] ?? '') === 'zerar') {
+    if (!hash_equals((string) $_SESSION['csrf'], (string) ($_POST['csrf'] ?? ''))) {
+        $erro = 'Página vencida. Recarregue e tente de novo.';
+    } elseif (@file_put_contents(CONTADORES_ARQ, json_encode(contadoresVazios(), JSON_PRETTY_PRINT) . "\n") !== false) {
+        $aviso = 'Contadores zerados.';
+    } else {
+        $erro = 'Não consegui zerar os contadores.';
+    }
+}
+
+$dados = lerDados();
+$parceiros = $dados['parceiros'];
+$streamers = $dados['streamers'];
+$csrf = (string) $_SESSION['csrf'];
+?>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Painel — Poke Idle Manager</title>
+    <style>
+      :root { --paper:#f3ecdf; --paper-2:#fbf7ed; --paper-3:#eee4d2; --ink:#17140f; --ink-soft:#574f3f; --brick:#b2352a; --forest:#1d5a44; --amber:#b9800f; --line:#d5c9b2; }
+      * { box-sizing: border-box; }
+      body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 Georgia, serif; border-top:7px solid var(--brick); }
+      .wrap { width:min(980px, 94vw); margin:0 auto; padding:24px 0 60px; }
+      h1, h2, h3, label, button, .aviso, .erro, .info { font-family:"Arial Narrow","Segoe UI",Arial,sans-serif; }
+      h1 { font-size:26px; text-transform:uppercase; letter-spacing:.04em; margin:0 0 4px; font-weight:800; }
+      h2 { font-size:17px; text-transform:uppercase; letter-spacing:.05em; margin:34px 0 10px; border-bottom:3px solid var(--ink); padding-bottom:6px; }
+      a { color:var(--brick); }
+      .topo { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+      .info { color:var(--ink-soft); font-size:12px; }
+      .aviso, .erro { border:2px solid var(--ink); padding:9px 12px; margin:14px 0; font-weight:700; }
+      .aviso { background:var(--forest); color:var(--paper-2); }
+      .erro { background:var(--brick); color:var(--paper-2); }
+      .linha { background:var(--paper-2); border:1.5px solid var(--ink); box-shadow:4px 4px 0 rgba(23,20,15,.12); padding:12px 14px; margin:0 0 12px; }
+      .grade { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+      .grade .largo { grid-column:1 / -1; }
+      label { display:block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); }
+      input[type="text"], input[type="url"], input[type="password"], select {
+        display:block; width:100%; margin-top:3px; padding:6px 8px; font:14px Georgia, serif;
+        color:var(--ink); background:var(--paper); border:1.5px solid var(--ink); border-radius:0;
+      }
+      .opcoes { display:flex; gap:18px; align-items:center; margin-top:9px; flex-wrap:wrap; }
+      .opcoes label { display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink); }
+      input[type="checkbox"] { accent-color:var(--brick); width:16px; height:16px; }
+      .rodape-linha { display:flex; justify-content:flex-end; margin-top:8px; }
+      button { font-weight:800; text-transform:uppercase; letter-spacing:.04em; font-size:12px; padding:7px 12px; cursor:pointer; border:2px solid var(--ink); border-radius:0; background:var(--paper-2); color:var(--ink); box-shadow:3px 3px 0 rgba(23,20,15,.18); }
+      button:hover { background:var(--paper-3); }
+      button.principal { background:var(--brick); color:var(--paper-2); }
+      button.apagar { background:var(--paper-2); color:var(--brick); border-color:var(--brick); box-shadow:none; }
+      button.apagar:hover { background:var(--brick); color:var(--paper-2); }
+      .acoes { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+      .vazio { color:var(--ink-soft); font-style:italic; margin:6px 0 12px; }
+      form.login { max-width:420px; margin:60px auto; background:var(--paper-2); border:2px solid var(--ink); box-shadow:6px 6px 0 rgba(23,20,15,.14); padding:22px; }
+      form.login input { margin:6px 0 14px; }
+      table.numeros { width:100%; border-collapse:collapse; margin:8px 0 4px; font-family:"Arial Narrow","Segoe UI",Arial,sans-serif; font-size:13px; }
+      table.numeros th, table.numeros td { border:1.5px solid var(--ink); padding:5px 8px; text-align:left; }
+      table.numeros th { background:var(--paper-2); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+      table.numeros td b { font-size:14px; }
+      table.numeros td.num { text-align:right; font-variant-numeric:tabular-nums; }
+      .inline-form { display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-top:10px; }
+      .inline-form label { min-width:260px; flex:1; }
+      @media (max-width:640px) { .grade { grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+<?php if (!$logado): ?>
+      <h1>Painel</h1>
+      <p class="info">Parceiros e streamers do Poke Idle Manager.</p>
+      <?php if ($erro !== ''): ?><p class="erro"><?= e($erro) ?></p><?php endif; ?>
+      <form class="login" method="post" action="/painel">
+        <input type="hidden" name="acao" value="entrar" />
+        <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
+        <label for="senha">Senha do painel</label>
+        <input type="password" id="senha" name="senha" autocomplete="current-password" required autofocus />
+        <button class="principal" type="submit">Entrar</button>
+      </form>
+<?php else: ?>
+      <div class="topo">
+        <div>
+          <h1>Painel</h1>
+          <p class="info">Parceiros e streamers do Poke Idle Manager. Última gravação: <?= e($dados['atualizado'] ?? '') ?>.</p>
+        </div>
+        <p><a href="/painel?sair=1">Sair</a></p>
+      </div>
+      <?php if ($aviso !== ''): ?><p class="aviso"><?= e($aviso) ?></p><?php endif; ?>
+      <?php if ($erro !== ''): ?><p class="erro"><?= e($erro) ?></p><?php endif; ?>
+
+      <?php
+      $contadores = lerContadores();
+      $nomesPorId = [];
+      foreach ($parceiros as $p) {
+          if (!empty($p['id'])) {
+              $nomesPorId[(string) $p['id']] = (string) ($p['nome'] ?? $p['id']);
+          }
+      }
+      $totais = [];
+      foreach ($contadores['parceiros'] as $cid => $vals) {
+          $site = (int) ($vals['site'] ?? 0);
+          $app = (int) ($vals['app'] ?? 0);
+          $totais[(string) $cid] = ['site' => $site, 'app' => $app, 'total' => $site + $app];
+      }
+      arsort($totais);
+      $baixados = $contadores['downloads'];
+      $backups = listarBackups();
+      ?>
+
+      <h2>Cliques e downloads</h2>
+      <p class="info">Contagem desde <?= e(date('d/m/Y', strtotime((string) ($contadores['desde'] ?? 'now')))) ?>. Sem IP e sem dado de quem clicou: só números.</p>
+      <table class="numeros">
+        <thead><tr><th>Parceiro</th><th class="num">Site</th><th class="num">App</th><th class="num">Total</th></tr></thead>
+        <tbody>
+<?php if (!$totais): ?>
+          <tr><td colspan="4">Nenhum clique ainda.</td></tr>
+<?php endif; ?>
+<?php foreach ($totais as $cid => $t): ?>
+          <tr>
+            <td><?= e($nomesPorId[$cid] ?? $cid) ?></td>
+            <td class="num"><?= (int) $t['site'] ?></td>
+            <td class="num"><?= (int) $t['app'] ?></td>
+            <td class="num"><b><?= (int) $t['total'] ?></b></td>
+          </tr>
+<?php endforeach; ?>
+        </tbody>
+      </table>
+      <table class="numeros">
+        <thead><tr><th>Download</th><th class="num">Site</th><th class="num">App</th><th class="num">Total</th></tr></thead>
+        <tbody>
+<?php foreach (['setup' => 'Instalador', 'portatil' => 'Portátil'] as $chave => $rotulo): ?>
+          <tr>
+            <td><?= e($rotulo) ?></td>
+            <td class="num"><?= (int) ($baixados['site'][$chave] ?? 0) ?></td>
+            <td class="num"><?= (int) ($baixados['app'][$chave] ?? 0) ?></td>
+            <td class="num"><b><?= (int) ($baixados['site'][$chave] ?? 0) + (int) ($baixados['app'][$chave] ?? 0) ?></b></td>
+          </tr>
+<?php endforeach; ?>
+        </tbody>
+      </table>
+      <form class="inline-form" method="post" action="/painel" onsubmit="return confirm('Zerar todos os contadores?')">
+        <input type="hidden" name="acao" value="zerar" />
+        <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
+        <button type="submit">Zerar contadores</button>
+      </form>
+
+      <h2>Backups</h2>
+      <p class="info">Antes de cada gravação, o painel guarda uma cópia. Ficam as últimas <?= (int) BACKUPS_MAX ?>.</p>
+<?php if (!$backups): ?>
+      <p class="vazio">Nenhum backup ainda. O primeiro aparece na próxima gravação.</p>
+<?php else: ?>
+      <form class="inline-form" method="post" action="/painel" onsubmit="return confirm('Restaurar este backup? A lista atual vai para os backups.')">
+        <input type="hidden" name="acao" value="restaurar" />
+        <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
+        <label>Backup
+          <select name="arquivo">
+<?php foreach ($backups as $b): ?>
+            <option value="<?= e($b['arquivo']) ?>"><?= e($b['quando']) ?> — <?= e($b['arquivo']) ?> (<?= (int) $b['bytes'] ?> bytes)</option>
+<?php endforeach; ?>
+          </select>
+        </label>
+        <button type="submit">Restaurar</button>
+      </form>
+<?php endif; ?>
+
+      <form method="post" action="/painel" id="form-painel">
+        <input type="hidden" name="acao" value="salvar" />
+        <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
+
+        <h2>Parceiros</h2>
+        <p class="info">O site mostra só os parceiros visíveis. O app usa a mesma lista, com o grupo de cada um. Ordem de cima para baixo.</p>
+        <div id="lista-parceiros">
+<?php foreach ($parceiros as $i => $p): ?>
+          <div class="linha">
+            <input type="hidden" name="pid[<?= e($i) ?>]" value="<?= e($p['id'] ?? '') ?>" />
+            <div class="grade">
+              <label>Nome <input type="text" name="pnome[<?= e($i) ?>]" value="<?= e($p['nome'] ?? '') ?>" maxlength="60" /></label>
+              <label>Grupo <input type="text" name="pgrupo[<?= e($i) ?>]" value="<?= e($p['grupo'] ?? '') ?>" maxlength="60" /></label>
+              <label class="largo">Texto <input type="text" name="ptexto[<?= e($i) ?>]" value="<?= e($p['texto'] ?? '') ?>" maxlength="200" /></label>
+              <label class="largo">Link de afiliado <input type="url" name="plink[<?= e($i) ?>]" value="<?= e($p['link'] ?? '') ?>" maxlength="500" /></label>
+            </div>
+            <div class="opcoes">
+              <label><input type="hidden" name="pvisivel[<?= e($i) ?>]" value="0" /><input type="checkbox" name="pvisivel[<?= e($i) ?>]" value="1"<?= !empty($p['visivel']) ? ' checked' : '' ?> /> Visível no site e no app</label>
+              <label><input type="hidden" name="petiqueta[<?= e($i) ?>]" value="0" /><input type="checkbox" name="petiqueta[<?= e($i) ?>]" value="1"<?= !empty($p['etiqueta']) ? ' checked' : '' ?> /> Mostrar o grupo como etiqueta no site</label>
+            </div>
+            <div class="rodape-linha"><button type="button" class="apagar" data-remover="1">Remover</button></div>
+          </div>
+<?php endforeach; ?>
+        </div>
+        <p class="acoes"><button type="button" id="add-parceiro">+ Adicionar parceiro</button></p>
+
+        <h2>Streamers parceiros</h2>
+        <p class="info">Aparecem no site e nas lives que o app abre no auto bônus (depois das 2 em destaque).</p>
+        <div id="lista-streamers">
+<?php foreach ($streamers as $i => $s): ?>
+          <div class="linha">
+            <input type="hidden" name="sid[<?= e($i) ?>]" value="<?= e($s['id'] ?? '') ?>" />
+            <div class="grade">
+              <label>Plataforma
+                <select name="splataforma[<?= e($i) ?>]">
+                  <option value="twitch"<?= (($s['plataforma'] ?? 'twitch') === 'twitch') ? ' selected' : '' ?>>Twitch</option>
+                  <option value="kick"<?= (($s['plataforma'] ?? '') === 'kick') ? ' selected' : '' ?>>Kick</option>
+                </select>
+              </label>
+              <label>Canal (login) <input type="text" name="scanal[<?= e($i) ?>]" value="<?= e($s['canal'] ?? '') ?>" maxlength="30" /></label>
+              <label>Nome <input type="text" name="snome[<?= e($i) ?>]" value="<?= e($s['nome'] ?? '') ?>" maxlength="60" /></label>
+            </div>
+            <div class="opcoes">
+              <label><input type="hidden" name="svisivel[<?= e($i) ?>]" value="0" /><input type="checkbox" name="svisivel[<?= e($i) ?>]" value="1"<?= !empty($s['visivel']) ? ' checked' : '' ?> /> Visível</label>
+            </div>
+            <div class="rodape-linha"><button type="button" class="apagar" data-remover="1">Remover</button></div>
+          </div>
+<?php endforeach; ?>
+        </div>
+        <p class="acoes"><button type="button" id="add-streamer">+ Adicionar streamer</button></p>
+
+        <div class="acoes">
+          <button class="principal" type="submit">Salvar tudo</button>
+          <span class="info">A remoção vale quando você salvar.</span>
+        </div>
+      </form>
+
+      <template id="tpl-parceiro">
+        <div class="linha">
+          <input type="hidden" name="pid[__i__]" value="" />
+          <div class="grade">
+            <label>Nome <input type="text" name="pnome[__i__]" value="" maxlength="60" /></label>
+            <label>Grupo <input type="text" name="pgrupo[__i__]" value="" maxlength="60" /></label>
+            <label class="largo">Texto <input type="text" name="ptexto[__i__]" value="" maxlength="200" /></label>
+            <label class="largo">Link de afiliado <input type="url" name="plink[__i__]" value="" maxlength="500" placeholder="https://" /></label>
+          </div>
+          <div class="opcoes">
+            <label><input type="hidden" name="pvisivel[__i__]" value="0" /><input type="checkbox" name="pvisivel[__i__]" value="1" checked /> Visível no site e no app</label>
+            <label><input type="hidden" name="petiqueta[__i__]" value="0" /><input type="checkbox" name="petiqueta[__i__]" value="1" /> Mostrar o grupo como etiqueta no site</label>
+          </div>
+          <div class="rodape-linha"><button type="button" class="apagar" data-remover="1">Remover</button></div>
+        </div>
+      </template>
+      <template id="tpl-streamer">
+        <div class="linha">
+          <input type="hidden" name="sid[__i__]" value="" />
+          <div class="grade">
+            <label>Plataforma
+              <select name="splataforma[__i__]">
+                <option value="twitch" selected>Twitch</option>
+                <option value="kick">Kick</option>
+              </select>
+            </label>
+            <label>Canal (login) <input type="text" name="scanal[__i__]" value="" maxlength="30" /></label>
+            <label>Nome <input type="text" name="snome[__i__]" value="" maxlength="60" /></label>
+          </div>
+          <div class="opcoes">
+            <label><input type="hidden" name="svisivel[__i__]" value="0" /><input type="checkbox" name="svisivel[__i__]" value="1" checked /> Visível</label>
+          </div>
+          <div class="rodape-linha"><button type="button" class="apagar" data-remover="1">Remover</button></div>
+        </div>
+      </template>
+
+      <script>
+        let proximo = 1000
+        function adicionar(idModelo, idLista) {
+          const modelo = document.getElementById(idModelo)
+          const lista = document.getElementById(idLista)
+          lista.insertAdjacentHTML('beforeend', modelo.innerHTML.split('__i__').join(String(proximo++)))
+        }
+        document.getElementById('add-parceiro').addEventListener('click', () => adicionar('tpl-parceiro', 'lista-parceiros'))
+        document.getElementById('add-streamer').addEventListener('click', () => adicionar('tpl-streamer', 'lista-streamers'))
+        document.getElementById('form-painel').addEventListener('click', (evento) => {
+          const botao = evento.target.closest('[data-remover]')
+          if (!botao) return
+          botao.closest('.linha').remove()
+        })
+      </script>
+<?php endif; ?>
+    </div>
+  </body>
+</html>
