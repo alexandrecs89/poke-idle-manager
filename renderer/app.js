@@ -74,7 +74,8 @@ let RECOMMENDATIONS = [
     { name: 'FreeBuff', short: 'Agente de código que trabalha no seu projeto, direto no computador.', url: FREEBUFF_URL },
   ]},
   { group: 'Privacidade', items: [
-    { name: 'NordVPN', short: 'VPN rápida para navegar e jogar com a conexão protegida.', url: 'https://nordvpn.com/affiliate/' },
+    { name: 'NordVPN', short: 'Link de afiliado para o site oficial da NordVPN.', url: 'https://go.nordvpn.net/aff_c?offer_id=15&aff_id=163631&url_id=902' },
+    { name: 'NordPass', short: 'Link de afiliado para o site oficial da NordPass.', url: 'https://go.nordpass.io/aff_c?offer_id=488&aff_id=163631&url_id=9356' },
     { name: 'Proton VPN', short: 'VPN sem anúncios, feita pela equipe do Proton Mail.', url: 'https://proton.me/partners/affiliates' },
     { name: 'ExpressVPN', short: 'VPN simples para proteger a conexão e trocar de região.', url: 'https://expressvpn.com/affiliates' },
   ]},
