@@ -1,6 +1,6 @@
 {
   "name": "poke-idle-manager",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "private": true,
   "author": "Poke Idle Manager",
   "license": "GPL-3.0-only",
@@ -10,7 +10,9 @@
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && electron .",
     "smoke": "npm run build && electron . --smoke",
-    "test": "npm run build && node scripts/test-auto-bonus.js",
+    "test": "npm run build && node scripts/test-auto-bonus.js && node scripts/test-country.js",
+    "test:country": "npm run build && node scripts/test-country.js",
+    "country-test": "npm run build && electron . --country-test",
     "icon": "node scripts/make-icon.js",
     "dist": "npm run build && npm run icon && electron-builder --win nsis portable",
     "dist:msix": "npm run build && npm run icon && electron-builder --win msix",

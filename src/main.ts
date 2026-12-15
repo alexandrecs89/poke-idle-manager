@@ -22,6 +22,7 @@ import { randomUUID } from 'node:crypto'
 import { readerScriptFor } from './reader'
 import { rankChannels, rankedPlatform, escolherLives } from './auto-bonus'
 import type { PartnerInfo } from './auto-bonus'
+import { paisesDoParceiro, filtrarParceirosPorPais } from './paises'
 import Mellowtel, { setupMellowtelApp } from 'mellowtel-electron'
 
 // Le o arquivo .env ao lado do app (chaves de API ficam fora do codigo).
@@ -187,6 +188,8 @@ const isSmoke = process.argv.includes('--smoke')
 const isSmokeGame = process.argv.includes('--smoke-game')
 const isSmokeHud = process.argv.includes('--smoke-hud')
 const isSmokeReader = process.argv.includes('--smoke-reader')
+const isCountryTest = process.argv.includes('--country-test')
+const isTestMode = isSmoke || isSmokeGame || isSmokeHud || isSmokeReader || isCountryTest
 
 const huds = new Map<string, HudSnapshot>()
 
@@ -325,7 +328,7 @@ function chromeUserAgent(): string {
 // ---------- persistencia ----------
 
 function loadHudCache(): void {
-  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  if (isTestMode) return
   try {
     const raw = JSON.parse(fs.readFileSync(dataFile('hud-cache.json'), 'utf8'))
     if (raw && typeof raw === 'object') {
@@ -339,7 +342,7 @@ function loadHudCache(): void {
 }
 
 function saveHudCache(): void {
-  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  if (isTestMode) return
   try {
     const obj: Record<string, HudSnapshot> = {}
     for (const [id, snap] of huds) obj[id] = snap
@@ -353,7 +356,7 @@ const STATS_HISTORY_FILE = 'stats-history.json'
 const statsHistory: { t: number; id: string; xpPerHour: number | null; goldPerHour: number | null }[] = []
 
 function loadStatsHistory(): void {
-  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  if (isTestMode) return
   try {
     const raw = JSON.parse(fs.readFileSync(dataFile(STATS_HISTORY_FILE), 'utf8'))
     if (Array.isArray(raw)) {
@@ -369,7 +372,7 @@ function loadStatsHistory(): void {
 }
 
 function saveStatsHistory(): void {
-  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  if (isTestMode) return
   try {
     fs.writeFileSync(dataFile(STATS_HISTORY_FILE), JSON.stringify(statsHistory), 'utf8')
   } catch {
@@ -395,7 +398,7 @@ function sampleStatsHistory(): void {
 }
 
 function loadState(): void {
-  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  if (isTestMode) return
   try {
     const raw = JSON.parse(fs.readFileSync(dataFile('accounts.json'), 'utf8'))
     if (Array.isArray(raw?.accounts)) {
@@ -454,7 +457,7 @@ function loadState(): void {
 
 let saveTimer: NodeJS.Timeout | null = null
 function saveState(): void {
-  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  if (isTestMode) return
   if (saveTimer) return
   saveTimer = setTimeout(() => {
     saveTimer = null
@@ -476,7 +479,7 @@ function flushState(): void {
     clearTimeout(saveTimer)
     saveTimer = null
   }
-  if (isSmoke || isSmokeGame || isSmokeHud || isSmokeReader) return
+  if (isTestMode) return
   try {
     fs.writeFileSync(
       dataFile('accounts.json'),
@@ -1881,6 +1884,32 @@ let APP_PARTNERS: string[] = []
 // Sem rede, ficam as listas locais do renderer e nenhum streamer parceiro.
 const DADOS_URL = process.env.PIM_DADOS_URL || 'https://pokeidlemanager.com/dados.json'
 let parceirosDoSite: { nome: string; grupo: string; texto: string; link: string }[] = []
+let paisCache = ''
+
+// País do usuário pelo Cloudflare Trace. Se falhar, tenta o api.country.is.
+async function detectarPais(): Promise<string> {
+  if (paisCache) return paisCache
+  const ler = async (url: string): Promise<string> => {
+    try {
+      const resposta = await net.fetch(url, { signal: AbortSignal.timeout(4000) })
+      return resposta.ok ? await resposta.text() : ''
+    } catch {
+      return ''
+    }
+  }
+  const rastreio = await ler('https://www.cloudflare.com/cdn-cgi/trace')
+  const linha = rastreio.split(/\r?\n/).find((item) => item.startsWith('loc='))
+  let pais = linha ? linha.slice(4).trim().toUpperCase() : ''
+  if (!/^[A-Z]{2}$/.test(pais) || pais === 'XX') {
+    try {
+      pais = String(JSON.parse(await ler('https://api.country.is/')).country || '').toUpperCase()
+    } catch {
+      pais = ''
+    }
+  }
+  if (/^[A-Z]{2}$/.test(pais) && pais !== 'XX') paisCache = pais
+  return paisCache
+}
 
 async function carregarDadosDoSite(): Promise<void> {
   try {
@@ -1889,8 +1918,11 @@ async function carregarDadosDoSite(): Promise<void> {
     if (!resposta.ok) return
     const dados = (await resposta.json()) as any
     const parceiros = Array.isArray(dados?.parceiros) ? dados.parceiros : []
-    parceirosDoSite = parceiros
-      .filter((p: any) => p && p.visivel && typeof p.nome === 'string' && typeof p.link === 'string' && /^https?:\/\//i.test(p.link))
+    const visiveis = parceiros.filter(
+      (p: any) => p && p.visivel && typeof p.nome === 'string' && typeof p.link === 'string' && /^https?:\/\//i.test(p.link),
+    )
+    const pais = visiveis.some((p: any) => paisesDoParceiro(p).length > 0) ? await detectarPais() : ''
+    parceirosDoSite = filtrarParceirosPorPais(visiveis, pais)
       .map((p: any) => ({
         nome: String(p.nome).trim(),
         grupo: typeof p.grupo === 'string' ? p.grupo.trim() : '',
@@ -2353,6 +2385,17 @@ app.whenReady().then(() => {
       console.log('SMOKE GAME status=' + rt.status)
       app.exit(0)
     })
+    return
+  }
+
+  if (isCountryTest) {
+    void (async () => {
+      const pais = await detectarPais()
+      await carregarDadosDoSite()
+      console.log('COUNTRY ' + (pais || 'UNKNOWN'))
+      console.log('PARTNERS ' + parceirosDoSite.map((p) => p.nome).join(', '))
+      app.exit(0)
+    })()
     return
   }
 

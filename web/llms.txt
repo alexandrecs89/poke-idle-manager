@@ -46,10 +46,10 @@
 
 ## Download
 
-- Instalador (NSIS): https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.3.exe
-- Versão portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.3.exe
-- SHA-256 do instalador: 865f9f55d36c5d948b18052bc6e218569d0038e52979991c3ddc4a5edae82b05
-- SHA-256 do portátil: ea21aecc4398e84493b99a6f2df69a184d844b3e125b8ebe9efccb8d1f252235
+- Instalador (NSIS): https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.8.exe
+- Versão portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.8.exe
+- SHA-256 do instalador: 5c8d95c91291cb724aab620475fdd9b247c2dd24e72dd48ed018bf3512a203cc
+- SHA-256 do portátil: a21371424a04227f4926371f92d8b91b9da29d417a2796f7d38b0a056ee73aaa
 - Dados dos arquivos em JSON (versão, tamanho, data e SHA-256): https://pokeidlemanager.com/downloads.json
 
 ## Para agentes de IA

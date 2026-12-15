@@ -77,12 +77,12 @@
             "applicationCategory": "GameApplication",
             "applicationSubCategory": "Painel de contas",
             "operatingSystem": "Windows 10, Windows 11",
-            "softwareVersion": "0.1.7",
+            "softwareVersion": "0.1.8",
             "datePublished": "2026-12-14",
             "fileSize": "88530154",
             "inLanguage": "pt-BR",
             "url": "https://pokeidlemanager.com/",
-            "downloadUrl": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.7.exe",
+            "downloadUrl": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.8.exe",
             "installUrl": "https://pokeidlemanager.com/#download",
             "description": "Programa grátis para Windows que mostra até 4 contas do Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de live. Só lê o jogo; toda ação é do usuário.",
             "featureList": [
@@ -431,10 +431,16 @@
 
       .note { font-size: 13px; color: var(--muted); }
       .note strong { color: var(--text); }
+      .ad-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
+      .ad-banner { display: block; margin: 0 0 18px; border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 rgba(23, 20, 15, 0.16); line-height: 0; }
+      .ad-banner img { display: block; width: 100%; height: auto; }
       footer { padding: 28px 0 44px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
       footer p { margin: 0 0 8px; }
       footer nav { gap: 12px; font-size: 12px; }
 
+      @media (max-width: 640px) {
+        .ad-banner { max-width: 340px; margin-left: auto; margin-right: auto; }
+      }
       @media (max-width: 820px) {
         .hero { grid-template-columns: 1fr; padding: 36px 0 32px; }
         .hero h1 { font-size: 28px; }
@@ -488,8 +494,8 @@
             Ele só lê o que o jogo mostra. Quem joga e clica é você.
           </p>
           <div class="actions">
-            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.7.exe" download>Baixar instalador</a>
-            <a class="btn ghost" href="/downloads/PokeIdleManager-Portable-0.1.7.exe" download>Versão portátil</a>
+            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.8.exe" download>Baixar instalador</a>
+            <a class="btn ghost" href="/downloads/PokeIdleManager-Portable-0.1.8.exe" download>Versão portátil</a>
             <a class="btn ghost" href="https://poke.idleworld.online/?ref=QS84C9H" target="_blank" rel="noopener">Criar conta no jogo</a>
           </div>
           <p class="meta">Instalador de 84 MB. Não pede cartão, não tem anúncio e não tem aposta.</p>
@@ -630,19 +636,19 @@
 
       <section id="download">
         <h2>Baixar</h2>
-        <p class="lead">Versão 0.1.7 para Windows 10 e 11, 64 bits. Escolha uma das duas.</p>
+        <p class="lead">Versão 0.1.8 para Windows 10 e 11, 64 bits. Escolha uma das duas.</p>
         <div class="download">
           <div class="dl strong">
             <b>Instalador</b>
             <span>Instala no computador, cria o atalho na área de trabalho e pode ser removido pelo painel do Windows.</span>
-            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.7.exe" download>Baixar instalador (.exe)</a>
-            <small>Poke Idle Manager Setup 0.1.7 · 84 MB</small>
+            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.8.exe" download>Baixar instalador (.exe)</a>
+            <small>Poke Idle Manager Setup 0.1.8 · 84 MB</small>
           </div>
           <div class="dl">
             <b>Versão portátil</b>
             <span>Um arquivo só. Roda sem instalar, direto de uma pasta ou de um pendrive.</span>
-            <a class="btn" href="/downloads/PokeIdleManager-Portable-0.1.7.exe" download>Baixar portátil (.exe)</a>
-            <small>Poke Idle Manager 0.1.7 · 84 MB</small>
+            <a class="btn" href="/downloads/PokeIdleManager-Portable-0.1.8.exe" download>Baixar portátil (.exe)</a>
+            <small>Poke Idle Manager 0.1.8 · 84 MB</small>
           </div>
         </div>
         <form
@@ -650,9 +656,9 @@
           class="box"
           style="margin-top: 12px"
           method="get"
-          action="/downloads/PokeIdleManager-Setup-0.1.7.exe"
+          action="/downloads/PokeIdleManager-Setup-0.1.8.exe"
           toolname="baixar_poke_idle_manager"
-          tooldescription="Escolhe e baixa o Poke Idle Manager para Windows 10 ou 11. Duas opções: instalador ou versão portátil. Sempre a versão 0.1.7, grátis."
+          tooldescription="Escolhe e baixa o Poke Idle Manager para Windows 10 ou 11. Duas opções: instalador ou versão portátil. Sempre a versão 0.1.8, grátis."
         >
           <h3>Escolher e baixar</h3>
           <p>Mesmo app, dois formatos. O botão baixa o arquivo na hora.</p>
@@ -663,7 +669,7 @@
               type="submit"
               name="versao"
               value="portatil"
-              formaction="/downloads/PokeIdleManager-Portable-0.1.7.exe"
+              formaction="/downloads/PokeIdleManager-Portable-0.1.8.exe"
             >Baixar portátil (.exe)</button>
           </p>
         </form>
@@ -682,7 +688,7 @@
           </p>
           <p class="note">
             No Windows, abra o PowerShell na pasta do arquivo e rode
-            <code>Get-FileHash .\PokeIdleManager-Setup-0.1.7.exe -Algorithm SHA256</code>.
+            <code>Get-FileHash .\PokeIdleManager-Setup-0.1.8.exe -Algorithm SHA256</code>.
           </p>
           <p class="note">
             O app tem um apoio opcional por compartilhamento de banda, desligado por padrão.
@@ -725,6 +731,13 @@
           Ao assinar ou comprar por estes links, parte do valor vai para o projeto, sem custo extra para você.
           Nenhum site de aposta ou jogo de azar aparece aqui.
         </p>
+        <p class="ad-label" id="banner-nordvpn-aviso" hidden>Publicidade · link de afiliado</p>
+        <a class="ad-banner" id="banner-nordvpn" hidden href="https://go.nordvpn.net/aff_c?offer_id=15&aff_id=163631&url_id=902" target="_blank" rel="noopener sponsored">
+          <picture>
+            <source media="(max-width: 640px)" srcset="/img/nordvpn-banner-1200x1200.jpg" width="1200" height="1200" />
+            <img src="/img/nordvpn-banner-1500x300.jpg" width="1500" height="300" alt="NordVPN: Proteja sua vida digital contra as ciberameaças modernas. Assine a NordVPN." loading="lazy" decoding="async" />
+          </picture>
+        </a>
         <div class="grid" id="parceiros-grid"></div>
       </section>
 
@@ -766,6 +779,8 @@
       const secaoStreamers = document.getElementById('streamers')
       const menuParceiros = document.querySelector('header nav a[href="#parceiros"]')
       const menuStreamers = document.querySelector('header nav a[href="#streamers"]')
+      const bannerNord = document.getElementById('banner-nordvpn')
+      const bannerAviso = document.getElementById('banner-nordvpn-aviso')
       const PLATAFORMAS = {
         twitch: { nome: 'Twitch', endereco: 'https://www.twitch.tv/' },
         kick: { nome: 'Kick', endereco: 'https://kick.com/' },
@@ -810,14 +825,57 @@
         return card
       }
 
+      // Códigos de país (ISO de 2 letras) em que um parceiro pode aparecer.
+      // Lista vazia quer dizer todos os países.
+      function paisesDoParceiro(parceiro) {
+        return (Array.isArray(parceiro.paises) ? parceiro.paises : [])
+          .map((codigo) => String(codigo).toUpperCase())
+          .filter((codigo) => /^[A-Z]{2}$/.test(codigo))
+      }
+
+      async function buscarTexto(endereco) {
+        const controle = new AbortController()
+        const relogio = setTimeout(() => controle.abort(), 4000)
+        try {
+          const resposta = await fetch(endereco, { signal: controle.signal, cache: 'no-store' })
+          return resposta.ok ? await resposta.text() : ''
+        } catch (erro) {
+          return ''
+        } finally {
+          clearTimeout(relogio)
+        }
+      }
+
+      // País do visitante pelo Cloudflare Trace. Se falhar, tenta o api.country.is.
+      // Sem país conhecido, devolve vazio: parceiro com países marcados não aparece.
+      async function detectarPais() {
+        const rastreio = await buscarTexto('https://www.cloudflare.com/cdn-cgi/trace')
+        const linha = rastreio.split(/\r?\n/).find((item) => item.startsWith('loc='))
+        let pais = linha ? linha.slice(4).trim().toUpperCase() : ''
+        if (!/^[A-Z]{2}$/.test(pais) || pais === 'XX') {
+          try {
+            pais = String(JSON.parse(await buscarTexto('https://api.country.is/')).country || '').toUpperCase()
+          } catch (erro) {
+            pais = ''
+          }
+        }
+        return /^[A-Z]{2}$/.test(pais) && pais !== 'XX' ? pais : ''
+      }
+
       async function carregarDados() {
         try {
           const resposta = await fetch('/dados.json?t=' + Date.now(), { cache: 'no-store' })
           if (!resposta.ok) throw new Error('HTTP ' + resposta.status)
           const dados = await resposta.json()
-          const parceiros = (Array.isArray(dados.parceiros) ? dados.parceiros : []).filter(
+          const visiveis = (Array.isArray(dados.parceiros) ? dados.parceiros : []).filter(
             (p) => p && p.visivel && String(p.nome || '').trim() && /^https?:\/\//i.test(String(p.link || '')),
           )
+          const temPais = visiveis.some((p) => paisesDoParceiro(p).length > 0)
+          const pais = temPais ? await detectarPais() : ''
+          const parceiros = visiveis.filter((p) => {
+            const paises = paisesDoParceiro(p)
+            return !paises.length || (pais !== '' && paises.includes(pais))
+          })
           for (const p of parceiros) {
             const cartao = montarCartao(
               p.etiqueta && p.grupo ? p.grupo : '',
@@ -830,6 +888,13 @@
             const abrir = cartao.querySelector('a')
             if (abrir && p.id) abrir.addEventListener('click', () => contar('parceiro', p.id))
             gradeParceiros.append(cartao)
+          }
+          const nord = parceiros.find((p) => p.id === 'nordvpn')
+          if (nord) {
+            bannerNord.href = nord.link
+            bannerNord.hidden = false
+            bannerAviso.hidden = false
+            bannerNord.addEventListener('click', () => contar('parceiro', nord.id))
           }
           if (!parceiros.length) {
             secaoParceiros.hidden = true
@@ -927,9 +992,9 @@
               content: [{
                 type: 'text',
                 text: [
-                  'Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.7.exe',
+                  'Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.8.exe',
                   'SHA-256: bb1acc5e909d9fd5e1dc3ddd78cf5f665d9cb03b9645abde9f03b4d21287bfc8',
-                  'Portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.7.exe',
+                  'Portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.8.exe',
                   'SHA-256: c75135fc3e056442b5f3239130ea8455207a04d546ce226224261988954e8fdc',
                 ].join('\n'),
               }],

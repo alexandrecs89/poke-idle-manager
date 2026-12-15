@@ -29,6 +29,12 @@ const CONTADORES_ARQ = __DIR__ . '/contadores.json';
 const BACKUP_DIR = __DIR__ . '/backups';
 const BACKUPS_MAX = 20;
 
+// Lista de países (código ISO de 2 letras => nome em português).
+$LISTA_PAISES = is_file(__DIR__ . '/paises.php') ? require __DIR__ . '/paises.php' : [];
+if (!is_array($LISTA_PAISES)) {
+    $LISTA_PAISES = [];
+}
+
 function e($valor): string
 {
     return htmlspecialchars((string) $valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -245,6 +251,17 @@ if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] 
                 $erros[] = 'O link de ' . $nome . ' não é um endereço http(s) válido.';
                 continue;
             }
+            $paises = [];
+            $paisesBrutos = $_POST['ppaises'][$i] ?? [];
+            if (is_array($paisesBrutos)) {
+                foreach ($paisesBrutos as $paisCodigo) {
+                    $paisCodigo = strtoupper(trim((string) $paisCodigo));
+                    if ($paisCodigo !== '' && isset($LISTA_PAISES[$paisCodigo]) && !in_array($paisCodigo, $paises, true)) {
+                        $paises[] = $paisCodigo;
+                    }
+                }
+            }
+            sort($paises);
             $id = strtolower((string) ($_POST['pid'][$i] ?? ''));
             $id = (string) preg_replace('/[^a-z0-9-]/', '', $id);
             if ($id === '' || isset($usados[$id])) {
@@ -259,6 +276,7 @@ if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] 
                 'link' => $link,
                 'etiqueta' => !empty($_POST['petiqueta'][$i]),
                 'visivel' => !empty($_POST['pvisivel'][$i]),
+                'paises' => $paises,
             ];
         }
 
@@ -389,6 +407,15 @@ $csrf = (string) $_SESSION['csrf'];
       table.numeros td.num { text-align:right; font-variant-numeric:tabular-nums; }
       .inline-form { display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-top:10px; }
       .inline-form label { min-width:260px; flex:1; }
+      .campo .rotulo { display:block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); }
+      details.paises-menu { margin-top:3px; }
+      details.paises-menu summary { cursor:pointer; padding:6px 8px; font:14px Georgia, serif; border:1.5px solid var(--ink); background:var(--paper); list-style:none; }
+      details.paises-menu summary::-webkit-details-marker { display:none; }
+      details.paises-menu summary::after { content:"▾"; float:right; font-family:"Arial Narrow","Segoe UI",Arial,sans-serif; }
+      details.paises-menu[open] summary::after { content:"▴"; }
+      .paises-lista { border:1.5px solid var(--ink); border-top:0; background:var(--paper-2); max-height:230px; overflow:auto; padding:6px 8px; }
+      .paises-busca { display:block; width:100%; margin:0 0 6px; padding:5px 7px; font:13px Georgia, serif; color:var(--ink); background:var(--paper); border:1.5px solid var(--ink); border-radius:0; }
+      .pais-item { display:flex; align-items:center; gap:6px; padding:2px 0; font:13px Georgia, serif; font-weight:400; text-transform:none; letter-spacing:0; color:var(--ink); }
       @media (max-width:640px) { .grade { grid-template-columns:1fr; } }
     </style>
   </head>
@@ -517,7 +544,7 @@ $csrf = (string) $_SESSION['csrf'];
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
 
         <h2>Parceiros</h2>
-        <p class="info">O site mostra só os parceiros visíveis. O app usa a mesma lista, com o grupo de cada um. Ordem de cima para baixo.</p>
+        <p class="info">O site mostra só os parceiros visíveis. O app usa a mesma lista, com o grupo de cada um. Ordem de cima para baixo. Sem país marcado, o parceiro aparece para todos os países.</p>
         <div id="lista-parceiros">
 <?php foreach ($parceiros as $i => $p): ?>
           <div class="linha">
@@ -531,6 +558,12 @@ $csrf = (string) $_SESSION['csrf'];
             <div class="opcoes">
               <label><input type="hidden" name="pvisivel[<?= e($i) ?>]" value="0" /><input type="checkbox" name="pvisivel[<?= e($i) ?>]" value="1"<?= !empty($p['visivel']) ? ' checked' : '' ?> /> Visível no site e no app</label>
               <label><input type="hidden" name="petiqueta[<?= e($i) ?>]" value="0" /><input type="checkbox" name="petiqueta[<?= e($i) ?>]" value="1"<?= !empty($p['etiqueta']) ? ' checked' : '' ?> /> Mostrar o grupo como etiqueta no site</label>
+            </div>
+            <div class="campo" style="margin-top:9px">
+              <span class="rotulo">Países onde aparece</span>
+              <details class="paises-menu" data-paises data-i="<?= e($i) ?>" data-sel="<?= e(implode(',', array_values(array_filter(is_array($p['paises'] ?? null) ? $p['paises'] : [], 'is_string')))) ?>">
+                <summary>Todos os países</summary>
+              </details>
             </div>
             <div class="rodape-linha"><button type="button" class="apagar" data-remover="1">Remover</button></div>
           </div>
@@ -582,6 +615,12 @@ $csrf = (string) $_SESSION['csrf'];
             <label><input type="hidden" name="pvisivel[__i__]" value="0" /><input type="checkbox" name="pvisivel[__i__]" value="1" checked /> Visível no site e no app</label>
             <label><input type="hidden" name="petiqueta[__i__]" value="0" /><input type="checkbox" name="petiqueta[__i__]" value="1" /> Mostrar o grupo como etiqueta no site</label>
           </div>
+          <div class="campo" style="margin-top:9px">
+            <span class="rotulo">Países onde aparece</span>
+            <details class="paises-menu" data-paises data-i="__i__" data-sel="">
+              <summary>Todos os países</summary>
+            </details>
+          </div>
           <div class="rodape-linha"><button type="button" class="apagar" data-remover="1">Remover</button></div>
         </div>
       </template>
@@ -605,19 +644,77 @@ $csrf = (string) $_SESSION['csrf'];
         </div>
       </template>
 
+      <template id="tpl-paises">
+        <div class="paises-lista">
+          <input type="search" class="paises-busca" placeholder="Buscar país" aria-label="Buscar país" />
+<?php foreach ($LISTA_PAISES as $codigoPais => $nomePais): ?>
+          <label class="pais-item"><input type="checkbox" value="<?= e($codigoPais) ?>" /> <?= e($nomePais) ?></label>
+<?php endforeach; ?>
+        </div>
+      </template>
+
       <script>
         let proximo = 1000
+        function normalizar(texto) {
+          return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+        }
+        function resumirPaises(menu) {
+          const resumo = menu.querySelector('summary')
+          if (!resumo) return
+          const marcados = Array.from(menu.querySelectorAll('.paises-lista input[type="checkbox"]:checked'))
+          const nomes = marcados.map((caixa) => (caixa.parentElement.textContent || '').trim())
+          if (!nomes.length) {
+            resumo.textContent = 'Todos os países'
+            resumo.title = ''
+            return
+          }
+          resumo.textContent = nomes.length === 1 ? nomes[0] : nomes.length + ' países selecionados'
+          resumo.title = nomes.join(', ')
+        }
+        function montarPaises(menu) {
+          const modelo = document.getElementById('tpl-paises')
+          if (!modelo || menu.dataset.montado) return
+          const indice = menu.dataset.i || ''
+          const selecionados = (menu.dataset.sel || '').split(',').filter(Boolean)
+          const lista = modelo.content.cloneNode(true)
+          lista.querySelectorAll('input[type="checkbox"]').forEach((caixa) => {
+            caixa.name = 'ppaises[' + indice + '][]'
+            if (selecionados.includes(caixa.value)) caixa.checked = true
+          })
+          menu.append(lista)
+          menu.dataset.montado = '1'
+          resumirPaises(menu)
+        }
+        document.querySelectorAll('details[data-paises]').forEach(montarPaises)
         function adicionar(idModelo, idLista) {
           const modelo = document.getElementById(idModelo)
           const lista = document.getElementById(idLista)
           lista.insertAdjacentHTML('beforeend', modelo.innerHTML.split('__i__').join(String(proximo++)))
+          const novo = lista.lastElementChild
+          if (novo) novo.querySelectorAll('details[data-paises]').forEach(montarPaises)
         }
         document.getElementById('add-parceiro').addEventListener('click', () => adicionar('tpl-parceiro', 'lista-parceiros'))
         document.getElementById('add-streamer').addEventListener('click', () => adicionar('tpl-streamer', 'lista-streamers'))
-        document.getElementById('form-painel').addEventListener('click', (evento) => {
+        const formPainel = document.getElementById('form-painel')
+        formPainel.addEventListener('click', (evento) => {
           const botao = evento.target.closest('[data-remover]')
           if (!botao) return
           botao.closest('.linha').remove()
+        })
+        formPainel.addEventListener('change', (evento) => {
+          const menu = evento.target.closest('details[data-paises]')
+          if (menu && evento.target.type === 'checkbox') resumirPaises(menu)
+        })
+        formPainel.addEventListener('keydown', (evento) => {
+          if (evento.key === 'Enter' && evento.target.closest('.paises-busca')) evento.preventDefault()
+        })
+        formPainel.addEventListener('input', (evento) => {
+          const busca = evento.target.closest('.paises-busca')
+          if (!busca) return
+          const termo = normalizar(busca.value)
+          busca.closest('.paises-lista').querySelectorAll('.pais-item').forEach((item) => {
+            item.hidden = termo !== '' && !normalizar(item.textContent).includes(termo)
+          })
         })
       </script>
 <?php endif; ?>
