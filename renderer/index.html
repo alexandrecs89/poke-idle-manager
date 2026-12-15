@@ -70,7 +70,9 @@
         <button type="button" id="export-history" class="icon-btn" title="Exportar histórico (CSV)" aria-label="Exportar histórico">📈</button>
         <button type="button" id="restore-config" class="icon-btn" title="Importar configuração (contas e lives)" aria-label="Importar configuração">⬆</button>
         <button type="button" id="signup" title="Criar sua conta no Poke Idle World e começar a jogar">Cadastre-se</button>
-        <button type="button" id="reportar" class="icon-btn" title="Relatar um problema por e-mail" aria-label="Relatar um problema por e-mail">✉</button>
+        <button type="button" id="reportar" class="icon-btn" title="Relatar um problema" aria-label="Relatar um problema">✉</button>
+        <button type="button" id="conta" title="Entrar ou criar conta da plataforma">Entrar</button>
+        <button type="button" id="skin-toggle" class="icon-btn" title="Temas e skins" aria-label="Temas e skins">◈</button>
         <button type="button" id="idioma" class="icon-btn" title="Switch to English" aria-label="Switch to English">EN</button>
         <button type="button" id="theme-toggle" class="icon-btn" title="Mudar para o tema escuro" aria-label="Mudar o tema">☾</button>
         <button type="button" id="recommendations" class="icon-btn" title="Recomendações, parceiros e apoio ao app" aria-label="Recomendações">⭐</button>
@@ -110,10 +112,7 @@
           <span id="resource-text">Recursos: —</span>
           <button type="button" id="check-update" class="icon" title="Verificar atualizacao">↻</button>
         </div>
-        <p class="note dim">
-          Cada conta usa uma sessao propria do jogo. Faca o login uma vez dentro do painel e a conta continua
-          logada nas proximas vezes. O app nao guarda e-mail nem senha.
-        </p>
+        <p class="note dim">Cada conta usa uma sessao propria do jogo. Faca o login uma vez dentro do painel e a conta continua logada nas proximas vezes. O app nao guarda e-mail nem senha do jogo. Se voce criar a conta da plataforma, o e-mail fica guardado no servidor e em conta.json no seu computador.</p>
       </aside>
 
       <section class="stage" id="stage">
@@ -142,6 +141,29 @@
       </div>
     </div>
 
+    <div class="modal" id="conta-modal" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="conta-title">
+        <header class="modal-head">
+          <strong id="conta-title">Conta Poke Idle Manager</strong>
+          <button type="button" id="conta-close" class="icon" aria-label="Fechar">✕</button>
+        </header>
+        <div class="modal-body" id="conta-body"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="skin-modal" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="skin-title">
+        <header class="modal-head">
+          <strong id="skin-title">Temas e skins</strong>
+          <button type="button" id="skin-close" class="icon" aria-label="Fechar">✕</button>
+        </header>
+        <div class="modal-body">
+          <p class="modal-note dim">Claro e escuro são livres para todos. As outras skins ficam liberadas quando você entra na sua conta da plataforma.</p>
+          <div class="skin-grid" id="skin-grid"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="modal" id="rec-modal" hidden>
       <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="rec-title">
         <header class="modal-head">
@@ -149,6 +171,23 @@
           <button type="button" id="rec-close" class="icon" aria-label="Fechar">✕</button>
         </header>
         <div class="modal-body" id="rec-body"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="report-modal" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <header class="modal-head">
+          <strong id="report-title">Relatar um problema</strong>
+          <button type="button" id="report-close" class="icon" aria-label="Fechar">✕</button>
+        </header>
+        <div class="modal-body">
+          <p class="modal-note">Escreva o problema. O envio inclui a versão do app, o Windows e as últimas linhas do registro. Não envie e-mail, senha ou dados pessoais.</p>
+          <textarea id="report-text" rows="6" maxlength="1500" placeholder="Descreva o problema" aria-label="Descreva o problema"></textarea>
+          <div class="modal-row">
+            <button type="button" id="report-send" class="primary">Enviar relato</button>
+            <button type="button" id="report-email">Enviar por e-mail</button>
+          </div>
+        </div>
       </div>
     </div>
 

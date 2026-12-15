@@ -28,7 +28,9 @@ const api = {
   diagnose: (id: string) => ipcRenderer.invoke('account:diagnose', id),
   openDataFolder: () => ipcRenderer.invoke('app:open-data-folder'),
   openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
-  reportar: (detalhes: string) => ipcRenderer.invoke('app:relatar', detalhes),
+  reportar: (texto: string, detalhes: string) => ipcRenderer.invoke('app:relatar', { texto, detalhes }),
+  enviarRelato: (payload: { texto: string; detalhes: string }) =>
+    ipcRenderer.invoke('app:enviar-relato', payload),
   setAutoBonus: (on: boolean) => ipcRenderer.invoke('lives:auto', on),
   setMainAccount: (id: string) => ipcRenderer.invoke('lives:main', id),
   mellowtelStatus: () => ipcRenderer.invoke('mellowtel:status'),
@@ -40,6 +42,14 @@ const api = {
     ipcRenderer.invoke('app:download-update', { url, version }),
   installUpdate: (file: string) => ipcRenderer.invoke('app:install-update', file),
   exportHistory: () => ipcRenderer.invoke('stats:export'),
+  contaRegistrar: (payload: { email: string; senha: string; nome?: string; skin?: string; tema?: string }) =>
+    ipcRenderer.invoke('conta:registrar', payload),
+  contaEntrar: (payload: { email: string; senha: string }) => ipcRenderer.invoke('conta:entrar', payload),
+  contaEstado: () => ipcRenderer.invoke('conta:estado'),
+  contaAtualizar: (patch: { skin?: string; tema?: string; idioma?: string }) =>
+    ipcRenderer.invoke('conta:atualizar', patch),
+  contaSair: () => ipcRenderer.invoke('conta:sair'),
+  contaApagar: () => ipcRenderer.invoke('conta:apagar'),
   contar: (tipo: string, id: string) => ipcRenderer.invoke('app:contar', { tipo, id }),
   statsHistory: (id: string) => ipcRenderer.invoke('stats:history', id),
   getMetrics: () => ipcRenderer.invoke('app:metrics'),

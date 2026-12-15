@@ -1961,17 +1961,18 @@ function registerIpc(): void {
     void shell.openExternal(url)
     return { ok: true }
   })
-  // Abre o e-mail do projeto com a versao e o sistema ja escritos.
-  ipcMain.handle('app:relatar', (_event, detalhes: string) => {
+  // Abre o e-mail do projeto com o texto do usuario, a versao e o sistema.
+  ipcMain.handle('app:relatar', (_event, payload: { texto?: string; detalhes?: string }) => {
     const versao = app.getVersion()
     const sistema = typeof process.getSystemVersion === 'function' ? process.getSystemVersion() : process.platform
+    const textoUsuario = String(payload?.texto || '').trim().slice(0, 1500) || 'Descreva o problema aqui. Se puder, diga o que voce fez antes.'
     const corpo = [
-      'Descreva o problema aqui. Se puder, diga o que voce fez antes.',
+      textoUsuario,
       '',
       '--- dados automaticos ---',
       'Versao: ' + versao,
       'Windows: ' + sistema,
-      'Detalhes: ' + String(detalhes || '').slice(0, 1200),
+      'Detalhes: ' + String(payload?.detalhes || '').slice(0, 300),
       '',
       '--- ultimas linhas do registro ---',
       logTail(15) || 'sem registro',
@@ -1982,6 +1983,163 @@ function registerIpc(): void {
       '&body=' + encodeURIComponent(corpo)
     void shell.openExternal(url)
     return { ok: true }
+  })
+  // Envia o relato para o site. O painel mostra os relatos sem os dados pessoais.
+  ipcMain.handle('app:enviar-relato', async (_event, payload: { texto?: string; detalhes?: string }) => {
+    const texto = String(payload?.texto || '').trim().slice(0, 1500)
+    if (!texto) return { ok: false, error: 'Escreva o problema antes de enviar.' }
+    const versao = app.getVersion()
+    const sistema = typeof process.getSystemVersion === 'function' ? process.getSystemVersion() : process.platform
+    const url = process.env.PIM_RELATO_URL || 'https://pokeidlemanager.com/relato.php'
+    try {
+      const resposta = await net.fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({
+          texto,
+          detalhes: String(payload?.detalhes || '').slice(0, 300),
+          versao,
+          sistema,
+          log: logTail(15),
+        }),
+      })
+      return { ok: resposta.ok }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+  // Conta da plataforma (opcional). O token de sessao fica em conta.json na pasta de dados.
+  const contaArquivo = (): string => dataFile('conta.json')
+  function contaLerLocal(): { token: string; usuario: Record<string, any> } | null {
+    try {
+      const dados = JSON.parse(fs.readFileSync(contaArquivo(), 'utf8'))
+      if (dados && typeof dados.token === 'string' && dados.token) {
+        return { token: dados.token, usuario: dados.usuario && typeof dados.usuario === 'object' ? dados.usuario : {} }
+      }
+    } catch {
+      // sem login salvo
+    }
+    return null
+  }
+  function contaGravarLocal(dados: { token: string; usuario: Record<string, any> } | null): void {
+    if (isTestMode) return
+    try {
+      if (!dados) {
+        if (fs.existsSync(contaArquivo())) fs.unlinkSync(contaArquivo())
+        return
+      }
+      fs.writeFileSync(contaArquivo(), JSON.stringify(dados, null, 2), { encoding: 'utf8', mode: 0o600 })
+    } catch {
+      // sem permissao para salvar: a sessao vale so agora
+    }
+  }
+  async function contaChamar(corpo: Record<string, any>): Promise<{ status: number; ok: boolean; erro?: string; token?: string; usuario?: Record<string, any> }> {
+    const url = process.env.PIM_CONTA_URL || 'https://pokeidlemanager.com/conta.php'
+    const controle = new AbortController()
+    const relogio = setTimeout(() => controle.abort(), 15000)
+    try {
+      const resposta = await net.fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify(corpo),
+        signal: controle.signal,
+      })
+      const bruto = await resposta.text()
+      let dados: Record<string, any> = {}
+      try {
+        dados = JSON.parse(bruto)
+      } catch {
+        dados = {}
+      }
+      return {
+        status: resposta.status,
+        ok: Boolean(resposta.ok && dados.ok),
+        erro: typeof dados.erro === 'string' ? dados.erro : resposta.ok ? undefined : 'erro no servidor',
+        token: typeof dados.token === 'string' ? dados.token : undefined,
+        usuario: dados.usuario && typeof dados.usuario === 'object' ? dados.usuario : undefined,
+      }
+    } catch {
+      return { status: 0, ok: false, erro: 'sem conexao com o servidor' }
+    } finally {
+      clearTimeout(relogio)
+    }
+  }
+  ipcMain.handle('conta:registrar', async (_event, payload: { email?: string; senha?: string; nome?: string; skin?: string; tema?: string }) => {
+    const r = await contaChamar({
+      acao: 'registrar',
+      email: String(payload?.email || ''),
+      senha: String(payload?.senha || ''),
+      nome: String(payload?.nome || ''),
+      skin: String(payload?.skin || ''),
+      tema: String(payload?.tema || ''),
+    })
+    if (r.ok && r.token && r.usuario) {
+      contaGravarLocal({ token: r.token, usuario: r.usuario })
+      return { ok: true, usuario: r.usuario }
+    }
+    return { ok: false, erro: r.erro || 'erro no servidor', status: r.status }
+  })
+  ipcMain.handle('conta:entrar', async (_event, payload: { email?: string; senha?: string }) => {
+    const r = await contaChamar({
+      acao: 'entrar',
+      email: String(payload?.email || ''),
+      senha: String(payload?.senha || ''),
+    })
+    if (r.ok && r.token && r.usuario) {
+      contaGravarLocal({ token: r.token, usuario: r.usuario })
+      return { ok: true, usuario: r.usuario }
+    }
+    return { ok: false, erro: r.erro || 'erro no servidor', status: r.status }
+  })
+  ipcMain.handle('conta:estado', async () => {
+    const local = contaLerLocal()
+    if (!local) return { ok: false, usuario: null }
+    const r = await contaChamar({ acao: 'estado', token: local.token })
+    if (r.ok && r.usuario) {
+      contaGravarLocal({ token: local.token, usuario: r.usuario })
+      return { ok: true, usuario: r.usuario }
+    }
+    if (r.status === 401) contaGravarLocal(null)
+    return { ok: false, usuario: null, erro: r.erro }
+  })
+  ipcMain.handle('conta:atualizar', async (_event, patch: { skin?: string; tema?: string; idioma?: string }) => {
+    const local = contaLerLocal()
+    if (!local) return { ok: false, usuario: null }
+    const sistema = typeof process.getSystemVersion === 'function' ? process.getSystemVersion() : process.platform
+    const r = await contaChamar({
+      acao: 'atualizar',
+      token: local.token,
+      skin: typeof patch?.skin === 'string' ? patch.skin : undefined,
+      tema: typeof patch?.tema === 'string' ? patch.tema : undefined,
+      idioma: typeof patch?.idioma === 'string' ? patch.idioma : undefined,
+      versao: app.getVersion(),
+      sistema,
+      contas: accounts.length,
+    })
+    if (r.ok && r.usuario) {
+      contaGravarLocal({ token: local.token, usuario: r.usuario })
+      return { ok: true, usuario: r.usuario }
+    }
+    if (r.status === 401) contaGravarLocal(null)
+    return { ok: false, erro: r.erro, status: r.status }
+  })
+  ipcMain.handle('conta:sair', async () => {
+    const local = contaLerLocal()
+    if (local) {
+      await contaChamar({ acao: 'sair', token: local.token })
+      contaGravarLocal(null)
+    }
+    return { ok: true }
+  })
+  ipcMain.handle('conta:apagar', async () => {
+    const local = contaLerLocal()
+    if (!local) return { ok: false, erro: 'sem conta logada' }
+    const r = await contaChamar({ acao: 'apagar', token: local.token })
+    if (r.ok || r.status === 401) {
+      contaGravarLocal(null)
+      return { ok: true }
+    }
+    return { ok: false, erro: r.erro || 'erro no servidor' }
   })
   ipcMain.handle('stage:overlay', (_event, open: boolean) => {
     setOverlay(Boolean(open))

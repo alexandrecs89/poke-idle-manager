@@ -55,6 +55,27 @@ let partnersFor = null
 let partnersList = null
 let recModal = el('rec-modal')
 let recBody = el('rec-body')
+const reportModal = el('report-modal')
+const reportText = el('report-text')
+const reportClose = el('report-close')
+const reportSend = el('report-send')
+const reportEmail = el('report-email')
+const contaModal = el('conta-modal')
+const contaBody = el('conta-body')
+const contaClose = el('conta-close')
+const skinModal = el('skin-modal')
+const skinGrid = el('skin-grid')
+const skinClose = el('skin-close')
+
+function algumModalAberto() {
+  return Boolean(
+    (livesModal && !livesModal.hidden) ||
+      (recModal && !recModal.hidden) ||
+      (reportModal && !reportModal.hidden) ||
+      (contaModal && !contaModal.hidden) ||
+      (skinModal && !skinModal.hidden),
+  )
+}
 
 // Link de indicação para criar conta no jogo.
 const SIGNUP_URL = 'https://poke.idleworld.online/?ref=QS84C9H'
@@ -1196,11 +1217,11 @@ if (supportWrap && supportMore && supportPop) {
     if (apoioPopFixado) return
     supportPop.hidden = true
     supportMore.setAttribute('aria-expanded', 'false')
-    if (livesModal.hidden && (!recModal || recModal.hidden)) api.setOverlay(false)
+    if (!algumModalAberto()) api.setOverlay(false)
   }
   const fecharPop = () => {
     fecharPopApoio()
-    if (livesModal.hidden && (!recModal || recModal.hidden)) api.setOverlay(false)
+    if (!algumModalAberto()) api.setOverlay(false)
   }
   supportWrap.addEventListener('mouseenter', mostrarPop)
   supportWrap.addEventListener('mouseleave', esconderPop)
@@ -1223,16 +1244,55 @@ if (supportWrap && supportMore && supportPop) {
   })
 }
 
-// Relatar um problema: abre o e-mail com a versao e o sistema ja escritos.
+// Relatar um problema: envia pelo app ou abre o e-mail com os dados ja escritos.
+function detalhesRelato() {
+  const estado = appState || {}
+  const contas = Array.isArray(estado.accounts) ? estado.accounts : []
+  const tema = (document.body && document.body.dataset ? document.body.dataset.theme : '') || 'padrao'
+  return 'Tema: ' + tema + '; Layout: ' + (estado.layout || '?') + '; Contas: ' + contas.length
+}
+function abrirRelato() {
+  if (!reportModal) return
+  fecharPopApoio()
+  api.setOverlay(true)
+  reportModal.hidden = false
+  if (reportText) {
+    reportText.focus()
+  }
+}
+function fecharRelato() {
+  if (reportModal) reportModal.hidden = true
+  if (!algumModalAberto()) api.setOverlay(false)
+}
 const botaoRelatar = el('reportar')
-if (botaoRelatar) {
-  botaoRelatar.addEventListener('click', () => {
-    const estado = appState || {}
-    const contas = Array.isArray(estado.accounts) ? estado.accounts : []
-    const tema = (document.body && document.body.dataset ? document.body.dataset.theme : '') || 'padrao'
-    const detalhes = 'Tema: ' + tema + '; Layout: ' + (estado.layout || '?') + '; Contas: ' + contas.length
-    api.reportar(detalhes)
+if (botaoRelatar) botaoRelatar.addEventListener('click', abrirRelato)
+if (reportClose) reportClose.addEventListener('click', fecharRelato)
+if (reportModal) reportModal.addEventListener('click', (event) => { if (event.target === reportModal) fecharRelato() })
+if (reportEmail) {
+  reportEmail.addEventListener('click', () => {
+    const texto = reportText ? reportText.value.trim() : ''
+    api.reportar(texto, detalhesRelato())
     toast('E-mail aberto com os dados do app.')
+    fecharRelato()
+  })
+}
+if (reportSend) {
+  reportSend.addEventListener('click', async () => {
+    const texto = reportText ? reportText.value.trim() : ''
+    if (!texto) {
+      toast(trApp('Escreva o problema antes de enviar.'))
+      return
+    }
+    reportSend.disabled = true
+    const resultado = await api.enviarRelato({ texto, detalhes: detalhesRelato() })
+    reportSend.disabled = false
+    if (resultado && resultado.ok) {
+      if (reportText) reportText.value = ''
+      toast(trApp('Relato enviado. Obrigado.'))
+      fecharRelato()
+    } else {
+      toast(trApp('Não foi possível enviar. Use o e-mail.'))
+    }
   })
 }
 
@@ -1264,6 +1324,9 @@ livesModal.addEventListener('click', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !livesModal.hidden) closeLives()
   if (event.key === 'Escape' && recModal && !recModal.hidden) closeRec()
+  if (event.key === 'Escape' && reportModal && !reportModal.hidden) fecharRelato()
+  if (event.key === 'Escape' && contaModal && !contaModal.hidden) fecharConta()
+  if (event.key === 'Escape' && skinModal && !skinModal.hidden) fecharSkins()
 })
 
 api.onState((state) => {
@@ -1422,34 +1485,418 @@ api.getState().then((state) => {
   document.body.dataset.app = 'ready'
 })
 
-// Tema claro/escuro. O site usa o mesmo desenho; aqui a escolha fica salva.
+// ---------- Temas, skins e conta da plataforma ----------
+// Claro e escuro sao livres. As skins extras precisam de uma conta logada.
+const SKINS = [
+  { id: 'claro', nome: 'Claro', desc: 'Manual de campo no papel claro.', livre: true },
+  { id: 'escuro', nome: 'Escuro', desc: 'Manual de campo com a tinta invertida.', livre: true },
+  { id: 'win95', nome: 'Windows 95/98', desc: 'Janelas cinza com relevo e area de trabalho verde-azulada.', livre: false },
+  { id: 'xp', nome: 'Windows XP', desc: 'Barra azul, janelas claras e botoes arredondados.', livre: false },
+  { id: 'pokemon', nome: 'Pokemon', desc: 'Cores oficiais: vermelho, branco, amarelo e azul.', livre: false },
+  { id: 'gbc', nome: 'Game Boy Color', desc: 'Tela verde de bolso e fonte de pixels.', livre: false },
+]
 const TEMA_CHAVE = 'pim:tema'
+const TEMA_BASE_CHAVE = 'pim:tema-base'
+let contaAtual = null
+let temaBase = 'claro'
+
+function lerLocal(chave) {
+  try {
+    return localStorage.getItem(chave)
+  } catch {
+    return null
+  }
+}
+function salvarLocal(chave, valor) {
+  try {
+    localStorage.setItem(chave, valor)
+  } catch {
+    // sem armazenamento: vale so nesta sessao
+  }
+}
+function skinValida(id) {
+  return SKINS.some((s) => s.id === id)
+}
+function skinLivre(id) {
+  const s = SKINS.find((x) => x.id === id)
+  return Boolean(s && s.livre)
+}
+function skinPermitida(id) {
+  return skinValida(id) && (skinLivre(id) || Boolean(contaAtual))
+}
+function idiomaAtual() {
+  return window.PIM_I18N && typeof window.PIM_I18N.idioma === 'function' ? window.PIM_I18N.idioma() : 'pt'
+}
+
 function aplicarTema(tema) {
-  const escolhido = tema === 'escuro' ? 'escuro' : 'claro'
+  const escolhido = skinValida(tema) ? tema : 'claro'
   document.documentElement.dataset.tema = escolhido
   const botao = el('theme-toggle')
   if (botao) {
-    botao.textContent = escolhido === 'escuro' ? '☀' : '☾'
-    botao.title = escolhido === 'escuro' ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'
+    const escuroAgora = escolhido === 'escuro'
+    botao.textContent = escuroAgora ? '☀' : '☾'
+    botao.title = escuroAgora ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'
+  }
+  renderSkins()
+}
+
+function usarSkin(id, avisarServidor) {
+  if (!skinPermitida(id)) return false
+  aplicarTema(id)
+  salvarLocal(TEMA_CHAVE, id)
+  if (skinLivre(id)) {
+    temaBase = id
+    salvarLocal(TEMA_BASE_CHAVE, id)
+  }
+  if (avisarServidor) atualizarConta()
+  return true
+}
+
+function atualizarConta() {
+  if (!contaAtual || typeof api.contaAtualizar !== 'function') return
+  api
+    .contaAtualizar({ skin: document.documentElement.dataset.tema, tema: temaBase, idioma: idiomaAtual() })
+    .then((r) => {
+      if (r && r.ok && r.usuario) contaAtual = r.usuario
+      else if (r && r.status === 401) sairDaContaLocal()
+      pintarConta()
+    })
+    .catch(() => {})
+}
+
+function sairDaContaLocal() {
+  contaAtual = null
+  const atual = document.documentElement.dataset.tema
+  if (!skinLivre(atual)) {
+    aplicarTema(temaBase)
+    salvarLocal(TEMA_CHAVE, temaBase)
+  }
+  pintarConta()
+  renderSkins()
+  if (contaModal && !contaModal.hidden) renderConta()
+}
+
+function pintarConta() {
+  const botao = el('conta')
+  if (!botao) return
+  if (contaAtual) {
+    const nome = String(contaAtual.nome || '').trim() || String(contaAtual.email || '').split('@')[0]
+    botao.textContent = nome.length > 14 ? nome.slice(0, 13) + '…' : nome
+    botao.title = 'Conta da plataforma: ' + String(contaAtual.email || '')
+  } else {
+    botao.textContent = 'Entrar'
+    botao.title = 'Entrar ou criar conta da plataforma'
   }
 }
-try {
-  const salvo = localStorage.getItem(TEMA_CHAVE)
-  const prefereEscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-  aplicarTema(salvo || (prefereEscuro ? 'escuro' : 'claro'))
-} catch {
-  aplicarTema('claro')
+
+function renderSkins() {
+  if (!skinGrid) return
+  skinGrid.textContent = ''
+  const atual = document.documentElement.dataset.tema
+  for (const skin of SKINS) {
+    const liberada = skinPermitida(skin.id)
+    const card = document.createElement('button')
+    card.type = 'button'
+    card.className = 'skin-card' + (skin.id === atual ? ' active' : '') + (liberada ? '' : ' locked')
+    card.dataset.skin = skin.id
+    const nome = document.createElement('strong')
+    nome.textContent = trApp(skin.nome)
+    const desc = document.createElement('span')
+    desc.textContent = trApp(skin.desc)
+    const estado = document.createElement('em')
+    estado.textContent = skin.id === atual ? trApp('Em uso') : liberada ? trApp('Usar') : trApp('Só com conta') + ' 🔒'
+    card.append(nome, desc, estado)
+    card.addEventListener('click', () => {
+      if (!skinPermitida(skin.id)) {
+        fecharSkins()
+        abrirConta()
+        toast(trApp('Entre na sua conta para usar esta skin.'))
+        return
+      }
+      usarSkin(skin.id, true)
+    })
+    skinGrid.append(card)
+  }
 }
+
+function abrirSkins() {
+  if (!skinModal) return
+  fecharPopApoio()
+  api.setOverlay(true)
+  skinModal.hidden = false
+  renderSkins()
+}
+function fecharSkins() {
+  if (skinModal) skinModal.hidden = true
+  if (!algumModalAberto()) api.setOverlay(false)
+}
+function abrirConta() {
+  if (!contaModal) return
+  fecharPopApoio()
+  api.setOverlay(true)
+  contaModal.hidden = false
+  renderConta()
+}
+function fecharConta() {
+  if (contaModal) contaModal.hidden = true
+  if (!algumModalAberto()) api.setOverlay(false)
+}
+
+function mensagemErroConta(erro) {
+  const texto = String(erro || '')
+  if (/sem conexao/i.test(texto)) return 'Sem conexao com o servidor. Tente de novo.'
+  if (/e-mail ou senha/i.test(texto)) return 'E-mail ou senha incorretos.'
+  if (/ja existe/i.test(texto)) return 'Ja existe uma conta com este e-mail.'
+  if (/e-mail invalido/i.test(texto)) return 'E-mail invalido.'
+  if (/senha precisa/i.test(texto)) return 'A senha precisa ter de 8 a 72 caracteres.'
+  if (/muitos cadastros|muitas tentativas/i.test(texto)) return 'Muitas tentativas agora. Espere um pouco e tente de novo.'
+  return 'Nao foi possivel concluir. Tente de novo.'
+}
+
+function campoForm(rotulo, input) {
+  const caixa = document.createElement('label')
+  caixa.className = 'conta-campo'
+  const span = document.createElement('span')
+  span.textContent = rotulo
+  caixa.append(span, input)
+  return caixa
+}
+
+function aposEntrar(usuario) {
+  contaAtual = usuario
+  const preferida = usuario && skinValida(usuario.skin) ? usuario.skin : null
+  if (preferida && skinPermitida(preferida)) {
+    aplicarTema(preferida)
+    salvarLocal(TEMA_CHAVE, preferida)
+    if (skinLivre(preferida)) {
+      temaBase = preferida
+      salvarLocal(TEMA_BASE_CHAVE, preferida)
+    }
+  }
+  pintarConta()
+  renderConta()
+  renderSkins()
+  atualizarConta()
+}
+
+function renderConta() {
+  if (!contaBody) return
+  contaBody.textContent = ''
+  if (contaAtual) {
+    const titulo = document.createElement('p')
+    titulo.className = 'modal-note'
+    titulo.style.fontWeight = '600'
+    titulo.textContent = contaAtual.nome ? contaAtual.nome + ' · ' + contaAtual.email : contaAtual.email
+    const nota = document.createElement('p')
+    nota.className = 'modal-note dim'
+    nota.textContent =
+      'Voce esta logado na conta da plataforma. As skins extras estao liberadas. Enquanto voce usa o app, ele envia versao, Windows, idioma, skin e o numero de contas abertas. Nada do jogo e enviado.'
+    const linha = document.createElement('div')
+    linha.className = 'modal-row'
+    const botaoSkin = document.createElement('button')
+    botaoSkin.type = 'button'
+    botaoSkin.className = 'primary'
+    botaoSkin.textContent = trApp('Escolher skin')
+    botaoSkin.addEventListener('click', () => {
+      fecharConta()
+      abrirSkins()
+    })
+    const botaoSair = document.createElement('button')
+    botaoSair.type = 'button'
+    botaoSair.textContent = trApp('Sair da conta')
+    botaoSair.addEventListener('click', async () => {
+      botaoSair.disabled = true
+      await api.contaSair()
+      sairDaContaLocal()
+      toast(trApp('Voce saiu da conta.'))
+    })
+    const botaoApagar = document.createElement('button')
+    botaoApagar.type = 'button'
+    botaoApagar.textContent = trApp('Apagar minha conta')
+    botaoApagar.addEventListener('click', async () => {
+      const certo = window.confirm(trApp('Apagar a sua conta da plataforma? O e-mail, o nome e os dados de uso ligados a ela serao removidos. Nao da para desfazer.'))
+      if (!certo) return
+      botaoApagar.disabled = true
+      const r = await api.contaApagar()
+      botaoApagar.disabled = false
+      if (r && r.ok) {
+        sairDaContaLocal()
+        toast(trApp('Conta apagada.'))
+      } else {
+        toast(trApp('Nao foi possivel apagar a conta. Tente de novo.'))
+      }
+    })
+    linha.append(botaoSkin, botaoSair, botaoApagar)
+    contaBody.append(titulo, nota, linha)
+    return
+  }
+
+  const intro = document.createElement('p')
+  intro.className = 'modal-note dim'
+  intro.textContent =
+    'A conta e opcional e nao e a conta do jogo. O app nao guarda o login do jogo. Com a conta, voce libera skins extras e ajuda a melhorar o app.'
+  contaBody.append(intro)
+
+  // Entrar
+  const tituloEntrar = document.createElement('p')
+  tituloEntrar.className = 'conta-sub'
+  tituloEntrar.textContent = trApp('Ja tenho conta')
+  const emailEntrar = document.createElement('input')
+  emailEntrar.type = 'email'
+  emailEntrar.placeholder = 'voce@exemplo.com'
+  emailEntrar.autocomplete = 'email'
+  const senhaEntrar = document.createElement('input')
+  senhaEntrar.type = 'password'
+  senhaEntrar.placeholder = trApp('Senha')
+  senhaEntrar.autocomplete = 'current-password'
+  const entrarBtn = document.createElement('button')
+  entrarBtn.type = 'button'
+  entrarBtn.className = 'primary'
+  entrarBtn.textContent = trApp('Entrar')
+  entrarBtn.addEventListener('click', async () => {
+    const email = emailEntrar.value.trim()
+    const senha = senhaEntrar.value
+    if (!email || !senha) return toast(trApp('Preencha e-mail e senha.'))
+    entrarBtn.disabled = true
+    const r = await api.contaEntrar({ email, senha })
+    entrarBtn.disabled = false
+    if (r && r.ok && r.usuario) {
+      aposEntrar(r.usuario)
+      toast(trApp('Voce entrou na conta.'))
+    } else {
+      toast(trApp(mensagemErroConta(r && r.erro)))
+    }
+  })
+  const formEntrar = document.createElement('div')
+  formEntrar.className = 'conta-form'
+  formEntrar.append(
+    campoForm(trApp('E-mail'), emailEntrar),
+    campoForm(trApp('Senha'), senhaEntrar),
+    entrarBtn,
+  )
+
+  // Criar conta
+  const tituloCriar = document.createElement('p')
+  tituloCriar.className = 'conta-sub'
+  tituloCriar.textContent = trApp('Criar conta')
+  const nomeCriar = document.createElement('input')
+  nomeCriar.type = 'text'
+  nomeCriar.maxLength = 40
+  nomeCriar.placeholder = trApp('Seu nome (opcional)')
+  nomeCriar.autocomplete = 'nickname'
+  const emailCriar = document.createElement('input')
+  emailCriar.type = 'email'
+  emailCriar.placeholder = 'voce@exemplo.com'
+  emailCriar.autocomplete = 'email'
+  const senhaCriar = document.createElement('input')
+  senhaCriar.type = 'password'
+  senhaCriar.placeholder = trApp('Minimo de 8 caracteres')
+  senhaCriar.autocomplete = 'new-password'
+  const criarBtn = document.createElement('button')
+  criarBtn.type = 'button'
+  criarBtn.className = 'primary'
+  criarBtn.textContent = trApp('Criar conta')
+  criarBtn.addEventListener('click', async () => {
+    const email = emailCriar.value.trim()
+    const senha = senhaCriar.value
+    const nome = nomeCriar.value.trim()
+    if (!email || !senha) return toast(trApp('Preencha e-mail e senha.'))
+    criarBtn.disabled = true
+    const r = await api.contaRegistrar({
+      email,
+      senha,
+      nome,
+      skin: document.documentElement.dataset.tema,
+      tema: temaBase,
+    })
+    criarBtn.disabled = false
+    if (r && r.ok && r.usuario) {
+      aposEntrar(r.usuario)
+      toast(trApp('Conta criada. Voce ja esta logado.'))
+    } else {
+      toast(trApp(mensagemErroConta(r && r.erro)))
+    }
+  })
+  const formCriar = document.createElement('div')
+  formCriar.className = 'conta-form'
+  formCriar.append(
+    campoForm(trApp('Nome (opcional)'), nomeCriar),
+    campoForm(trApp('E-mail'), emailCriar),
+    campoForm(trApp('Senha'), senhaCriar),
+    criarBtn,
+  )
+
+  const nota = document.createElement('p')
+  nota.className = 'modal-note dim'
+  nota.textContent = 'Ao criar a conta, voce aceita os Termos e a Privacidade do projeto. Nao use a mesma senha do jogo ou do e-mail.'
+  const linhaLinks = document.createElement('div')
+  linhaLinks.className = 'modal-row'
+  const termos = document.createElement('button')
+  termos.type = 'button'
+  termos.textContent = trApp('Termos')
+  termos.addEventListener('click', () => api.openExternal('https://pokeidlemanager.com/termos.html'))
+  const priv = document.createElement('button')
+  priv.type = 'button'
+  priv.textContent = trApp('Privacidade')
+  priv.addEventListener('click', () => api.openExternal('https://pokeidlemanager.com/privacidade.html'))
+  linhaLinks.append(termos, priv)
+
+  contaBody.append(tituloEntrar, formEntrar, tituloCriar, formCriar, nota, linhaLinks)
+}
+
+const botaoConta = el('conta')
+if (botaoConta) botaoConta.addEventListener('click', abrirConta)
+if (contaClose) contaClose.addEventListener('click', fecharConta)
+if (contaModal) contaModal.addEventListener('click', (event) => { if (event.target === contaModal) fecharConta() })
+const botaoSkins = el('skin-toggle')
+if (botaoSkins) botaoSkins.addEventListener('click', abrirSkins)
+if (skinClose) skinClose.addEventListener('click', fecharSkins)
+if (skinModal) skinModal.addEventListener('click', (event) => { if (event.target === skinModal) fecharSkins() })
+
+// Tema base (claro/escuro) para todos.
+const prefereEscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+temaBase = lerLocal(TEMA_BASE_CHAVE) === 'escuro' || (lerLocal(TEMA_BASE_CHAVE) !== 'claro' && prefereEscuro) ? 'escuro' : 'claro'
+const salvoTema = lerLocal(TEMA_CHAVE)
+if (salvoTema && skinLivre(salvoTema)) temaBase = salvoTema
+salvarLocal(TEMA_BASE_CHAVE, temaBase)
+aplicarTema(temaBase)
+pintarConta()
+renderSkins()
+
+// Ao abrir: confere a sessao salva. Skin extra so vale com a conta valida.
+if (typeof api.contaEstado === 'function') {
+  api
+    .contaEstado()
+    .then((r) => {
+      if (r && r.ok && r.usuario) {
+        contaAtual = r.usuario
+        const preferida = salvoTema && skinPermitida(salvoTema) ? salvoTema : skinValida(contaAtual.skin) ? contaAtual.skin : ''
+        if (preferida && skinValida(preferida)) {
+          aplicarTema(preferida)
+          salvarLocal(TEMA_CHAVE, preferida)
+          if (skinLivre(preferida)) {
+            temaBase = preferida
+            salvarLocal(TEMA_BASE_CHAVE, preferida)
+          }
+        }
+        pintarConta()
+        atualizarConta()
+      } else {
+        pintarConta()
+      }
+      renderSkins()
+    })
+    .catch(() => {})
+}
+setInterval(atualizarConta, 24 * 60 * 60 * 1000)
+
 const botaoTema = el('theme-toggle')
 if (botaoTema) {
   botaoTema.addEventListener('click', () => {
     const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'
-    aplicarTema(novo)
-    try {
-      localStorage.setItem(TEMA_CHAVE, novo)
-    } catch {
-      // Sem armazenamento, a escolha vale só nesta sessão.
-    }
+    usarSkin(novo, true)
   })
 }
+const botaoIdioma = el('idioma')
+if (botaoIdioma) botaoIdioma.addEventListener('click', () => setTimeout(atualizarConta, 0))
 })()

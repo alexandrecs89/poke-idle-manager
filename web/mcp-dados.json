@@ -2,7 +2,7 @@
   "servidor": {
     "name": "poke-idle-manager",
     "title": "Poke Idle Manager",
-    "version": "0.1.9",
+    "version": "0.1.10",
     "description": "Read-only facts about Poke Idle Manager: app info, downloads, FAQ and site pages.",
     "websiteUrl": "https://pokeidlemanager.com/",
     "icons": [
@@ -20,14 +20,14 @@
       "title": "Informações do app",
       "description": "Diz o que é o Poke Idle Manager, para qual sistema serve o app e quais são os limites e as regras de leitura do jogo.",
       "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
-      "texto": "Poke Idle Manager é um programa grátis para Windows 10 e 11, 64 bits. Ele mostra até 4 contas do Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de live. O app só lê o que já aparece no jogo. Não clica, não automatiza e não joga por ninguém. Não guarda e-mail nem senha do jogo. O site não tem cadastro, login nem banco de dados. Perfil público do criador: https://www.twitch.tv/charles_zarde. Contato: contato@pokeidlemanager.com"
+      "texto": "Poke Idle Manager é um programa grátis para Windows 10 e 11, 64 bits. Ele mostra até 4 contas do Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de live. O app só lê o que já aparece no jogo. Não clica, não automatiza e não joga por ninguém. Não guarda e-mail nem senha do jogo. A conta da plataforma é opcional e guarda e-mail e hash da senha no servidor. Perfil público do criador: https://www.twitch.tv/charles_zarde. Contato: contato@pokeidlemanager.com"
     },
     {
       "name": "pim_links_de_download",
       "title": "Links de download",
       "description": "Retorna os links de download do app (instalador e versão portátil) e os códigos SHA-256 para conferir os arquivos.",
       "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
-      "texto": "Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.9.exe\nSHA-256: 9b09c5c4d3943e51d80ec9171edcb59d4f5d27ceeb8827fe7529be90c553162c\nPortátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.9.exe\nSHA-256: 1335bc7172d0038bd48f78d95dc136625a14a669581fec8908d1fbc78f7503d3"
+      "texto": "Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.10.exe\nSHA-256: 948a222d148a8a12f03a8a8f40811793131c95e2174f45b98d46513f8a635027\nPortátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.10.exe\nSHA-256: a6b93271962175230059098f1d0ba3b1b069fd5158760abe6a244be08c98e927"
     },
     {
       "name": "pim_duvidas_frequentes",

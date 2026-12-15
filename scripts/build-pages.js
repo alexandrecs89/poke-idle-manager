@@ -275,8 +275,8 @@ PAGINAS.push({
         Veja a <a href="/requirements">página de requisitos</a>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.9.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.9.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -314,7 +314,7 @@ PAGINAS.push({
           <tr><td><b>Conexão com a internet</b></td><td class="sim">Sim</td><td>O jogo roda no navegador. Sem internet, a conta não carrega.</td></tr>
           <tr><td><b>Conta no Poke Idle World</b></td><td class="sim">Sim</td><td>O app não cria conta. A conta é criada no site do jogo.</td></tr>
           <tr><td><b>84 MB livres</b></td><td class="sim">Sim</td><td>É o tamanho do instalador e também o da versão portátil.</td></tr>
-          <tr><td><b>Cadastro no site do app</b></td><td class="nao">Não</td><td>O site não tem cadastro, login nem banco de dados.</td></tr>
+          <tr><td><b>Cadastro no site do app</b></td><td class="sim">Opcional</td><td>O cadastro é opcional, no app. Pede e-mail e senha; o site guarda o hash da senha.</td></tr>
           <tr><td><b>Pagamento ou cartão</b></td><td class="nao">Não</td><td>O app é grátis.</td></tr>
           <tr><td><b>macOS, Linux, Android ou iPhone</b></td><td class="nao">Não</td><td>Esta versão é só para Windows.</td></tr>
           <tr><td><b>Programa extra ou biblioteca</b></td><td class="nao">Não</td><td>O instalador já traz tudo o que o app usa.</td></tr>
@@ -341,8 +341,8 @@ PAGINAS.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.9.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.9.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -435,6 +435,14 @@ PAGINAS.push({
   },
   corpo: `
       <p>Esta lista começa na primeira versão pública. Nada é anunciado antes de estar no ar.</p>
+
+      <h2>0.1.10 — 15 de dezembro de 2026</h2>
+      <ul>
+        <li>Conta da plataforma opcional: cadastro, login, sair e apagar a conta no app.</li>
+        <li>Quatro skins liberadas com a conta logada: Windows 95/98, Windows XP, Pokémon e Game Boy Color.</li>
+        <li>Relatos de problemas enviados pelo próprio app.</li>
+        <li>Limite de envios por tempo e aviso mais claro sobre o e-mail da conta da plataforma.</li>
+      </ul>
 
       <h2>0.1.9 — 15 de dezembro de 2026</h2>
       <ul>
@@ -678,7 +686,7 @@ PAGINAS.push({
         leitura do WebSocket fica em <code>src/main.ts</code>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.9.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
       </p>
 `,
@@ -730,7 +738,7 @@ ${listaPassos(fourAccounts.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.9.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -850,7 +858,7 @@ const installGuide = {
     { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O arquivo tem 84 MB.' },
     { titulo: 'Passe pelo aviso do Windows', texto: 'Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.' },
     { titulo: 'Instale ou abra', texto: 'O instalador cria o atalho na área de trabalho. A versão portátil só abre.' },
-    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.9.exe -Algorithm SHA256 e compare com o valor do site.' },
+    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.10.exe -Algorithm SHA256 e compare com o valor do site.' },
   ],
 };
 PAGINAS.push({
@@ -873,10 +881,10 @@ ${listaPassos(installGuide.passos)}
       <h2>SHA-256 dos arquivos</h2>
       <div class="box">
         <p>
-          Instalador:<br /><code>9b09c5c4d3943e51d80ec9171edcb59d4f5d27ceeb8827fe7529be90c553162c</code>
+          Instalador:<br /><code>948a222d148a8a12f03a8a8f40811793131c95e2174f45b98d46513f8a635027</code>
         </p>
         <p style="margin-top:8px">
-          Portátil:<br /><code>1335bc7172d0038bd48f78d95dc136625a14a669581fec8908d1fbc78f7503d3</code>
+          Portátil:<br /><code>a6b93271962175230059098f1d0ba3b1b069fd5158760abe6a244be08c98e927</code>
         </p>
       </div>
       <p>
@@ -891,8 +899,8 @@ ${listaPassos(installGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.9.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.9.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -941,7 +949,7 @@ ${listaPassos(readOnlyGuide.passos)}
       <h2>Onde fica a sessão</h2>
       <p>
         O app guarda só a sessão que o jogo cria, no seu computador. Assim você não precisa
-        entrar de novo toda vez. O site do app não tem cadastro, login nem banco de dados.
+        entrar de novo toda vez. A conta da plataforma é opcional e guarda e-mail e hash da senha no servidor.
       </p>
 
       <h2>Limite de contas</h2>
@@ -1114,8 +1122,8 @@ function artigoEn(p, tipo = 'Article') {
 
 const DOWNLOADS_EN = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.9.exe" download>Download installer</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.9.exe" download>Download portable</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Download installer</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Download portable</a>
       </p>`;
 
 const PAGINAS_EN = [];
@@ -1166,7 +1174,7 @@ PAGINAS_EN.push({
       <h2>Download</h2>
 ${DOWNLOADS_EN}
       <p>
-        Version 0.1.9, 84 MB. The Windows SmartScreen may warn on first run, because the app
+        Version 0.1.10, 84 MB. The Windows SmartScreen may warn on first run, because the app
         has no paid code signature yet. Click "More info" and then "Run anyway". The SHA-256
         values are on <a href="/downloads.json">downloads.json</a>.
       </p>
@@ -1242,7 +1250,7 @@ PAGINAS_EN.push({
           <tr><td><b>Internet</b></td><td class="sim">Yes</td><td>The game runs in the browser. Without internet the account does not load.</td></tr>
           <tr><td><b>Poke Idle World account</b></td><td class="sim">Yes</td><td>The app does not create accounts.</td></tr>
           <tr><td><b>84 MB free</b></td><td class="sim">Yes</td><td>Size of the installer and of the portable version.</td></tr>
-          <tr><td><b>Sign-up on the site</b></td><td class="nao">No</td><td>The site has no sign-up, no login and no database.</td></tr>
+          <tr><td><b>Sign-up on the site</b></td><td class="sim">Optional</td><td>Sign-up is optional, inside the app. It asks for e-mail and password; the site stores the password hash.</td></tr>
           <tr><td><b>Payment or card</b></td><td class="nao">No</td><td>The app is free.</td></tr>
           <tr><td><b>macOS, Linux, Android or iPhone</b></td><td class="nao">No</td><td>This version is Windows only.</td></tr>
         </tbody>
@@ -1328,7 +1336,7 @@ PAGINAS_EN.push({
     ],
   },
   corpo: `
-      <p>The app is one .exe file of 84 MB. No third-party installer, no ad and no sign-up.</p>
+      <p>The app is one .exe file of 84 MB. No third-party installer, no ad and no mandatory sign-up.</p>
 
       <h2>Steps</h2>
       <ol>
@@ -1336,13 +1344,13 @@ PAGINAS_EN.push({
         <li><b>Download from the site.</b> Download at pokeidlemanager.com. The file has 84 MB.</li>
         <li><b>Pass the Windows warning.</b> Click More info and then Run anyway.</li>
         <li><b>Install or open.</b> The installer creates the desktop shortcut. The portable version just opens.</li>
-        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.9.exe -Algorithm SHA256</code> and compare with the value below.</li>
+        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.10.exe -Algorithm SHA256</code> and compare with the value below.</li>
       </ol>
 
       <h2>SHA-256 of the files</h2>
       <div class="box">
-        <p>Installer:<br /><code>9b09c5c4d3943e51d80ec9171edcb59d4f5d27ceeb8827fe7529be90c553162c</code></p>
-        <p style="margin-top:8px">Portable:<br /><code>1335bc7172d0038bd48f78d95dc136625a14a669581fec8908d1fbc78f7503d3</code></p>
+        <p>Installer:<br /><code>948a222d148a8a12f03a8a8f40811793131c95e2174f45b98d46513f8a635027</code></p>
+        <p style="margin-top:8px">Portable:<br /><code>a6b93271962175230059098f1d0ba3b1b069fd5158760abe6a244be08c98e927</code></p>
       </div>
       <p>If the value does not match, delete the file and download again. The same data is in <a href="/downloads.json">downloads.json</a>.</p>
 
@@ -1382,8 +1390,8 @@ PAGINAS_EN.push({
 
       <h2>Where the session stays</h2>
       <p>
-        The app keeps only the session the game creates, on your computer. The app site has no
-        sign-up, no login and no database.
+        The app keeps only the session the game creates, on your computer. The platform account
+        is optional and stores e-mail and password hash on the server.
       </p>
 
       <h2>Account limit</h2>
@@ -1402,6 +1410,14 @@ PAGINAS_EN.push({
   jsonld: artigoEn({ url: '/en/changelog', h1: 'Published versions', descricao: 'Version history of the app, with date and changes.' }),
   corpo: `
       <p>The list starts at the first public version. Nothing is announced before it is online.</p>
+
+      <h2>0.1.10 — 15 December 2026</h2>
+      <ul>
+        <li>Optional platform account: sign up, log in, log out and delete the account in the app.</li>
+        <li>Four skins unlocked with a logged-in account: Windows 95/98, Windows XP, Pokémon and Game Boy Color.</li>
+        <li>Problem reports sent from the app itself.</li>
+        <li>Time limits on sends and a clearer notice about the platform account e-mail.</li>
+      </ul>
 
       <h2>0.1.9 — 15 December 2026</h2>
       <ul>
@@ -1568,8 +1584,8 @@ function artigoEs(p, tipo = 'Article') {
 
 const DOWNLOADS_ES = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.9.exe" download>Descargar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.9.exe" download>Descargar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Descargar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Descargar portátil</a>
       </p>`;
 
 const PAGINAS_ES = [];
@@ -1621,7 +1637,7 @@ PAGINAS_ES.push({
       <h2>Descarga</h2>
 ${DOWNLOADS_ES}
       <p>
-        Versión 0.1.9, 84 MB. Windows SmartScreen puede avisar en el primer uso, porque la
+        Versión 0.1.10, 84 MB. Windows SmartScreen puede avisar en el primer uso, porque la
         app todavía no tiene firma de código paga. Haz clic en "Más información" y luego en
         "Ejecutar de todas formas". Los valores SHA-256 están en
         <a href="/downloads.json">downloads.json</a>.
@@ -1697,7 +1713,7 @@ PAGINAS_ES.push({
           <tr><td><b>Internet</b></td><td class="sim">Sí</td><td>El juego corre en el navegador. Sin internet la cuenta no carga.</td></tr>
           <tr><td><b>Cuenta de Poke Idle World</b></td><td class="sim">Sí</td><td>La app no crea cuentas.</td></tr>
           <tr><td><b>84 MB libres</b></td><td class="sim">Sí</td><td>Tamaño del instalador y de la versión portátil.</td></tr>
-          <tr><td><b>Registro en el sitio</b></td><td class="nao">No</td><td>El sitio no tiene registro, inicio de sesión ni base de datos.</td></tr>
+          <tr><td><b>Registro en el sitio</b></td><td class="sim">Opcional</td><td>El registro es opcional, en la app. Pide correo y contraseña; el sitio guarda el hash de la contraseña.</td></tr>
           <tr><td><b>Pago o tarjeta</b></td><td class="nao">No</td><td>La app es gratis.</td></tr>
           <tr><td><b>macOS, Linux, Android o iPhone</b></td><td class="nao">No</td><td>Esta versión es solo para Windows.</td></tr>
         </tbody>
@@ -1785,7 +1801,7 @@ PAGINAS_ES.push({
     ],
   },
   corpo: `
-      <p>La app es un archivo .exe de 84 MB. Sin instalador de terceros, sin anuncio y sin registro.</p>
+      <p>La app es un archivo .exe de 84 MB. Sin instalador de terceros, sin anuncio y sin registro obligatorio.</p>
 
       <h2>Pasos</h2>
       <ol>
@@ -1793,13 +1809,13 @@ PAGINAS_ES.push({
         <li><b>Descarga del sitio.</b> Descarga en pokeidlemanager.com. El archivo tiene 84 MB.</li>
         <li><b>Pasa el aviso de Windows.</b> Haz clic en Más información y luego en Ejecutar de todas formas.</li>
         <li><b>Instala o abre.</b> El instalador crea el acceso directo. La versión portátil solo se abre.</li>
-        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.9.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
+        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.10.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
       </ol>
 
       <h2>SHA-256 de los archivos</h2>
       <div class="box">
-        <p>Instalador:<br /><code>9b09c5c4d3943e51d80ec9171edcb59d4f5d27ceeb8827fe7529be90c553162c</code></p>
-        <p style="margin-top:8px">Portátil:<br /><code>1335bc7172d0038bd48f78d95dc136625a14a669581fec8908d1fbc78f7503d3</code></p>
+        <p>Instalador:<br /><code>948a222d148a8a12f03a8a8f40811793131c95e2174f45b98d46513f8a635027</code></p>
+        <p style="margin-top:8px">Portátil:<br /><code>a6b93271962175230059098f1d0ba3b1b069fd5158760abe6a244be08c98e927</code></p>
       </div>
       <p>Si el valor no coincide, borra el archivo y descarga de nuevo. Los mismos datos están en <a href="/downloads.json">downloads.json</a>.</p>
 
@@ -1840,8 +1856,8 @@ PAGINAS_ES.push({
 
       <h2>Dónde queda la sesión</h2>
       <p>
-        La app guarda solo la sesión que el juego crea, en tu computadora. El sitio de la
-        app no tiene registro, inicio de sesión ni base de datos.
+        La app guarda solo la sesión que el juego crea, en tu computadora. La cuenta de la
+        plataforma es opcional y guarda correo y hash de la contraseña en el servidor.
       </p>
 
       <h2>Límite de cuentas</h2>
@@ -1861,6 +1877,14 @@ PAGINAS_ES.push({
   jsonld: artigoEs({ url: '/es/changelog', h1: 'Versiones publicadas', descricao: 'Historial de versiones de la app, con la fecha y los cambios.' }),
   corpo: `
       <p>La lista empieza en la primera versión pública. Nada se anuncia antes de estar en línea.</p>
+
+      <h2>0.1.10 — 15 de diciembre de 2026</h2>
+      <ul>
+        <li>Cuenta de la plataforma opcional: registro, inicio de sesión, salir y borrar la cuenta en la app.</li>
+        <li>Cuatro skins liberadas con la cuenta iniciada: Windows 95/98, Windows XP, Pokémon y Game Boy Color.</li>
+        <li>Reportes de problemas enviados desde la propia app.</li>
+        <li>Límite de envíos por tiempo y aviso más claro sobre el correo de la cuenta de la plataforma.</li>
+      </ul>
 
       <h2>0.1.9 — 15 de diciembre de 2026</h2>
       <ul>
