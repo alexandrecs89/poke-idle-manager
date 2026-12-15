@@ -61,7 +61,7 @@
       "nome": "Logitech G",
       "grupo": "Periféricos gamer",
       "texto": "Periféricos de jogo duráveis e sem complicação.",
-      "link": "https://www.logitech.com/affiliate",
+      "link": "https://www.logitechg.com/",
       "etiqueta": false,
       "visivel": false
     },
@@ -70,7 +70,7 @@
       "nome": "SteelSeries",
       "grupo": "Periféricos gamer",
       "texto": "Áudio e periféricos para jogo competitivo.",
-      "link": "https://steelseries.com/affiliate",
+      "link": "https://steelseries.com/",
       "etiqueta": false,
       "visivel": false
     },
@@ -88,7 +88,7 @@
       "nome": "GOG.com",
       "grupo": "Jogos e nuvem",
       "texto": "Jogos de PC sem proteção anticópia, para sempre seus.",
-      "link": "https://support.gog.com/hc/en-us/articles/4405004689297",
+      "link": "https://www.gog.com/",
       "etiqueta": false,
       "visivel": false
     },

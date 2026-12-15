@@ -1,9 +1,9 @@
 {
   "projeto": "Poke Idle Manager",
-  "version": "0.1.8",
-  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.8.exe",
-  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.8.exe",
-  "notas": "O app mostra cada anúncio só nos países marcados no painel do site. Os textos de parceria seguem o padrão do site.",
+  "version": "0.1.9",
+  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.9.exe",
+  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.9.exe",
+  "notas": "Atualização pelo próprio app, histórico de 30 dias com CSV, nível do personagem e do Pokémon no cartão, e sessão, auto bônus e reconexão mais estáveis.",
   "site": "https://pokeidlemanager.com/",
   "changelog": "https://pokeidlemanager.com/changelog.html",
   "downloads": "https://pokeidlemanager.com/downloads.json",

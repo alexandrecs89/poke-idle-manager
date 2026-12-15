@@ -36,6 +36,10 @@ const api = {
   exportConfig: () => ipcRenderer.invoke('app:export-config'),
   importConfig: () => ipcRenderer.invoke('app:import-config'),
   checkUpdate: () => ipcRenderer.invoke('app:check-update'),
+  downloadUpdate: (url: string, version: string) =>
+    ipcRenderer.invoke('app:download-update', { url, version }),
+  installUpdate: (file: string) => ipcRenderer.invoke('app:install-update', file),
+  exportHistory: () => ipcRenderer.invoke('stats:export'),
   contar: (tipo: string, id: string) => ipcRenderer.invoke('app:contar', { tipo, id }),
   statsHistory: (id: string) => ipcRenderer.invoke('stats:history', id),
   getMetrics: () => ipcRenderer.invoke('app:metrics'),
@@ -46,6 +50,8 @@ const api = {
     ipcRenderer.on('accounts:stats', (_event, stats) => callback(stats)),
   onLog: (callback: (message: string) => void) =>
     ipcRenderer.on('app:log', (_event, message) => callback(message)),
+  onUpdateProgress: (callback: (info: unknown) => void) =>
+    ipcRenderer.on('update:progress', (_event, info) => callback(info)),
 }
 
 contextBridge.exposeInMainWorld('api', api)

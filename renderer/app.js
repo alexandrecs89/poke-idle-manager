@@ -76,19 +76,6 @@ let RECOMMENDATIONS = [
   { group: 'Privacidade', items: [
     { name: 'NordVPN', short: 'Link de afiliado para o site oficial da NordVPN.', url: 'https://go.nordvpn.net/aff_c?offer_id=15&aff_id=163631&url_id=902' },
     { name: 'NordPass', short: 'Link de afiliado para o site oficial da NordPass.', url: 'https://go.nordpass.io/aff_c?offer_id=488&aff_id=163631&url_id=9356' },
-    { name: 'Proton VPN', short: 'VPN sem anúncios, feita pela equipe do Proton Mail.', url: 'https://proton.me/partners/affiliates' },
-    { name: 'ExpressVPN', short: 'VPN simples para proteger a conexão e trocar de região.', url: 'https://expressvpn.com/affiliates' },
-  ]},
-  { group: 'Periféricos gamer', items: [
-    { name: 'Razer', short: 'Mouses, teclados e headsets feitos para jogar.', url: 'https://www.razer.com/affiliate' },
-    { name: 'Logitech G', short: 'Periféricos de jogo duráveis e sem complicação.', url: 'https://www.logitech.com/affiliate' },
-    { name: 'SteelSeries', short: 'Áudio e periféricos para jogo competitivo.', url: 'https://steelseries.com/affiliate' },
-  ]},
-  { group: 'Jogos e nuvem', items: [
-    { name: 'Green Man Gaming', short: 'Loja de chaves de jogos para PC com bons descontos.', url: 'https://www.greenmangaming.com/affiliate' },
-    { name: 'GOG.com', short: 'Jogos de PC sem proteção anticópia, para sempre seus.', url: 'https://support.gog.com/hc/en-us/articles/4405004689297' },
-    { name: 'GeForce NOW', short: 'Jogue seus jogos de PC na nuvem, sem placa de vídeo forte.', url: 'https://www.nvidia.com/en-us/geforce-now/' },
-    { name: 'Shadow PC', short: 'Um PC Windows completo na nuvem, acessado de qualquer lugar.', url: 'https://shadow.tech/' },
   ]},
 ]
 
@@ -125,6 +112,7 @@ function atualizarParceiros(lista) {
 
 function openRec() {
   if (!recModal) return
+  fecharPopApoio()
   // O jogo e as lives ficam por cima do HTML. Sem isso so o fundo escuro aparece.
   api.setOverlay(true)
   recModal.hidden = false
@@ -387,6 +375,7 @@ function openLives(id) {
   livesId = id
   partnersFor = null
   partnersList = null
+  fecharPopApoio()
   // Esconde o jogo e as lives para o painel das lives ficar visivel.
   api.setOverlay(true)
   livesModal.hidden = false
@@ -828,22 +817,34 @@ function renderCard(account) {
     low.push(`${hud.balls} bolas`)
   }
 
-  // Pokemon ativo e mapa vem do WebSocket do jogo.
+  // Nivel do personagem, pokemon ativo e mapa vem da leitura do jogo.
+  const temNivel = typeof account.characterLevel === 'number'
   let game = null
-  if (hud.pokemon || hud.map) {
+  if (hud.pokemon || hud.map || temNivel) {
     game = document.createElement('div')
     game.className = 'card-game'
+    if (temNivel) {
+      const charRow = document.createElement('span')
+      charRow.append(trApp('Personagem:') + ' ')
+      const charLevel = document.createElement('b')
+      charLevel.textContent = trApp('Nível') + ' ' + account.characterLevel
+      charRow.append(charLevel)
+      game.append(charRow)
+    }
     if (hud.pokemon) {
       const mon = document.createElement('span')
-      mon.append(sprite(hud.pokemonDex, hud.pokemon), 'Pokémon: ')
+      mon.append(sprite(hud.pokemonDex, hud.pokemon), trApp('Pokémon:') + ' ')
       const monName = document.createElement('b')
       monName.textContent = hud.pokemon
       mon.append(monName)
+      if (typeof hud.pokemonLevel === 'number') {
+        mon.append(' · ' + trApp('Nível') + ' ' + hud.pokemonLevel)
+      }
       game.append(mon)
     }
     if (hud.map) {
       const mapRow = document.createElement('span')
-      mapRow.append(sprite(hud.mapDex, hud.map), 'Mapa: ')
+      mapRow.append(sprite(hud.mapDex, hud.map), trApp('Mapa:') + ' ')
       const mapName = document.createElement('b')
       mapName.textContent = hud.map
       mapRow.append(mapName)
@@ -1177,21 +1178,29 @@ if (supportToggle) {
 const supportWrap = el('support-more-wrap')
 const supportMore = el('support-more')
 const supportPop = el('support-pop')
+let apoioPopFixado = false
+// A caixa do "Saiba mais" passa por cima do jogo. O jogo e uma view nativa
+// por cima do HTML, entao as views precisam ficar escondidas enquanto a caixa aparece.
+function fecharPopApoio() {
+  apoioPopFixado = false
+  if (supportPop) supportPop.hidden = true
+  if (supportMore) supportMore.setAttribute('aria-expanded', 'false')
+}
 if (supportWrap && supportMore && supportPop) {
-  let fixado = false
   const mostrarPop = () => {
     supportPop.hidden = false
     supportMore.setAttribute('aria-expanded', 'true')
+    api.setOverlay(true)
   }
   const esconderPop = () => {
-    if (fixado) return
+    if (apoioPopFixado) return
     supportPop.hidden = true
     supportMore.setAttribute('aria-expanded', 'false')
+    if (livesModal.hidden && (!recModal || recModal.hidden)) api.setOverlay(false)
   }
   const fecharPop = () => {
-    fixado = false
-    supportPop.hidden = true
-    supportMore.setAttribute('aria-expanded', 'false')
+    fecharPopApoio()
+    if (livesModal.hidden && (!recModal || recModal.hidden)) api.setOverlay(false)
   }
   supportWrap.addEventListener('mouseenter', mostrarPop)
   supportWrap.addEventListener('mouseleave', esconderPop)
@@ -1199,18 +1208,18 @@ if (supportWrap && supportMore && supportPop) {
   supportWrap.addEventListener('focusout', esconderPop)
   supportMore.addEventListener('click', (evento) => {
     evento.stopPropagation()
-    if (!supportPop.hidden && fixado) {
+    if (!supportPop.hidden && apoioPopFixado) {
       fecharPop()
       return
     }
-    fixado = true
+    apoioPopFixado = true
     mostrarPop()
   })
   document.addEventListener('click', (evento) => {
-    if (fixado && !supportWrap.contains(evento.target)) fecharPop()
+    if (apoioPopFixado && !supportWrap.contains(evento.target)) fecharPop()
   })
   document.addEventListener('keydown', (evento) => {
-    if (evento.key === 'Escape' && fixado) fecharPop()
+    if (evento.key === 'Escape' && apoioPopFixado) fecharPop()
   })
 }
 
@@ -1343,11 +1352,51 @@ async function checarAtualizacao(manual) {
 
 const checkBtn = document.getElementById('check-update')
 if (checkBtn) checkBtn.addEventListener('click', () => checarAtualizacao(true))
+// O botao baixa o instalador e depois abre o instalador. Sem site no meio.
 const updateDownload = el('update-download')
 if (updateDownload) {
-  updateDownload.addEventListener('click', () => {
-    if (updateInfo && updateInfo.url) api.openExternal(updateInfo.url)
-    else api.openExternal('https://pokeidlemanager.com/#download')
+  updateDownload.addEventListener('click', async () => {
+    if (!updateInfo) return
+    if (updateInfo.file) {
+      updateDownload.disabled = true
+      updateDownload.textContent = trApp('Instalando...')
+      const r = await api.installUpdate(updateInfo.file)
+      if (!r || !r.ok) {
+        updateDownload.disabled = false
+        updateDownload.textContent = trApp('Instalar e fechar')
+        toast('Não consegui abrir o instalador. Baixe pelo site.')
+      }
+      return
+    }
+    updateDownload.disabled = true
+    updateDownload.textContent = '0%'
+    const r = await api.downloadUpdate(updateInfo.url, updateInfo.version)
+    updateDownload.disabled = false
+    if (!r || !r.ok) {
+      updateDownload.textContent = trApp('Baixar')
+      toast('Falha ao baixar: ' + (r && r.error ? r.error : ''))
+      return
+    }
+    updateInfo.file = r.file
+    updateDownload.textContent = trApp('Instalar e fechar')
+    el('update-text').textContent = 'Versão ' + updateInfo.version + ' pronta para instalar.'
+  })
+}
+api.onUpdateProgress((info) => {
+  if (!info || !info.total) return
+  const botao = el('update-download')
+  if (!botao || !botao.disabled) return
+  const pct = Math.min(100, Math.round((info.recebido / info.total) * 100))
+  botao.textContent = pct + '%'
+})
+
+// Historico de 30 dias em CSV, para abrir no Excel.
+const botaoHistorico = el('export-history')
+if (botaoHistorico) {
+  botaoHistorico.addEventListener('click', async () => {
+    const r = await api.exportHistory()
+    if (r && r.ok) toast('Histórico salvo: ' + r.linhas + ' linha(s).')
+    else if (r && r.error) toast('Falha ao salvar: ' + r.error)
   })
 }
 const updateLater = el('update-later')

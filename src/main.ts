@@ -18,6 +18,7 @@ import {
 } from 'electron'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { readerScriptFor } from './reader'
 import { rankChannels, rankedPlatform, escolherLives } from './auto-bonus'
@@ -120,6 +121,7 @@ interface HudSnapshot {
   potions: number | null
   pokemon: string | null
   pokemonDex: number | null
+  pokemonLevel: number | null
   map: string | null
   mapDex: number | null
   // Bonus de XP que o jogo mostra no topo (live, cast, VIP, evento...).
@@ -143,11 +145,14 @@ interface Runtime {
   url: string
   retries: number
   timer: NodeJS.Timeout | null
-  // O nome do personagem e lido uma vez por carga da pagina.
-  nameRead: boolean
   nameReading: boolean
+  // Nivel do personagem, lido de /api/characters/me.
+  characterLevel: number | null
+  infoAt: number
+  infoTimer: NodeJS.Timeout | null
   // Evita repetir a devolução da sessao salva do jogo.
   restoring: boolean
+  restoreTimer: NodeJS.Timeout | null
 }
 
 interface Rect {
@@ -175,6 +180,12 @@ const lastReload = new Map<string, number>()
 let activeId: string | null = null
 let keepAwakeId: number | null = null
 let quitting = false
+// Timers de fundo do app. Sao limpos no fechamento.
+const appTimers: NodeJS.Timeout[] = []
+function trackTimer(timer: NodeJS.Timeout): NodeJS.Timeout {
+  appTimers.push(timer)
+  return timer
+}
 
 // SDK de compartilhamento de banda (Mellowtel), opcional e com consentimento.
 // A chave vem da variavel de ambiente MELLOWTEL_KEY (arquivo .env).
@@ -195,6 +206,101 @@ const huds = new Map<string, HudSnapshot>()
 
 function dataFile(name: string): string {
   return path.join(app.getPath('userData'), name)
+}
+
+// ---------- registro de erro no computador do usuario ----------
+
+const LOG_FILE = 'app.log'
+const LOG_MAX = 512 * 1024
+
+// Guarda uma linha de registro. O arquivo fica na pasta de dados do app.
+function logLine(texto: string): void {
+  if (isTestMode) return
+  try {
+    const arquivo = dataFile(LOG_FILE)
+    try {
+      if (fs.statSync(arquivo).size > LOG_MAX) fs.renameSync(arquivo, arquivo + '.1')
+    } catch {
+      // primeiro registro
+    }
+    fs.appendFileSync(arquivo, new Date().toISOString() + ' ' + texto + '\n', 'utf8')
+  } catch {
+    // sem registro o app segue igual
+  }
+}
+
+function logTail(linhas = 20): string {
+  try {
+    const texto = fs.readFileSync(dataFile(LOG_FILE), 'utf8').trimEnd()
+    return texto.split(/\r?\n/).slice(-linhas).join('\n')
+  } catch {
+    return ''
+  }
+}
+
+process.on('uncaughtException', (error) => {
+  logLine('ERRO ' + (error && error.stack ? error.stack : String(error)))
+})
+process.on('unhandledRejection', (motivo) => {
+  logLine('PROMESSA ' + String(motivo))
+})
+
+// ---------- funil: instalacao e uso ----------
+
+// Conta a primeira abertura e um dia de uso. Sem IP, sem cookie e sem id.
+const FUNIL_FILE = 'funil.json'
+
+async function enviarContagem(tipo: 'instalacao' | 'uso'): Promise<void> {
+  const url = process.env.PIM_CONTAR_URL || 'https://pokeidlemanager.com/contar.php'
+  try {
+    await net.fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ tipo, id: 'app', origem: 'app' }),
+    })
+  } catch {
+    // sem rede, a contagem fica para a proxima abertura
+  }
+}
+
+function contarFunil(): void {
+  if (isTestMode) return
+  const hoje = new Date().toISOString().slice(0, 10)
+  let estado: { instalado?: boolean; ultimoUso?: string } = {}
+  try {
+    estado = JSON.parse(fs.readFileSync(dataFile(FUNIL_FILE), 'utf8'))
+  } catch {
+    estado = {}
+  }
+  if (!estado.instalado) {
+    estado.instalado = true
+    estado.ultimoUso = hoje
+    void enviarContagem('instalacao')
+  } else if (estado.ultimoUso !== hoje) {
+    estado.ultimoUso = hoje
+    void enviarContagem('uso')
+  } else {
+    return
+  }
+  try {
+    fs.writeFileSync(dataFile(FUNIL_FILE), JSON.stringify(estado), 'utf8')
+  } catch {
+    // ignora
+  }
+}
+
+// ---------- atualizacao: baixar e instalar ----------
+
+const UPDATE_HOSTS = ['pokeidlemanager.com', 'github.com', 'objects.githubusercontent.com']
+
+function urlDeAtualizacaoPermitida(url: string): boolean {
+  try {
+    const alvo = new URL(url)
+    if (alvo.protocol !== 'https:') return false
+    return UPDATE_HOSTS.some((host) => alvo.hostname === host || alvo.hostname.endsWith('.' + host))
+  } catch {
+    return false
+  }
 }
 
 // ---------- imagens dos pokemon no proprio app ----------
@@ -244,11 +350,25 @@ async function readPageTokens(wc: WebContents): Promise<string> {
   }
 }
 
+function stopRestore(rt: Runtime): void {
+  rt.restoring = false
+  if (rt.restoreTimer) {
+    clearTimeout(rt.restoreTimer)
+    rt.restoreTimer = null
+  }
+}
+
+function clearRuntimeTimers(rt: Runtime): void {
+  if (rt.timer) clearTimeout(rt.timer)
+  if (rt.infoTimer) clearInterval(rt.infoTimer)
+  stopRestore(rt)
+}
+
 async function saveGameTokens(account: Account, wc: WebContents): Promise<void> {
   const raw = await readPageTokens(wc)
   if (raw.length < 20) return
   const rt = runtimes.get(account.id)
-  if (rt) rt.restoring = false
+  if (rt) stopRestore(rt)
   try {
     const file = tokenFile(account.id)
     if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === raw) return
@@ -271,11 +391,16 @@ async function restoreGameTokens(account: Account, wc: WebContents): Promise<voi
   }
   if (saved.length < 20) return
   rt.restoring = true
+  // Se a carga nao terminar em 10 s, libera para tentar de novo depois.
+  rt.restoreTimer = setTimeout(() => {
+    rt.restoreTimer = null
+    rt.restoring = false
+  }, 10000)
   try {
     await wc.executeJavaScript(`sessionStorage.setItem('${TOKENS_KEY}', ${JSON.stringify(saved)})`)
     void wc.loadURL(GAME_URL)
   } catch {
-    rt.restoring = false
+    stopRestore(rt)
   }
 }
 
@@ -382,9 +507,12 @@ function saveStatsHistory(): void {
 
 function sampleStatsHistory(): void {
   const now = Date.now()
-  const cutoff = now - 7 * 24 * 60 * 60_000
+  // Guarda 30 dias. O cartao mostra 7 dias; o CSV leva os 30.
+  const cutoff = now - 30 * 24 * 60 * 60_000
   // remove antigos
-  while (statsHistory.length && statsHistory[0].t < cutoff) statsHistory.shift()
+  const firstKept = statsHistory.findIndex((item) => item.t >= cutoff)
+  if (firstKept === -1) statsHistory.length = 0
+  else if (firstKept > 0) statsHistory.splice(0, firstKept)
   for (const account of accounts) {
     const hud = huds.get(account.id)
     statsHistory.push({
@@ -503,6 +631,7 @@ function snapshot() {
         title: rt?.title || account.label,
         url: rt?.url || '',
         hud: huds.get(account.id) ?? null,
+        characterLevel: rt?.characterLevel ?? null,
         live: liveInfo.get(account.id) ?? null,
       }
     }),
@@ -542,13 +671,30 @@ interface Hunt {
   potionValue: number | null
   pokemon: string | null
   pokemonDex: number | null
+  pokemonLevel: number | null
   map: string | null
   mapDex: number | null
   boosts: { key: string; pct: number }[]
   boostsSeen: boolean
 }
 
+// Pokemon do time de uma conta, montado a partir dos quadros do WebSocket.
+interface PokeInfo {
+  id?: string | number
+  name?: string
+  speciesId?: number
+  level?: number
+  xp?: number
+  leader?: boolean
+  team?: boolean
+}
+
 const hunts = new Map<string, Hunt>()
+const pokesByAccount = new Map<string, PokeInfo[]>()
+const pokesChunkByAccount = new Map<
+  string,
+  { gen: number; total: number; parts: Map<number, PokeInfo[]> }
+>()
 // Pocos de cura do jogo (Small, Great, Ultra, Hyper e Ultimate Potion).
 const POTION_ITEM_IDS = new Set([200, 201, 202, 203, 204])
 // Bola infinita nunca acaba, entao nao entra na conta.
@@ -561,7 +707,38 @@ const ballShopPrice = new Map<number, number>()
 const creatureCaptureGold = new Map<string, number>()
 // Numero da pokedex de cada criatura. O card usa esse numero para achar a imagem.
 const creatureDex = new Map<string, number>()
+// Especie base de cada criatura. Formas especiais ("Ancient Hypno",
+// "Magnetic Electabuzz") usam a imagem do pokemon base.
+const creatureBase = new Map<string, { name: string; dex: number }>()
+const creatureBaseById = new Map<number, { name: string; dex: number }>()
 let livePublishAt = 0
+
+// Nome sem acento, espaco ou pontuacao: "Farfetch'd" e "Farfetchd" ficam iguais.
+function nameKey(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '')
+}
+
+// Tira as palavras extras ("Ancient", "Magnetic", "Nightmare", "Alolan"...) ate
+// achar uma especie base da Pokedex (numero ate 1025).
+function findBaseCreature(
+  name: string,
+  baseByKey: Map<string, { name: string; dex: number }>,
+  depth = 0,
+): { name: string; dex: number } | null {
+  const direct = baseByKey.get(nameKey(name))
+  if (direct) return direct
+  if (depth >= 3) return null
+  const words = name.trim().split(/\s+/)
+  if (words.length < 2) return null
+  return (
+    findBaseCreature(words.slice(1).join(' '), baseByKey, depth + 1) ??
+    findBaseCreature(words.slice(0, -1).join(' '), baseByKey, depth + 1)
+  )
+}
 
 async function loadCreatureCatalog(): Promise<void> {
   try {
@@ -569,15 +746,52 @@ async function loadCreatureCatalog(): Promise<void> {
     const raw = (await response.json()) as {
       creatures?: { name?: string; priceNpc?: number; sellValue?: number; pokeId?: number }[]
     }
-    for (const creature of raw.creatures || []) {
+    const creatures = raw.creatures || []
+    for (const creature of creatures) {
       if (!creature.name) continue
       const key = creature.name.toLowerCase()
       creatureCaptureGold.set(creature.name, Number(creature.priceNpc) || Number(creature.sellValue) || 0)
       if (typeof creature.pokeId === 'number') creatureDex.set(key, creature.pokeId)
     }
+    const baseByKey = new Map<string, { name: string; dex: number }>()
+    for (const creature of creatures) {
+      if (!creature.name || typeof creature.pokeId !== 'number') continue
+      if (creature.pokeId >= 1 && creature.pokeId <= 1025) {
+        baseByKey.set(nameKey(creature.name), { name: creature.name, dex: creature.pokeId })
+      }
+    }
+    for (const creature of creatures) {
+      if (!creature.name) continue
+      const base = findBaseCreature(creature.name, baseByKey)
+      if (base) creatureBase.set(nameKey(creature.name), base)
+      if (typeof creature.pokeId !== 'number') continue
+      const byId =
+        base ??
+        (creature.pokeId >= 1 && creature.pokeId <= 1025
+          ? { name: creature.name, dex: creature.pokeId }
+          : null)
+      if (byId) creatureBaseById.set(creature.pokeId, byId)
+    }
   } catch {
     // Sem catalogo a captura nao entra no ouro/h; o resto continua funcionando.
   }
+}
+
+// Nome e numero da Pokedex do pokemon base. Sem catalogo, mantem o que veio.
+function resolveBasePokemon(
+  name: string | null | undefined,
+  dex: number | null | undefined,
+): { name: string | null; dex: number | null } {
+  if (name) {
+    const hit = creatureBase.get(nameKey(name))
+    if (hit) return { name: hit.name, dex: hit.dex }
+  }
+  if (typeof dex === 'number') {
+    const hit = creatureBaseById.get(dex)
+    if (hit) return { name: hit.name, dex: hit.dex }
+    if (dex >= 1 && dex <= 1025) return { name: name || null, dex }
+  }
+  return { name: name || null, dex: typeof dex === 'number' ? dex : null }
 }
 
 async function loadItemCatalog(): Promise<void> {
@@ -614,6 +828,7 @@ function huntOf(account: Account): Hunt {
       potionValue: null,
       pokemon: null,
       pokemonDex: null,
+      pokemonLevel: null,
       map: null,
       mapDex: null,
       boosts: [],
@@ -652,7 +867,14 @@ function handleSocketFrame(account: Account, payload: string): void {
     name?: string
     label?: string
     boosts?: { key?: string; pct?: number }[]
-    list?: { name?: string; level?: number; leader?: boolean; speciesId?: number }[]
+    list?: PokeInfo[]
+    gen?: number
+    seq?: number
+    total?: number
+    poke?: PokeInfo
+    id?: string | number
+    level?: number
+    xp?: number
     heroLooktype?: number
   }
   try {
@@ -726,13 +948,67 @@ function handleSocketFrame(account: Account, payload: string): void {
     if (city) hunt.map = city
     const cityKey = city ? city.toLowerCase() : ''
     hunt.mapDex = cityKey ? creatureDex.get(cityKey) ?? null : null
+  } else if (message.type === 'pokes-chunk') {
+    // O time vem em pedacos. Junta tudo e usa so quando o ultimo chega.
+    const gen = Number(message.gen) || 0
+    const seq = Number(message.seq) || 0
+    const total = Number(message.total) || 0
+    if (total <= 0) return
+    const part = Array.isArray(message.list) ? message.list : []
+    let chunk = pokesChunkByAccount.get(account.id)
+    if (!chunk || chunk.gen !== gen) {
+      chunk = { gen, total, parts: new Map() }
+      pokesChunkByAccount.set(account.id, chunk)
+    }
+    chunk.parts.set(seq, part)
+    if (chunk.parts.size < chunk.total) return
+    const list: PokeInfo[] = []
+    for (let i = 0; i < chunk.total; i += 1) list.push(...(chunk.parts.get(i) ?? []))
+    pokesChunkByAccount.delete(account.id)
+    applyPokeList(account, list)
+    return
   } else if (message.type === 'pokes' && Array.isArray(message.list)) {
-    // Pokemon ativo = o lider da equipe.
-    const lead = message.list.find((poke) => poke && poke.leader) ?? message.list[0]
-    if (lead && typeof lead.name === 'string') hunt.pokemon = lead.name
-    if (lead && typeof lead.speciesId === 'number') hunt.pokemonDex = lead.speciesId
+    applyPokeList(account, message.list)
+    return
+  } else if (message.type === 'poke-delta' && message.poke && typeof message.poke === 'object') {
+    const list = (pokesByAccount.get(account.id) ?? []).slice()
+    const index = list.findIndex((poke) => poke && poke.id === message.poke!.id)
+    if (index >= 0) list[index] = { ...list[index], ...message.poke }
+    else {
+      const teamCount = list.filter((poke) => poke && poke.team).length
+      list.splice(teamCount, 0, message.poke)
+    }
+    applyPokeList(account, list)
+    return
+  } else if (message.type === 'poke-xp' && message.id !== undefined && typeof message.level === 'number') {
+    const list = (pokesByAccount.get(account.id) ?? []).slice()
+    const index = list.findIndex((poke) => poke && poke.id === message.id)
+    if (index < 0) return
+    const current = list[index]
+    list[index] = {
+      ...current,
+      xp: typeof message.xp === 'number' ? message.xp : current.xp,
+      level: Math.max(Number(current.level) || 0, message.level),
+    }
+    applyPokeList(account, list)
+    return
   } else {
     return
+  }
+  applyHunt(account)
+}
+
+// Pokemon ativo = o lider da equipe. O nome e a imagem usam a especie base.
+function applyPokeList(account: Account, list: PokeInfo[]): void {
+  pokesByAccount.set(account.id, list)
+  const lead = list.find((poke) => poke && poke.leader) ?? list.find((poke) => poke && poke.team) ?? list[0]
+  const hunt = huntOf(account)
+  if (lead) {
+    const base = resolveBasePokemon(lead.name, typeof lead.speciesId === 'number' ? lead.speciesId : null)
+    if (base.name) hunt.pokemon = base.name
+    if (base.dex !== null) hunt.pokemonDex = base.dex
+    hunt.pokemonLevel =
+      typeof lead.level === 'number' && Number.isFinite(lead.level) ? Math.floor(lead.level) : null
   }
   applyHunt(account)
 }
@@ -761,6 +1037,7 @@ function applyHunt(account: Account): void {
     potions: hunt.potions,
     pokemon: hunt.pokemon,
     pokemonDex: hunt.pokemonDex,
+    pokemonLevel: hunt.pokemonLevel,
     map: hunt.map,
     mapDex: hunt.mapDex,
     boosts: hunt.boosts,
@@ -800,14 +1077,21 @@ function watchSocket(account: Account, wc: WebContents): void {
   wc.on('did-finish-load', attach)
 }
 
-// Le o nome do personagem pela sessao do jogo. So leitura: nada e enviado ao jogo.
+// Le o nome e o nivel do personagem pela sessao do jogo. So leitura.
 const NAME_SCRIPT = `(() => {
   try {
     const tokens = JSON.parse(sessionStorage.getItem('pokeweb:tokens') || '{}')
     if (!tokens.accessToken) return Promise.resolve('')
     return fetch('/api/characters/me', { headers: { Authorization: 'Bearer ' + tokens.accessToken } })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => (j && j.character && typeof j.character.name === 'string' ? j.character.name : ''))
+      .then((j) => {
+        const c = j && j.character
+        if (!c) return ''
+        return JSON.stringify({
+          name: typeof c.name === 'string' ? c.name : '',
+          level: Number(c.level) || null,
+        })
+      })
       .catch(() => '')
   } catch {
     return Promise.resolve('')
@@ -816,18 +1100,33 @@ const NAME_SCRIPT = `(() => {
 
 async function readCharacterName(account: Account, wc: WebContents): Promise<void> {
   const rt = runtimes.get(account.id)
-  if (!rt || rt.nameRead || rt.nameReading) return
+  if (!rt || rt.nameReading) return
+  const now = Date.now()
+  if (rt.infoAt && now - rt.infoAt < 30000) return
   rt.nameReading = true
-  let name = ''
+  rt.infoAt = now
+  let raw = ''
   try {
-    name = String(await wc.executeJavaScript(NAME_SCRIPT))
+    raw = String(await wc.executeJavaScript(NAME_SCRIPT))
   } catch {
-    name = ''
+    raw = ''
   }
   rt.nameReading = false
+  let name = ''
+  let level: number | null = null
+  try {
+    const info = JSON.parse(raw) as { name?: unknown; level?: unknown }
+    name = typeof info.name === 'string' ? info.name : ''
+    level = typeof info.level === 'number' && Number.isFinite(info.level) && info.level > 0 ? Math.floor(info.level) : null
+  } catch {
+    name = raw
+  }
   name = name.trim().slice(0, 40)
+  if (level !== null && rt.characterLevel !== level) {
+    rt.characterLevel = level
+    publish()
+  }
   if (!name) return
-  rt.nameRead = true
   if (!account.autoName || account.label === name) return
   account.label = name
   saveState()
@@ -947,12 +1246,19 @@ function attach(account: Account): void {
     url: '',
     retries: 0,
     timer: null,
-    nameRead: false,
     nameReading: false,
+    characterLevel: null,
+    infoAt: 0,
+    infoTimer: null,
     restoring: false,
+    restoreTimer: null,
   }
   runtimes.set(account.id, rt)
   watchSocket(account, wc)
+  // Atualiza o nivel do personagem de tempos em tempos.
+  rt.infoTimer = setInterval(() => {
+    if (account.running) void readCharacterName(account, wc)
+  }, 120000)
 
   wc.on('did-start-loading', () => {
     // Subframes do jogo tambem disparam este evento: nao deixa o status preso.
@@ -963,15 +1269,20 @@ function attach(account: Account): void {
     const url = wc.getURL()
     rt.url = url
     rt.retries = 0
-    setStatus(account, /\/login/i.test(url) ? 'login' : 'ok')
+    const isLogin = /\/login/i.test(url)
+    const isGamePage = Boolean(url) && !url.startsWith('about:')
+    // Carga vazia ou tela de login: libera a devolucao da sessao para depois.
+    if (!isGamePage || isLogin) stopRestore(rt)
+    setStatus(account, isLogin ? 'login' : 'ok')
     publish()
     // O nome do personagem so existe depois do login no jogo.
-    if (!/\/login/i.test(url)) {
+    if (!isLogin) {
       setTimeout(() => void readCharacterName(account, wc), 3000)
       void saveGameTokens(account, wc)
     }
     // Depois de reiniciar o app, devolve a sessao salva do jogo.
-    void restoreGameTokens(account, wc)
+    // Conta parada (about:blank) nao carrega o jogo de novo.
+    if (account.running && isGamePage) void restoreGameTokens(account, wc)
   })
   // O jogo as vezes passa por /login e volta para /play sem recarregar a
   // pagina inteira. Sem isso o card fica preso em "Precisa de login".
@@ -983,8 +1294,6 @@ function attach(account: Account): void {
     if (!/\/login/i.test(url)) setTimeout(() => void readCharacterName(account, wc), 3000)
   }
   wc.on('did-navigate', (_event, url) => {
-    // Nova carga da pagina: pode ler o nome de novo.
-    rt.nameRead = false
     syncStatusToUrl(url)
   })
   wc.on('did-navigate-in-page', (_event, url, isMainFrame) => {
@@ -992,6 +1301,7 @@ function attach(account: Account): void {
   })
   wc.on('did-fail-load', (_event, code, _desc, url, isMainFrame) => {
     if (!isMainFrame || code === -3) return
+    stopRestore(rt)
     rt.url = url
     setStatus(account, 'offline')
     scheduleReconnect(account)
@@ -1008,7 +1318,6 @@ function attach(account: Account): void {
   })
   wc.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return
-    const id = account.id
     if (input.control && !input.shift && /^[1-9]$/.test(input.key)) {
       const target = accounts[Number(input.key) - 1]
       if (target) {
@@ -1025,7 +1334,6 @@ function attach(account: Account): void {
       event.preventDefault()
       win?.webContents.focus()
     }
-    void id
   })
 
   win.contentView.addChildView(view)
@@ -1036,7 +1344,7 @@ function attach(account: Account): void {
 function detach(accountId: string): void {
   const rt = runtimes.get(accountId)
   if (!rt) return
-  if (rt.timer) clearTimeout(rt.timer)
+  clearRuntimeTimers(rt)
   try {
     if (rt.view.webContents.debugger.isAttached()) rt.view.webContents.debugger.detach()
   } catch {
@@ -1191,6 +1499,7 @@ function removeAccount(id: string): void {
   accounts = accounts.filter((a) => a.id !== id)
   if (activeId === id) activeId = accounts[0]?.id ?? null
   if (mainId === id) mainId = null
+  autoSeq += 1
   saveState()
   placeViews()
   publish()
@@ -1284,6 +1593,39 @@ function stopKeepAwake(): void {
     powerSaveBlocker.stop(keepAwakeId)
   }
   keepAwakeId = null
+}
+
+// Valida o arquivo de backup antes de trocar o accounts.json.
+// O loadState completa os campos que faltam; aqui so olha o que quebra a lista.
+function validateImportedConfig(
+  raw: string,
+): { ok: true; data: Record<string, unknown> } | { ok: false; error: string } {
+  let data: unknown
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    return { ok: false, error: 'Arquivo JSON invalido.' }
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return { ok: false, error: 'Formato de backup invalido.' }
+  }
+  const obj = data as Record<string, unknown>
+  if (!Array.isArray(obj.accounts)) {
+    return { ok: false, error: 'Backup sem lista de contas.' }
+  }
+  if (obj.accounts.length > MAX_ACCOUNTS) {
+    return { ok: false, error: `O backup tem mais de ${MAX_ACCOUNTS} contas.` }
+  }
+  const seen = new Set<string>()
+  for (const item of obj.accounts) {
+    const acc = item as { id?: unknown }
+    if (!acc || typeof acc !== 'object' || typeof acc.id !== 'string' || !acc.id.trim()) {
+      return { ok: false, error: 'Conta sem id valido no backup.' }
+    }
+    if (seen.has(acc.id)) return { ok: false, error: 'Conta repetida no backup.' }
+    seen.add(acc.id)
+  }
+  return { ok: true, data: obj }
 }
 
 function registerIpc(): void {
@@ -1421,6 +1763,7 @@ function registerIpc(): void {
   })
   ipcMain.handle('lives:auto', (_event, on: boolean) => {
     autoBonus = Boolean(on)
+    autoSeq += 1
     saveState()
     if (autoBonus) {
       if (!mainId) mainId = pickMain()?.id ?? null
@@ -1442,6 +1785,7 @@ function registerIpc(): void {
       syncLives(previous)
     }
     mainId = id
+    autoSeq += 1
     saveState()
     if (autoBonus) void applyAutoBonus()
     publish()
@@ -1503,9 +1847,86 @@ function registerIpc(): void {
       return { ok: false, error: String(error) }
     }
   })
+  // Baixa o instalador da versao nova e guarda na pasta temporaria.
+  ipcMain.handle('app:download-update', async (_event, payload: { url?: string; version?: string }) => {
+    const url = String(payload?.url || '')
+    if (!urlDeAtualizacaoPermitida(url)) return { ok: false, error: 'Endereco de atualizacao invalido.' }
+    const versao = String(payload?.version || 'nova').replace(/[^0-9.]/g, '') || 'nova'
+    const destino = path.join(app.getPath('temp'), 'PokeIdleManager-Setup-' + versao + '.exe')
+    try {
+      const resposta = await net.fetch(url)
+      if (!resposta.ok || !resposta.body) return { ok: false, error: 'HTTP ' + resposta.status }
+      const total = Number(resposta.headers.get('content-length') || 0)
+      const leitor = resposta.body.getReader()
+      const partes: Buffer[] = []
+      let recebido = 0
+      let ultimoAviso = 0
+      for (;;) {
+        const { done, value } = await leitor.read()
+        if (done) break
+        if (!value) continue
+        partes.push(Buffer.from(value))
+        recebido += value.length
+        const agora = Date.now()
+        if (agora - ultimoAviso > 250) {
+          ultimoAviso = agora
+          win?.webContents.send('update:progress', { recebido, total })
+        }
+      }
+      const dados = Buffer.concat(partes)
+      // O instalador tem cerca de 84 MB. Um arquivo pequeno e erro de rede.
+      if (dados.length < 20_000_000) return { ok: false, error: 'Arquivo incompleto.' }
+      fs.writeFileSync(destino, dados)
+      win?.webContents.send('update:progress', { recebido: dados.length, total: dados.length })
+      logLine('Atualizacao baixada: ' + destino + ' (' + dados.length + ' bytes)')
+      return { ok: true, file: destino, bytes: dados.length }
+    } catch (error) {
+      logLine('Falha ao baixar atualizacao: ' + String(error))
+      return { ok: false, error: String(error) }
+    }
+  })
+  // Abre o instalador baixado e fecha o app. O instalador faz o resto.
+  ipcMain.handle('app:install-update', (_event, file: string) => {
+    if (typeof file !== 'string' || !/\.exe$/i.test(file) || !fs.existsSync(file)) {
+      return { ok: false, error: 'Arquivo do instalador nao encontrado.' }
+    }
+    try {
+      const filho = spawn(file, ['/S'], { detached: true, stdio: 'ignore' })
+      filho.unref()
+      logLine('Instalador aberto: ' + file)
+      setTimeout(() => void quitApp(), 2000)
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
   ipcMain.handle('stats:history', (_event, id: string) => {
-    const cutoff = Date.now() - 24 * 60 * 60_000
+    const cutoff = Date.now() - 7 * 24 * 60 * 60_000
     return statsHistory.filter((s) => s.id === id && s.t >= cutoff)
+  })
+  // Exporta o historico de 30 dias em CSV. O ponto e virgula abre no Excel em portugues.
+  ipcMain.handle('stats:export', async () => {
+    const corte = Date.now() - 30 * 24 * 60 * 60_000
+    const nomes = new Map(accounts.map((a) => [a.id, a.label]))
+    const linhas = ['data_hora;conta;xp_por_hora;ouro_por_hora']
+    for (const s of statsHistory) {
+      if (s.t < corte) continue
+      const data = new Date(s.t).toISOString().replace('T', ' ').slice(0, 16)
+      const nome = (nomes.get(s.id) || s.id).replace(/;/g, ',')
+      linhas.push([data, nome, s.xpPerHour ?? '', s.goldPerHour ?? ''].join(';'))
+    }
+    const resultado = await dialog.showSaveDialog(win!, {
+      defaultPath: 'poke-idle-manager-historico.csv',
+      filters: [{ name: 'CSV', extensions: ['csv'] }],
+    })
+    if (resultado.canceled || !resultado.filePath) return { ok: false }
+    try {
+      // O BOM faz o Excel abrir os acentos certos.
+      fs.writeFileSync(resultado.filePath, '\ufeff' + linhas.join('\r\n') + '\r\n', 'utf8')
+      return { ok: true, file: resultado.filePath, linhas: linhas.length - 1 }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
   })
   ipcMain.handle('app:open-data-folder', () => shell.openPath(app.getPath('userData')))
   ipcMain.handle('app:export-config', async () => {
@@ -1524,8 +1945,9 @@ function registerIpc(): void {
     if (result.canceled || !result.filePaths.length) return { ok: false }
     try {
       const raw = fs.readFileSync(result.filePaths[0], 'utf8')
-      JSON.parse(raw)
-      fs.writeFileSync(dataFile('accounts.json'), raw, 'utf8')
+      const checked = validateImportedConfig(raw)
+      if (!checked.ok) return { ok: false, error: checked.error }
+      fs.writeFileSync(dataFile('accounts.json'), JSON.stringify(checked.data, null, 2), 'utf8')
       return { ok: true }
     } catch (error) {
       return { ok: false, error: String(error) }
@@ -1550,6 +1972,9 @@ function registerIpc(): void {
       'Versao: ' + versao,
       'Windows: ' + sistema,
       'Detalhes: ' + String(detalhes || '').slice(0, 1200),
+      '',
+      '--- ultimas linhas do registro ---',
+      logTail(15) || 'sem registro',
     ].join('\n')
     const url =
       'mailto:contato@pokeidlemanager.com' +
@@ -1620,8 +2045,8 @@ function setOverlay(open: boolean): void {
   }
   placeViews()
   placeLives()
-  // As lives ficam visiveis de novo (atras do jogo ou na frente, no mosaico).
-  for (const rt of liveViews.values()) rt.view.setVisible(true)
+  // As lives so aparecem de novo quando o mosaico esta aberto.
+  for (const rt of liveViews.values()) rt.view.setVisible(mosaicOpen)
   applyLiveOrder()
 }
 
@@ -1748,14 +2173,14 @@ function placeLives(): void {
   const cols = n <= 1 ? 1 : n <= 4 ? 2 : 3
   const rows = Math.ceil(n / cols)
   const gap = 4
-  const cellW = Math.floor((stage.width - gap * (cols + 1)) / cols)
-  const cellH = Math.floor((stage.height - gap * (rows + 1)) / rows)
+  const cellW = Math.round((stage.width - gap * (cols + 1)) / cols)
+  const cellH = Math.round((stage.height - gap * (rows + 1)) / rows)
   views.forEach((rt, index) => {
     const col = index % cols
     const row = Math.floor(index / cols)
     rt.view.setBounds({
-      x: stage.x + gap + col * (cellW + gap),
-      y: stage.y + gap + row * (cellH + gap),
+      x: Math.round(stage.x + gap + col * (cellW + gap)),
+      y: Math.round(stage.y + gap + row * (cellH + gap)),
       width: Math.max(0, cellW),
       height: Math.max(0, cellH),
     })
@@ -1984,10 +2409,14 @@ function pickMain(): Account | null {
 // Abre as melhores lives na conta principal. Roda de tempos em tempos.
 let autoBusy = false
 let autoFailed = false
+// Muda quando o usuario desliga, troca a principal ou remove uma conta.
+let autoSeq = 0
 
 async function applyAutoBonus(): Promise<void> {
   if (!autoBonus || autoBusy) return
   autoBusy = true
+  const seq = autoSeq
+  const stillValid = (): boolean => autoBonus && seq === autoSeq
   try {
     // Sem nenhuma conta vinculada ainda: le o vinculo de todas antes de escolher.
     const hasLinked = accounts.some((a) => {
@@ -1995,7 +2424,10 @@ async function applyAutoBonus(): Promise<void> {
       return Boolean(info && (info.linked.twitch || info.linked.kick))
     })
     if (!mainId && !hasLinked) {
-      for (const account of accounts) await refreshLiveInfo(account)
+      for (const account of accounts) {
+        await refreshLiveInfo(account)
+        if (!stillValid()) return
+      }
     }
     const main = pickMain()
     if (!main) return
@@ -2009,9 +2441,11 @@ async function applyAutoBonus(): Promise<void> {
       mainId = main.id
       saveState()
     }
-    const pool = rankedPlatform(await readPartners(main), APP_PARTNERS)
-    // O usuario pode desligar o auto bonus enquanto a leitura acontece.
-    if (!autoBonus) return
+    const partners = await readPartners(main)
+    // O usuario pode desligar o auto bonus, trocar a principal ou remover a
+    // conta enquanto a leitura acontecia.
+    if (!stillValid()) return
+    const pool = rankedPlatform(partners, APP_PARTNERS)
     // Sem nenhuma live valida agora: mantem o que esta aberto.
     if (pool.length === 0) return
     const best: LiveRef[] = escolherLives(main.lives, pool, APP_PARTNERS, MAX_LIVES)
@@ -2030,13 +2464,12 @@ async function applyAutoBonus(): Promise<void> {
     }
     autoFailed = false
     publish()
-  } catch (error) {
+  } catch {
     // Sem sessao do jogo agora: avisa uma vez e tenta de novo no proximo ciclo.
     if (!autoFailed) {
       autoFailed = true
       notify('Auto bônus: não consegui ler as lives do jogo. A conta principal precisa estar logada.')
     }
-    void error
   } finally {
     autoBusy = false
   }
@@ -2104,6 +2537,13 @@ async function quitApp(): Promise<void> {
   quitting = true
   flushState()
   saveHudCache()
+  if (autoTimer) {
+    clearInterval(autoTimer)
+    autoTimer = null
+  }
+  for (const timer of appTimers) clearInterval(timer)
+  appTimers.length = 0
+  for (const rt of runtimes.values()) clearRuntimeTimers(rt)
   await saveAllGameTokens()
   globalShortcut.unregisterAll()
   if (mellowtel) {
@@ -2164,9 +2604,8 @@ function createWindow(): void {
   })
   // Antes de fechar, guarda os tokens do jogo e o estado do painel.
   // O botao fechar esconde na bandeja; Sair no menu da bandeja encerra de verdade.
-  let closing = false
   win.on('close', (event) => {
-    if (quitting || closing) return
+    if (quitting) return
     event.preventDefault()
     win?.hide()
   })
@@ -2249,8 +2688,10 @@ app.whenReady().then(() => {
   registerIpc()
   createWindow()
   createTray()
+  logLine('App aberto ' + app.getVersion())
+  contarFunil()
   void carregarDadosDoSite()
-  setInterval(() => void carregarDadosDoSite(), 6 * 60 * 60_000)
+  trackTimer(setInterval(() => void carregarDadosDoSite(), 6 * 60 * 60_000))
 
   // SDK de compartilhamento de banda (Mellowtel), conforme guia de integração.
   startMellowtel()
@@ -2266,58 +2707,69 @@ app.whenReady().then(() => {
     // Atalhos globais nao sao essenciais.
   }
   // Guarda os tokens do jogo de tempos em tempos, para nao perder a sessao.
-  setInterval(() => void saveAllGameTokens(), 30000)
-  setInterval(() => saveHudCache(), 60000)
-  setInterval(() => sampleStatsHistory(), 5 * 60_000)
+  trackTimer(setInterval(() => void saveAllGameTokens(), 30000))
+  trackTimer(setInterval(() => saveHudCache(), 60000))
+  trackTimer(setInterval(() => sampleStatsHistory(), 5 * 60_000))
   // O bônus de live pode cair sem o jogo mandar um quadro novo.
-  setInterval(() => {
-    for (const account of accounts) {
-      if (account.running) checkStreamBonus(account)
-    }
-  }, 60_000)
+  trackTimer(
+    setInterval(() => {
+      for (const account of accounts) {
+        if (account.running) checkStreamBonus(account)
+      }
+    }, 60_000),
+  )
   startKeepAwake()
   // Verifica contas travadas: sem quadro do jogo ha mais de 5 min, recarrega.
-  setInterval(() => {
-    const now = Date.now()
-    for (const account of accounts) {
-      if (!account.running) continue
-      const rt = runtimes.get(account.id)
-      if (!rt || rt.status === 'loading') continue
-      const last = lastActivity.get(account.id) || 0
-      if (last && now - last < 5 * 60_000) continue
-      // Evita recarregar contas que acabaram de abrir.
-      const good = lastGoodRead.get(account.id) || 0
-      if (good && now - good < 5 * 60_000) continue
-      const lr = lastReload.get(account.id) || 0
-      if (now - lr < 10 * 60_000) continue
-      // Nao recarrega mais de uma vez a cada 10 min.
-      lastReload.set(account.id, now)
-      notify(account.label + ': leitura parada ha mais de 5 min. Recarregando.')
-      void rt.view.webContents.loadURL(GAME_URL)
-    }
-  }, 60_000)
+  trackTimer(
+    setInterval(() => {
+      const now = Date.now()
+      for (const account of accounts) {
+        if (!account.running) continue
+        const rt = runtimes.get(account.id)
+        // Loading, login, offline, parada e travada tem fluxo proprio.
+        if (!rt || rt.status !== 'ok') continue
+        const last = lastActivity.get(account.id) || 0
+        if (last && now - last < 5 * 60_000) continue
+        // Evita recarregar contas que acabaram de abrir.
+        const good = lastGoodRead.get(account.id) || 0
+        if (good && now - good < 5 * 60_000) continue
+        const lr = lastReload.get(account.id) || 0
+        if (now - lr < 10 * 60_000) continue
+        // Nao recarrega mais de uma vez a cada 10 min.
+        lastReload.set(account.id, now)
+        notify(account.label + ': leitura parada ha mais de 5 min. Recarregando.')
+        void rt.view.webContents.loadURL(GAME_URL)
+      }
+    }, 60_000),
+  )
   // Avisa se o HUD parou de ter ouro/XP por mais de 10 min (possivel atualizacao do jogo).
-  setInterval(() => {
-    const now = Date.now()
-    for (const account of accounts) {
-      if (!account.running) continue
-      const good = lastGoodRead.get(account.id) || 0
-      const last = lastActivity.get(account.id) || 0
-      if (!last) continue
-      if (good && now - good < 10 * 60_000) continue
-      if (now - last < 10 * 60_000) continue
-      notify(account.label + ': leitura do HUD parou. Talvez o jogo tenha mudado; use Sel. para ajustar.')
-    }
-  }, 10 * 60_000)
+  trackTimer(
+    setInterval(() => {
+      const now = Date.now()
+      for (const account of accounts) {
+        if (!account.running) continue
+        const good = lastGoodRead.get(account.id) || 0
+        const last = lastActivity.get(account.id) || 0
+        if (!last) continue
+        if (good && now - good < 10 * 60_000) continue
+        if (now - last < 10 * 60_000) continue
+        notify(account.label + ': leitura do HUD parou. Talvez o jogo tenha mudado; use Sel. para ajustar.')
+      }
+    }, 10 * 60_000),
+  )
   // Bonus e moedas da live sao lidos do jogo de tempos em tempos.
-  setTimeout(() => {
-    for (const account of accounts) void refreshLiveInfo(account)
-  }, 4000)
-  setInterval(() => {
-    for (const account of accounts) {
-      if (account.running) void refreshLiveInfo(account)
-    }
-  }, 60_000)
+  trackTimer(
+    setTimeout(() => {
+      for (const account of accounts) void refreshLiveInfo(account)
+    }, 4000),
+  )
+  trackTimer(
+    setInterval(() => {
+      for (const account of accounts) {
+        if (account.running) void refreshLiveInfo(account)
+      }
+    }, 60_000),
+  )
 
   if (isSmokeReader) {
     void (async () => {
@@ -2418,9 +2870,9 @@ app.whenReady().then(() => {
   for (const account of accounts) attach(account)
   if (!accounts.find((a) => a.id === activeId)) activeId = accounts[0]?.id ?? null
   placeViews()
-  setInterval(reportStats, 3000)
+  trackTimer(setInterval(reportStats, 3000))
   if (process.env.PIM_METRICS === '1') {
-    setInterval(reportMetrics, 5000)
+    trackTimer(setInterval(reportMetrics, 5000))
   }
 
   app.on('activate', () => {

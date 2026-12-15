@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guía: instalar el Poke Idle Manager y comprobar el archivo</title>
+    <meta name="description" content="Cómo instalar el Poke Idle Manager en Windows 10 u 11, usar la versión portátil, pasar el aviso de SmartScreen y comprobar el SHA-256." />
+    <link rel="canonical" href="https://pokeidlemanager.com/es/guia/instalacion" />
+    <link rel="alternate" hreflang="pt-BR" href="https://pokeidlemanager.com/guide/install" />
+    <link rel="alternate" hreflang="en" href="https://pokeidlemanager.com/en/guide/install" />
+    <link rel="alternate" hreflang="es" href="https://pokeidlemanager.com/es/guia/instalacion" />
+    <link rel="alternate" hreflang="x-default" href="https://pokeidlemanager.com/guide/install" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
+    <meta name="theme-color" content="#0f141a" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Poke Idle Manager" />
+    <meta property="og:title" content="Guía: instalar el Poke Idle Manager y comprobar el archivo" />
+    <meta property="og:description" content="Cómo instalar el Poke Idle Manager en Windows 10 u 11, usar la versión portátil, pasar el aviso de SmartScreen y comprobar el SHA-256." />
+    <meta property="og:url" content="https://pokeidlemanager.com/es/guia/instalacion" />
+    <meta property="og:image" content="https://pokeidlemanager.com/og-image.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "@id": "https://pokeidlemanager.com/es/guia/instalacion#steps",
+  "name": "Instalar el Poke Idle Manager",
+  "description": "Instalar la app, usar la versión portátil y comprobar el SHA-256.",
+  "inLanguage": "es",
+  "totalTime": "PT5M",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "position": 1,
+      "name": "Elige el archivo",
+      "text": "Instalador para una instalación fija. Portátil para ejecutar desde una carpeta o un pendrive."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 2,
+      "name": "Descarga del sitio",
+      "text": "Descarga en pokeidlemanager.com. El archivo tiene 84 MB."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 3,
+      "name": "Pasa el aviso de Windows",
+      "text": "Si aparece SmartScreen, haz clic en Más información y luego en Ejecutar de todas formas."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 4,
+      "name": "Comprueba el SHA-256",
+      "text": "En PowerShell, ejecuta Get-FileHash y compara con el valor del sitio."
+    }
+  ]
+}
+    </script>
+    <style>
+      :root { --bg:#0f141a; --panel:#161d26; --line:#26313d; --text:#e6edf3; --muted:#8b9bab; --accent:#f2c94c; --red:#e04b4b; --green:#3fb950; }
+      * { box-sizing: border-box; }
+      body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 "Segoe UI", system-ui, sans-serif; }
+      .wrap { width: min(760px, 92vw); margin: 0 auto; }
+      header { border-bottom: 1px solid var(--line); }
+      .bar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; }
+      .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; }
+      .ball { width:24px; height:24px; border-radius:50%; background:linear-gradient(180deg,var(--red) 0 50%,#f4f6f8 50% 100%); border:2px solid #0c1015; box-shadow: inset 0 0 0 3px #f4f6f8; flex:none; }
+      .brand strong { font-size:15px; }
+      a { color: var(--accent); }
+      nav { display:flex; gap:12px; flex-wrap:wrap; }
+      nav a { font-size:13px; text-decoration:none; }
+      main { padding: 34px 0 48px; }
+      h1 { font-size: 27px; margin: 0 0 6px; }
+      h2 { font-size: 17px; margin: 28px 0 6px; }
+      h3 { font-size: 15px; margin: 18px 0 4px; }
+      p, li { color: var(--muted); font-size: 14px; }
+      ul, ol { padding-left: 20px; }
+      li { margin-bottom: 6px; }
+      code { font: 12px/1.4 ui-monospace, Consolas, monospace; background:#0b1015; border:1px solid var(--line); border-radius:5px; padding:1px 5px; overflow-wrap:anywhere; }
+      .date { font-size: 12px; color: var(--muted); margin: 0 0 18px; }
+      .kicker { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 8px; }
+      .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 14px 0 0; }
+      .box p { margin: 0; }
+      .cta { display:inline-block; margin: 10px 8px 0 0; padding: 10px 16px; border:1px solid var(--accent); border-radius:8px; background:var(--accent); color:#1a1204; font-weight:600; font-size:14px; text-decoration:none; }
+      .cta.ghost { background:transparent; color:var(--text); border-color:var(--line); }
+      table { width:100%; border-collapse: collapse; margin: 12px 0 0; font-size: 13px; }
+      th, td { border:1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; color: var(--muted); }
+      th { color: var(--text); background:#121820; font-weight:600; }
+      td b, th b { color: var(--text); }
+      .sim { color: var(--green); font-weight:600; }
+      .nao { color: var(--red); font-weight:600; }
+      .cards { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); margin-top:14px; }
+      .card { display:flex; flex-direction:column; gap:6px; padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); text-decoration:none; }
+      .card:hover { border-color: var(--accent); }
+      .card b { color: var(--text); font-size:14px; }
+      .card span { color: var(--muted); font-size:13px; }
+      footer { border-top:1px solid var(--line); padding: 20px 0 40px; font-size: 12px; color: var(--muted); }
+      footer nav a { margin: 0 12px 0 0; }
+      @media (max-width: 520px) { h1 { font-size: 22px; } .bar { flex-wrap: wrap; } }
+    </style>
+    <link rel="stylesheet" href="/estilo.css?v=6" />
+    <script src="/tema.js?v=2" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/es/"><span class="ball"></span><strong>Poke Idle Manager</strong></a>
+        <nav>
+          <a href="/es/">Inicio</a>
+          <a href="/es/guias">Guías</a>
+          <a href="/es/requisitos">Requisitos</a>
+          <a href="/es/comparacion">Comparación</a>
+          <a href="/es/changelog">Cambios</a>
+          <a href="/">Português</a>
+          <a href="/en/">English</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="kicker">Guía</p>
+      <h1>Instalar y comprobar</h1>
+      <p class="date">Última actualización: 15 de diciembre de 2026</p>
+
+      <p>La app es un archivo .exe de 84 MB. Sin instalador de terceros, sin anuncio y sin registro.</p>
+
+      <h2>Pasos</h2>
+      <ol>
+        <li><b>Elige el archivo.</b> Instalador para una instalación fija. Portátil para ejecutar desde una carpeta o un pendrive.</li>
+        <li><b>Descarga del sitio.</b> Descarga en pokeidlemanager.com. El archivo tiene 84 MB.</li>
+        <li><b>Pasa el aviso de Windows.</b> Haz clic en Más información y luego en Ejecutar de todas formas.</li>
+        <li><b>Instala o abre.</b> El instalador crea el acceso directo. La versión portátil solo se abre.</li>
+        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\PokeIdleManager-Setup-0.1.9.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
+      </ol>
+
+      <h2>SHA-256 de los archivos</h2>
+      <div class="box">
+        <p>Instalador:<br /><code>9b09c5c4d3943e51d80ec9171edcb59d4f5d27ceeb8827fe7529be90c553162c</code></p>
+        <p style="margin-top:8px">Portátil:<br /><code>1335bc7172d0038bd48f78d95dc136625a14a669581fec8908d1fbc78f7503d3</code></p>
+      </div>
+      <p>Si el valor no coincide, borra el archivo y descarga de nuevo. Los mismos datos están en <a href="/downloads.json">downloads.json</a>.</p>
+
+      <h2>Cómo quitar</h2>
+      <p>El instalador se quita desde el panel de Windows, en Aplicaciones. La versión portátil no instala nada: borra el archivo.</p>
+
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.9.exe" download>Descargar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.9.exe" download>Descargar portátil</a>
+      </p>
+
+    </main>
+
+    <footer>
+      <div class="wrap">
+        Poke Idle Manager es un panel independiente. No está afiliado a los creadores de Poke Idle World.
+        <nav style="margin-top:8px">
+          <a href="/es/guias">Guías</a>
+          <a href="/es/requisitos">Requisitos</a>
+          <a href="/es/comparacion">Comparación</a>
+          <a href="/es/changelog">Cambios</a>
+          <a href="/es/guia/instalacion">Instalación</a>
+          <a href="/es/guia/solo-lectura">Lo que lee la app</a>
+          <a href="/">Português</a>
+          <a href="/en/">English</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
