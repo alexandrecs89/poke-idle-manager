@@ -263,8 +263,8 @@ PAGINAS.push({
         Veja a <a href="/requirements">página de requisitos</a>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.6.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.7.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.7.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -329,8 +329,8 @@ PAGINAS.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.6.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.7.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.7.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -423,6 +423,13 @@ PAGINAS.push({
   },
   corpo: `
       <p>Esta lista começa na primeira versão pública. Nada é anunciado antes de estar no ar.</p>
+
+      <h2>0.1.7 — 15 de dezembro de 2026</h2>
+      <ul>
+        <li>Botão de apoio no topo do app: liga e desliga o apoio via Mellowtel. O "Saiba mais" explica como funciona.</li>
+        <li>O painel do site grava os parceiros e streamers de novo.</li>
+        <li>GIF e imagem do painel no site com nomes genéricos de conta.</li>
+      </ul>
 
       <h2>0.1.6 — 15 de dezembro de 2026</h2>
       <ul>
@@ -644,7 +651,7 @@ PAGINAS.push({
         leitura do WebSocket fica em <code>src/main.ts</code>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.7.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
       </p>
 `,
@@ -696,7 +703,7 @@ ${listaPassos(fourAccounts.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.7.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -816,7 +823,7 @@ const installGuide = {
     { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O arquivo tem 84 MB.' },
     { titulo: 'Passe pelo aviso do Windows', texto: 'Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.' },
     { titulo: 'Instale ou abra', texto: 'O instalador cria o atalho na área de trabalho. A versão portátil só abre.' },
-    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.6.exe -Algorithm SHA256 e compare com o valor do site.' },
+    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.7.exe -Algorithm SHA256 e compare com o valor do site.' },
   ],
 };
 PAGINAS.push({
@@ -839,10 +846,10 @@ ${listaPassos(installGuide.passos)}
       <h2>SHA-256 dos arquivos</h2>
       <div class="box">
         <p>
-          Instalador:<br /><code>f864c7df472b5c2f8a775409b1ad5eeb61ca2ef65ab341b827994571a429064f</code>
+          Instalador:<br /><code>bb1acc5e909d9fd5e1dc3ddd78cf5f665d9cb03b9645abde9f03b4d21287bfc8</code>
         </p>
         <p style="margin-top:8px">
-          Portátil:<br /><code>a8d3db549f3db91390ff5ae311c74661bf4dd88292535051d2308da54f0cbabd</code>
+          Portátil:<br /><code>c75135fc3e056442b5f3239130ea8455207a04d546ce226224261988954e8fdc</code>
         </p>
       </div>
       <p>
@@ -857,8 +864,8 @@ ${listaPassos(installGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.6.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.7.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.7.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -1078,8 +1085,8 @@ function artigoEn(p, tipo = 'Article') {
 
 const DOWNLOADS_EN = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Download installer</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.6.exe" download>Download portable</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.7.exe" download>Download installer</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.7.exe" download>Download portable</a>
       </p>`;
 
 const PAGINAS_EN = [];
@@ -1130,7 +1137,7 @@ PAGINAS_EN.push({
       <h2>Download</h2>
 ${DOWNLOADS_EN}
       <p>
-        Version 0.1.6, 84 MB. The Windows SmartScreen may warn on first run, because the app
+        Version 0.1.7, 84 MB. The Windows SmartScreen may warn on first run, because the app
         has no paid code signature yet. Click "More info" and then "Run anyway". The SHA-256
         values are on <a href="/downloads.json">downloads.json</a>.
       </p>
@@ -1300,13 +1307,13 @@ PAGINAS_EN.push({
         <li><b>Download from the site.</b> Download at pokeidlemanager.com. The file has 84 MB.</li>
         <li><b>Pass the Windows warning.</b> Click More info and then Run anyway.</li>
         <li><b>Install or open.</b> The installer creates the desktop shortcut. The portable version just opens.</li>
-        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.6.exe -Algorithm SHA256</code> and compare with the value below.</li>
+        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.7.exe -Algorithm SHA256</code> and compare with the value below.</li>
       </ol>
 
       <h2>SHA-256 of the files</h2>
       <div class="box">
-        <p>Installer:<br /><code>f864c7df472b5c2f8a775409b1ad5eeb61ca2ef65ab341b827994571a429064f</code></p>
-        <p style="margin-top:8px">Portable:<br /><code>a8d3db549f3db91390ff5ae311c74661bf4dd88292535051d2308da54f0cbabd</code></p>
+        <p>Installer:<br /><code>bb1acc5e909d9fd5e1dc3ddd78cf5f665d9cb03b9645abde9f03b4d21287bfc8</code></p>
+        <p style="margin-top:8px">Portable:<br /><code>c75135fc3e056442b5f3239130ea8455207a04d546ce226224261988954e8fdc</code></p>
       </div>
       <p>If the value does not match, delete the file and download again. The same data is in <a href="/downloads.json">downloads.json</a>.</p>
 
@@ -1366,6 +1373,13 @@ PAGINAS_EN.push({
   jsonld: artigoEn({ url: '/en/changelog', h1: 'Published versions', descricao: 'Version history of the app, with date and changes.' }),
   corpo: `
       <p>The list starts at the first public version. Nothing is announced before it is online.</p>
+
+      <h2>0.1.7 — 15 December 2026</h2>
+      <ul>
+        <li>Support button at the top of the app: turns the Mellowtel support on and off. "Learn more" explains how it works.</li>
+        <li>The site panel saves partners and streamers again.</li>
+        <li>GIF and panel picture on the site with generic account names.</li>
+      </ul>
 
       <h2>0.1.6 — 15 December 2026</h2>
       <ul>

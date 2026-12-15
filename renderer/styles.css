@@ -158,6 +158,83 @@ button.on {
   user-select: none;
 }
 
+/* Apoio via Mellowtel: botao no topo e janela de explicacao. */
+.support-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.support-box .switch span {
+  display: inline;
+}
+
+.support-more-wrap {
+  position: relative;
+  display: inline-flex;
+  padding: 5px 0;
+  margin: -5px 0;
+}
+
+.topbar .support-more {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 2px 4px;
+  color: var(--tijolo);
+  text-decoration: underline;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.topbar .support-more:hover:not(:disabled) {
+  background: transparent;
+  color: var(--tinta);
+}
+
+.support-pop {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 30;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px;
+  background: var(--papel-2);
+  color: var(--tinta);
+  border: 2px solid var(--tinta);
+  box-shadow: 4px 4px 0 var(--sombra);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.support-pop[hidden] {
+  display: none;
+}
+
+.support-pop strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: "Arial Narrow", "Segoe UI", Arial, sans-serif;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.support-pop p {
+  margin: 0 0 6px;
+}
+
+.support-pop p:last-child {
+  margin-bottom: 0;
+}
+
+.support-pop a {
+  color: var(--tijolo);
+}
+
 main {
   display: flex;
   flex: 1;

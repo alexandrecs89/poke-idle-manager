@@ -84,16 +84,19 @@ function salvarDados(array $dados): bool
 // ------------------------------------------------------- backups e contadores
 
 // Copia o dados.json atual antes de cada gravacao. Se a lista quebrar, da para voltar.
-function fazerBackup(): void
+// Retorna true quando a copia foi feita (ou quando ainda nao ha dados) e false em erro.
+function fazerBackup(): bool
 {
     if (!is_file(DADOS_ARQ)) {
-        return;
+        return true;
     }
     if (!is_dir(BACKUP_DIR) && !@mkdir(BACKUP_DIR, 0755, true)) {
-        return;
+        return false;
     }
     $destino = BACKUP_DIR . '/dados-' . gmdate('Ymd-His') . '.json';
-    @copy(DADOS_ARQ, $destino);
+    if (!@copy(DADOS_ARQ, $destino)) {
+        return false;
+    }
     $arquivos = glob(BACKUP_DIR . '/dados-*.json') ?: [];
     sort($arquivos);
     while (count($arquivos) > BACKUPS_MAX) {
@@ -102,6 +105,7 @@ function fazerBackup(): void
             @unlink($velho);
         }
     }
+    return true;
 }
 
 function listarBackups(): array
