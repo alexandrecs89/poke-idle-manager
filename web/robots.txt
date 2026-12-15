@@ -5,7 +5,6 @@ Content-Signal: search=yes, ai-train=no
 User-agent: *
 Allow: /
 Disallow: /downloads/
-
 Sitemap: https://pokeidlemanager.com/sitemap.xml
 
 # Guia para agentes de IA.

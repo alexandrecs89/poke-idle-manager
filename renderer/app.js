@@ -29,6 +29,7 @@ let appState = {
 }
 let statsById = {}
 let historyById = {}
+let historySeries = {}
 
 const el = (id) => document.getElementById(id)
 const list = el('account-list')
@@ -65,7 +66,7 @@ const HOSTINGER_URL = 'https://www.hostinger.com/br?REFERRALCODE=BS8ALEXANWSI'
 // Lives abertas por conta. O jogo conta ate 5 lives oficiais ao mesmo tempo.
 const MAX_LIVES = 5
 
-const RECOMMENDATIONS = [
+let RECOMMENDATIONS = [
   { group: 'Hospedagem de sites', items: [
     { name: 'Hostinger', short: 'Hospedagem, domínio e e-mail para publicar seu site.', url: HOSTINGER_URL },
   ]},
@@ -89,6 +90,37 @@ const RECOMMENDATIONS = [
     { name: 'Shadow PC', short: 'Um PC Windows completo na nuvem, acessado de qualquer lugar.', url: 'https://shadow.tech/' },
   ]},
 ]
+
+// Parceiros do site (dados.json, via processo principal). Sem lista, ficam os de cima.
+function atualizarParceiros(lista) {
+  if (!Array.isArray(lista) || !lista.length) return
+  const ordem = []
+  const grupos = new Map()
+  for (const item of lista) {
+    const nome = String((item && item.nome) || '').trim()
+    const link = String((item && item.link) || '').trim()
+    if (!nome || !/^https?:\/\//i.test(link)) continue
+    const grupo = String((item && item.grupo) || '').trim() || 'Parceiros'
+    if (!grupos.has(grupo)) {
+      grupos.set(grupo, [])
+      ordem.push(grupo)
+    }
+    grupos
+      .get(grupo)
+      .push({
+        id: String((item && item.id) || ''),
+        name: nome,
+        short: String((item && item.texto) || '').trim(),
+        url: link,
+      })
+  }
+  if (!ordem.length) return
+  RECOMMENDATIONS = ordem.map((grupo) => ({ group: grupo, items: grupos.get(grupo) }))
+  montarAfiliados()
+  if (recModal && !recModal.hidden) renderRec()
+  // So redesenha o parceiro do topo. Sem isso, o box troca a cada leitura nova.
+  pintarAfiliado()
+}
 
 function openRec() {
   if (!recModal) return
@@ -126,7 +158,15 @@ function renderRec() {
       const text = document.createElement('span')
       text.className = 'rec-text'
       text.textContent = item.short
-      const link = button('Ver oferta', 'Abrir o site em uma nova janela', () => api.openExternal(item.url), 'rec-link')
+      const link = button(
+        'Ver oferta',
+        'Abrir o site em uma nova janela',
+        () => {
+          if (item.id) api.contar('parceiro', item.id)
+          api.openExternal(item.url)
+        },
+        'rec-link',
+      )
       card.append(name, text, link)
       grid.append(card)
     }
@@ -592,6 +632,42 @@ function moneyClass(value) {
   return value < 0 ? ' loss' : ' profit'
 }
 
+// Historico de XP por hora das ultimas 24 h, em uma linha pequena.
+function sparkline(serie) {
+  const vals = (Array.isArray(serie) ? serie : [])
+    .map((ponto) => (ponto && typeof ponto.xpPerHour === 'number' ? ponto.xpPerHour : null))
+    .filter((valor) => typeof valor === 'number' && Number.isFinite(valor))
+  if (vals.length < 3) return null
+  const largura = 96
+  const altura = 20
+  const margem = 2
+  const min = Math.min(...vals)
+  const max = Math.max(...vals)
+  const faixa = max - min || 1
+  const pontos = vals
+    .map((valor, i) => {
+      const x = margem + (i * (largura - margem * 2)) / (vals.length - 1)
+      const y = altura - margem - ((valor - min) / faixa) * (altura - margem * 2)
+      return x.toFixed(1) + ',' + y.toFixed(1)
+    })
+    .join(' ')
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('viewBox', '0 0 ' + largura + ' ' + altura)
+  svg.setAttribute('class', 'card-spark')
+  svg.setAttribute('aria-hidden', 'true')
+  const linha = document.createElementNS('http://www.w3.org/2000/svg', 'polyline')
+  linha.setAttribute('points', pontos)
+  linha.setAttribute('fill', 'none')
+  linha.setAttribute('stroke-width', '1.6')
+  svg.append(linha)
+  const caixa = document.createElement('span')
+  caixa.className = 'spark-box'
+  caixa.title =
+    'XP por hora nas últimas 24 h: mínimo ' + compact.format(min) + ', máximo ' + compact.format(max)
+  caixa.append(svg)
+  return caixa
+}
+
 function hudRow(label, perHour, total, hint, signed) {
   const row = document.createElement('div')
   row.className = 'card-hud'
@@ -648,6 +724,8 @@ function renderCard(account) {
   histText.textContent = avg !== null && avg !== undefined ? `24h ${compact.format(avg)} XP/h` : ''
   histText.className = 'dim'
   statusRow.append(statusText, statText, histText)
+  const spark = sparkline(historySeries[account.id])
+  if (spark) statusRow.append(spark)
 
   const hud = account.hud || {}
 
@@ -1016,22 +1094,31 @@ el('lives-settings').addEventListener('click', openMainLives)
 el('mosaic-config').addEventListener('click', openMainLives)
 
 // Box do topo: mostra um programa de afiliado por vez, trocando a cada minuto.
-const AFFILIATES = RECOMMENDATIONS.flatMap((group) =>
-  group.items.map((item) => ({ name: item.name, group: group.group })),
-)
+// A troca e so do relogio: uma leitura nova do estado nao muda o parceiro.
+let AFFILIATES = []
 let affiliateIndex = 0
-function showAffiliate() {
+function montarAfiliados() {
+  AFFILIATES = RECOMMENDATIONS.flatMap((group) =>
+    group.items.map((item) => ({ name: item.name, group: group.group })),
+  )
+}
+function pintarAfiliado() {
+  if (!affiliateName || !AFFILIATES.length) return
   const item = AFFILIATES[affiliateIndex % AFFILIATES.length]
-  affiliateIndex += 1
-  if (!item) return
   affiliateName.textContent = item.name
   affiliateTag.textContent = item.group
   el('affiliate-box').title =
     'Parceiro: ' + item.name + ' (' + item.group + '). Clique para ver todos.'
 }
+function trocarAfiliado() {
+  if (!AFFILIATES.length) return
+  affiliateIndex = (affiliateIndex + 1) % AFFILIATES.length
+  pintarAfiliado()
+}
+montarAfiliados()
 if (affiliateName) {
-  showAffiliate()
-  setInterval(showAffiliate, 60_000)
+  pintarAfiliado()
+  setInterval(trocarAfiliado, 60_000)
   el('affiliate-box').addEventListener('click', openRec)
 }
 
@@ -1051,6 +1138,7 @@ document.addEventListener('keydown', (event) => {
 
 api.onState((state) => {
   appState = state
+  atualizarParceiros(state && state.parceiros)
   render()
   if (livesId) renderLives()
 })
@@ -1064,6 +1152,7 @@ async function loadHistory() {
     try {
       const h = await api.statsHistory(account.id)
       if (Array.isArray(h)) {
+        historySeries[account.id] = h
         const vals = h.map(x => x.xpPerHour).filter(v => typeof v === 'number')
         historyById[account.id] = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : null
       }
@@ -1083,17 +1172,82 @@ setInterval(async () => {
     if (text) text.textContent = 'Recursos: ' + (total.ram || 0) + ' MB RAM · ' + (total.cpu || 0) + '% CPU'
   } catch {}
 }, 10000)
-const checkBtn = document.getElementById('check-update')
-if (checkBtn) checkBtn.addEventListener('click', async () => {
+// ---------- versao nova ----------
+
+// Uma verificacao por dia. O aviso so volta se a versao for outra.
+const UPDATE_KEY = 'pim:update-check'
+const UPDATE_DISMISS = 'pim:update-dismiss'
+let updateInfo = null
+
+function mostrarAvisoAtualizacao(info) {
+  const barra = el('update-bar')
+  if (!barra || !info) return
+  updateInfo = info
+  el('update-text').textContent = 'Versão ' + info.version + ' disponível.'
+  barra.hidden = false
+}
+
+function esconderAvisoAtualizacao() {
+  const barra = el('update-bar')
+  if (barra) barra.hidden = true
+}
+
+async function checarAtualizacao(manual) {
+  let ultima = 0
+  let dispensada = ''
+  try {
+    ultima = Number(localStorage.getItem(UPDATE_KEY) || 0)
+    dispensada = localStorage.getItem(UPDATE_DISMISS) || ''
+  } catch {
+    // sem armazenamento: verifica sempre
+  }
+  if (!manual && Date.now() - ultima < 24 * 60 * 60_000) return
   const r = await api.checkUpdate()
-  if (r && r.ok && r.available) toast('Atualizacao ' + r.version + ' disponivel.')
-  else if (r && r.ok) toast('Voce esta na versao mais recente.')
-  else toast('Falha ao verificar: ' + (r && r.error ? r.error : ''))
-})
+  try {
+    localStorage.setItem(UPDATE_KEY, String(Date.now()))
+  } catch {
+    // ignora
+  }
+  if (!r || !r.ok) {
+    if (manual) toast('Falha ao verificar: ' + (r && r.error ? r.error : ''))
+    return
+  }
+  if (!r.available) {
+    if (manual) toast('Você está na versão mais recente.')
+    return
+  }
+  if (manual) toast('Versão ' + r.version + ' disponível.')
+  if (manual || dispensada !== r.version) mostrarAvisoAtualizacao(r)
+}
+
+const checkBtn = document.getElementById('check-update')
+if (checkBtn) checkBtn.addEventListener('click', () => checarAtualizacao(true))
+const updateDownload = el('update-download')
+if (updateDownload) {
+  updateDownload.addEventListener('click', () => {
+    if (updateInfo && updateInfo.url) api.openExternal(updateInfo.url)
+    else api.openExternal('https://pokeidlemanager.com/#download')
+  })
+}
+const updateLater = el('update-later')
+if (updateLater) {
+  updateLater.addEventListener('click', () => {
+    if (updateInfo) {
+      try {
+        localStorage.setItem(UPDATE_DISMISS, updateInfo.version)
+      } catch {
+        // ignora
+      }
+    }
+    esconderAvisoAtualizacao()
+  })
+}
+setTimeout(() => checarAtualizacao(false), 15000)
 
 
 api.getState().then((state) => {
   appState = state
+  atualizarParceiros(state && state.parceiros)
   render()
   document.body.dataset.app = 'ready'
 })

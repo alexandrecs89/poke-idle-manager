@@ -26,6 +26,7 @@
 }
 
 html { background: var(--paper); }
+[hidden] { display: none !important; }
 
 body {
   background: var(--paper) !important;
@@ -298,3 +299,66 @@ footer nav a:hover { color: var(--paper-2) !important; border-bottom-color: var(
 .mock-ball { background: #b2352a !important; box-shadow: inset 0 0 0 3px #f3ecdf, 0 0 0 2px #17140f !important; }
 .mock-dot { background: #1d5a44 !important; }
 .mock-dot.idle { background: #a79c88 !important; }
+
+/* No tema escuro o mock usa a tinta do app escuro. Sem bloco branco. */
+:root[data-tema="escuro"] .mock {
+  background: #14110d !important;
+  border-color: #efe7d8 !important;
+  color: #efe7d8 !important;
+}
+:root[data-tema="escuro"] .mock-topbar { background: #1c1813 !important; border-bottom-color: #efe7d8 !important; }
+:root[data-tema="escuro"] .mock-brand strong { color: #efe7d8 !important; }
+:root[data-tema="escuro"] .mock-brand small { color: #a79c88 !important; }
+:root[data-tema="escuro"] .mock-tabs span { color: #a79c88 !important; }
+:root[data-tema="escuro"] .mock-tabs .on { background: #efe7d8 !important; border-color: #efe7d8 !important; color: #14110d !important; }
+:root[data-tema="escuro"] .mock-add { background: #d9604f !important; border-color: #efe7d8 !important; color: #14110d !important; }
+:root[data-tema="escuro"] .mock-body { background: #14110d !important; }
+:root[data-tema="escuro"] .mock-side { background: #1c1813 !important; border-right-color: #efe7d8 !important; }
+:root[data-tema="escuro"] .mock-side-title { color: #a79c88 !important; }
+:root[data-tema="escuro"] .mock-acct { background: #14110d !important; border-color: #efe7d8 !important; }
+:root[data-tema="escuro"] .mock-acct.on { border-color: #d9604f !important; }
+:root[data-tema="escuro"] .mock-head b { color: #efe7d8 !important; }
+:root[data-tema="escuro"] .mock-badge { border-color: #e0a32b !important; color: #e0a32b !important; }
+:root[data-tema="escuro"] .mock-sub { color: #a79c88 !important; }
+:root[data-tema="escuro"] .mock-sub .ok { color: #63c79b !important; }
+:root[data-tema="escuro"] .mock-row { color: #a79c88 !important; }
+:root[data-tema="escuro"] .mock-row b { color: #efe7d8 !important; }
+:root[data-tema="escuro"] .mock-row b.profit { color: #63c79b !important; }
+:root[data-tema="escuro"] .mock-chips span { border-color: #e0a32b !important; color: #e0a32b !important; }
+:root[data-tema="escuro"] .mock-acct-actions span {
+  background: #1c1813 !important;
+  border-color: #efe7d8 !important;
+  color: #efe7d8 !important;
+}
+:root[data-tema="escuro"] .mock-stage { background: #241f19 !important; }
+:root[data-tema="escuro"] .mock-tile {
+  background: #1c1813 !important;
+  border-color: #efe7d8 !important;
+  color: #a79c88 !important;
+}
+:root[data-tema="escuro"] .mock-tile.empty { border-color: #a79c88 !important; color: #a79c88 !important; }
+:root[data-tema="escuro"] .mock-ball { background: #d9604f !important; box-shadow: inset 0 0 0 3px #14110d, 0 0 0 2px #efe7d8 !important; }
+:root[data-tema="escuro"] .mock-dot { background: #63c79b !important; }
+
+/* Caixas de download com a mesma borda dos cartões. */
+.dl {
+  background: var(--paper-2) !important;
+  border: 1.5px solid var(--ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 5px 5px 0 rgba(23, 20, 15, 0.10);
+}
+.dl.strong { background: var(--paper-2) !important; border-color: var(--ink) !important; }
+.dl span, .dl small { color: var(--ink-soft) !important; }
+:root[data-tema="escuro"] .dl { box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5); }
+
+/* Telas estreitas: botões um por linha e mock dentro da largura. */
+@media (max-width: 620px) {
+  .actions { flex-direction: column; align-items: stretch; }
+  .actions .btn { text-align: center; }
+  .mock-brand strong { white-space: normal; font-size: 9px; }
+  .mock-tabs { display: none; }
+  .mock { min-width: 0; }
+  .mock-body { min-height: 0; }
+  .mock-row { font-size: 8.5px; }
+  .tema-btn { padding: 4px 7px; }
+}

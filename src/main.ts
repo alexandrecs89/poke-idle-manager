@@ -20,6 +20,8 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { readerScriptFor } from './reader'
+import { rankChannels, rankedPlatform, escolherLives } from './auto-bonus'
+import type { PartnerInfo } from './auto-bonus'
 import Mellowtel, { setupMellowtelApp } from 'mellowtel-electron'
 
 // Le o arquivo .env ao lado do app (chaves de API ficam fora do codigo).
@@ -511,6 +513,7 @@ function snapshot() {
     mainId,
     max: MAX_ACCOUNTS,
     keepAwake: keepAwakeId !== null,
+    parceiros: parceirosDoSite,
   }
 }
 
@@ -1461,6 +1464,25 @@ function registerIpc(): void {
     return snapshot()
   })
   ipcMain.handle('app:metrics', () => collectMetrics())
+  // Conta o clique no parceiro. O site soma no contadores.json do painel.
+  ipcMain.handle('app:contar', async (_event, payload: { tipo?: string; id?: string }) => {
+    const tipo = payload?.tipo === 'download' ? 'download' : 'parceiro'
+    const id = String(payload?.id || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '')
+    if (!id) return { ok: false }
+    const url = process.env.PIM_CONTAR_URL || 'https://pokeidlemanager.com/contar.php'
+    try {
+      const resposta = await net.fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ tipo, id, origem: 'app' }),
+      })
+      return { ok: resposta.ok }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
   ipcMain.handle('app:check-update', async () => {
     // Endereco do aviso de versao nova. O .env pode trocar; sem ele, usa o site.
     const url = process.env.PIM_UPDATE_URL || 'https://pokeidlemanager.com/latest.json'
@@ -1606,17 +1628,6 @@ interface LiveRuntime {
   url: string
 }
 
-interface PartnerInfo {
-  platform: LivePlatform
-  login: string
-  name: string
-  live: boolean
-  viewers: number
-  // Selo de bonus do jogo (BONUS ATIVADO): so essas lives contam.
-  bonus: boolean
-  // As 2 lives no topo da lista do jogo (moldura dourada): pagam bonus extra.
-  featured: boolean
-}
 
 const liveInfo = new Map<string, LiveInfo>()
 const liveViews = new Map<string, LiveRuntime>()
@@ -1843,8 +1854,45 @@ function setMosaic(open: boolean): void {
 // ---------- auto bonus (lives + cast) ----------
 
 // Streamers parceiros do app: abrem logo depois das lives em destaque.
-// Ex.: ['twitch:alguem', 'kick:outro']. Vazio = nenhum parceiro ainda.
-const APP_PARTNERS: string[] = []
+// Ex.: ['twitch:alguem', 'kick:outro']. A lista vem do site (dados.json).
+let APP_PARTNERS: string[] = []
+
+// Parceiros e streamers do site. O painel em pokeidlemanager.com/painel grava
+// dados.json; o app le esse arquivo ao abrir e a cada 6 horas.
+// Sem rede, ficam as listas locais do renderer e nenhum streamer parceiro.
+const DADOS_URL = process.env.PIM_DADOS_URL || 'https://pokeidlemanager.com/dados.json'
+let parceirosDoSite: { nome: string; grupo: string; texto: string; link: string }[] = []
+
+async function carregarDadosDoSite(): Promise<void> {
+  try {
+    const url = DADOS_URL + (DADOS_URL.includes('?') ? '&' : '?') + 't=' + Date.now()
+    const resposta = await net.fetch(url)
+    if (!resposta.ok) return
+    const dados = (await resposta.json()) as any
+    const parceiros = Array.isArray(dados?.parceiros) ? dados.parceiros : []
+    parceirosDoSite = parceiros
+      .filter((p: any) => p && p.visivel && typeof p.nome === 'string' && typeof p.link === 'string' && /^https?:\/\//i.test(p.link))
+      .map((p: any) => ({
+        nome: String(p.nome).trim(),
+        grupo: typeof p.grupo === 'string' ? p.grupo.trim() : '',
+        texto: typeof p.texto === 'string' ? p.texto.trim() : '',
+        link: String(p.link).trim(),
+      }))
+    const streamers = Array.isArray(dados?.streamers) ? dados.streamers : []
+    APP_PARTNERS = streamers
+      .filter(
+        (s: any) =>
+          s &&
+          s.visivel &&
+          /^[a-z0-9_]{2,30}$/.test(String(s.canal || '')) &&
+          (s.plataforma === 'twitch' || s.plataforma === 'kick'),
+      )
+      .map((s: any) => s.plataforma + ':' + s.canal)
+    publish()
+  } catch {
+    // Sem rede: ficam as listas locais.
+  }
+}
 
 async function readPartners(account: Account): Promise<PartnerInfo[]> {
   const data = await liveRequest(account.id, '/partners')
@@ -1882,29 +1930,6 @@ function pickMain(): Account | null {
   return linked ?? accounts[0] ?? null
 }
 
-// Prioridade dentro da plataforma: destaque, parceiro do app, menos viewers.
-function rankChannels(list: PartnerInfo[]): PartnerInfo[] {
-  const weight = (item: PartnerInfo): number => {
-    if (item.featured) return 0
-    if (APP_PARTNERS.includes(item.platform + ':' + item.login)) return 1
-    return 2
-  }
-  return list
-    .slice()
-    .sort((a, b) => weight(a) - weight(b) || a.viewers - b.viewers)
-}
-
-// O jogo soma as lives abertas de UMA plataforma por vez. Teste feito em
-// 14/12/2026: 5 lives da Twitch com as 2 em destaque deram 35%; sem elas, 25%;
-// 4 lives em Twitch e Kick deram 17,5%. Por isso so entra a plataforma que tem
-// mais lives valendo, e so a live ao vivo com o selo de bonus (BONUS ATIVADO).
-function rankedPlatform(list: PartnerInfo[]): PartnerInfo[] {
-  const live = list.filter((item) => item.live && item.bonus)
-  const twitch = rankChannels(live.filter((item) => item.platform === 'twitch'))
-  const kick = rankChannels(live.filter((item) => item.platform === 'kick'))
-  return twitch.length >= kick.length ? twitch : kick
-}
-
 // Abre as melhores lives na conta principal. Roda de tempos em tempos.
 let autoBusy = false
 let autoFailed = false
@@ -1933,35 +1958,12 @@ async function applyAutoBonus(): Promise<void> {
       mainId = main.id
       saveState()
     }
-    const pool = rankedPlatform(await readPartners(main))
+    const pool = rankedPlatform(await readPartners(main), APP_PARTNERS)
     // O usuario pode desligar o auto bonus enquanto a leitura acontece.
     if (!autoBonus) return
     // Sem nenhuma live valida agora: mantem o que esta aberto.
     if (pool.length === 0) return
-    const platform = pool[0].platform
-    const byLogin = new Map(pool.map((item) => [item.login, item]))
-    const isPriority = (login: string): boolean => {
-      const item = byLogin.get(login)
-      return Boolean(item && (item.featured || APP_PARTNERS.includes(platform + ':' + login)))
-    }
-    // Toda troca de canal reinicia o bonus no jogo, que leva minutos para ligar.
-    // Entao o que ja esta aberto e ainda vale fica como esta, mesmo que outro
-    // canal tenha menos viewers. So entram destaques e parceiros que faltam.
-    const best: LiveRef[] = main.lives
-      .filter((ref) => ref.platform === platform && byLogin.has(ref.login))
-      .slice(0, MAX_LIVES)
-    for (const item of pool) {
-      if (best.length >= MAX_LIVES) break
-      if (best.some((ref) => ref.login === item.login)) continue
-      best.push({ platform, login: item.login })
-    }
-    for (const item of pool) {
-      if (!isPriority(item.login)) continue
-      if (best.some((ref) => ref.login === item.login)) continue
-      const weak = best.findIndex((ref) => !isPriority(ref.login))
-      if (weak === -1) break
-      best[weak] = { platform, login: item.login }
-    }
+    const best: LiveRef[] = escolherLives(main.lives, pool, APP_PARTNERS, MAX_LIVES)
     // Compara sem depender da ordem: trocar a ordem nao muda o bonus.
     const sameSet =
       best.length === main.lives.length &&
@@ -2196,6 +2198,8 @@ app.whenReady().then(() => {
   registerIpc()
   createWindow()
   createTray()
+  void carregarDadosDoSite()
+  setInterval(() => void carregarDadosDoSite(), 6 * 60 * 60_000)
 
   // SDK de compartilhamento de banda (Mellowtel), conforme guia de integração.
   startMellowtel()

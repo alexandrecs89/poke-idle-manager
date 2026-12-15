@@ -35,6 +35,7 @@ const api = {
   exportConfig: () => ipcRenderer.invoke('app:export-config'),
   importConfig: () => ipcRenderer.invoke('app:import-config'),
   checkUpdate: () => ipcRenderer.invoke('app:check-update'),
+  contar: (tipo: string, id: string) => ipcRenderer.invoke('app:contar', { tipo, id }),
   statsHistory: (id: string) => ipcRenderer.invoke('stats:history', id),
   getMetrics: () => ipcRenderer.invoke('app:metrics'),
   quit: () => ipcRenderer.invoke('app:quit'),
