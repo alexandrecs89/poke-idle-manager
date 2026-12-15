@@ -1127,6 +1127,41 @@ el('lives-close').addEventListener('click', closeLives)
 el('rec-close').addEventListener('click', closeRec)
 el('recommendations').addEventListener('click', openRec)
 el('signup').addEventListener('click', () => api.openExternal(SIGNUP_URL))
+
+// Relatar um problema: abre o e-mail com a versao e o sistema ja escritos.
+const botaoRelatar = el('reportar')
+if (botaoRelatar) {
+  botaoRelatar.addEventListener('click', () => {
+    const estado = appState || {}
+    const contas = Array.isArray(estado.accounts) ? estado.accounts : []
+    const tema = (document.body && document.body.dataset ? document.body.dataset.theme : '') || 'padrao'
+    const detalhes = 'Tema: ' + tema + '; Layout: ' + (estado.layout || '?') + '; Contas: ' + contas.length
+    api.reportar(detalhes)
+    toast('E-mail aberto com os dados do app.')
+  })
+}
+
+// Atalhos: 1 a 4 abrem a conta; G, D e U trocam o layout.
+const atalhosContas = () => (appState && Array.isArray(appState.accounts) ? appState.accounts : [])
+document.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return
+  const alvo = event.target
+  const tag = alvo && alvo.tagName ? alvo.tagName : ''
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (alvo && alvo.isContentEditable)) return
+  const contas = atalhosContas()
+  if (/^[1-4]$/.test(event.key)) {
+    const conta = contas[Number(event.key) - 1]
+    if (conta) {
+      event.preventDefault()
+      api.focus(conta.id)
+    }
+    return
+  }
+  const layout = event.key.toLowerCase()
+  if (layout === 'g') api.setLayout('grid')
+  else if (layout === 'd') api.setLayout('spotlight')
+  else if (layout === 'u') api.setLayout('single')
+})
 recModal.addEventListener('click', (event) => { if (event.target === recModal) closeRec() })
 livesModal.addEventListener('click', (event) => {
   if (event.target === livesModal) closeLives()

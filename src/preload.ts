@@ -28,6 +28,7 @@ const api = {
   diagnose: (id: string) => ipcRenderer.invoke('account:diagnose', id),
   openDataFolder: () => ipcRenderer.invoke('app:open-data-folder'),
   openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
+  reportar: (detalhes: string) => ipcRenderer.invoke('app:relatar', detalhes),
   setAutoBonus: (on: boolean) => ipcRenderer.invoke('lives:auto', on),
   setMainAccount: (id: string) => ipcRenderer.invoke('lives:main', id),
   mellowtelStatus: () => ipcRenderer.invoke('mellowtel:status'),

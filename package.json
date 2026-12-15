@@ -1,6 +1,6 @@
 {
   "name": "poke-idle-manager",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "author": "Poke Idle Manager",
   "license": "GPL-3.0-only",
@@ -12,7 +12,8 @@
     "smoke": "npm run build && electron . --smoke",
     "test": "npm run build && node scripts/test-auto-bonus.js",
     "icon": "node scripts/make-icon.js",
-    "dist": "npm run build && npm run icon && electron-builder --win nsis portable"
+    "dist": "npm run build && npm run icon && electron-builder --win nsis portable",
+    "links": "node scripts/checar-links.js"
   },
   "build": {
     "appId": "online.idleworld.pokemanager",

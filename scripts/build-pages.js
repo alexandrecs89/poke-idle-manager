@@ -92,9 +92,24 @@ const CSS = `
       @media (max-width: 520px) { h1 { font-size: 22px; } .bar { flex-wrap: wrap; } }
 `;
 
+// Páginas que também existem em inglês, e o endereço de cada uma.
+const PARES_EN = {
+  'index.html': '/en/',
+  'guias.html': '/en/guides',
+  'requisitos.html': '/en/requirements',
+  'comparacao.html': '/en/comparison',
+  'changelog.html': '/en/changelog',
+  'guia-instalacao.html': '/en/guide/install',
+  'guia-seguranca.html': '/en/guide/read-only',
+};
+
 function layout(p) {
   const canonical = `${SITE}/${p.arquivo}`;
   const idioma = p.idioma || 'pt-BR';
+  const parEn = PARES_EN[p.arquivo];
+  const alternativas = parEn
+    ? `\n    <link rel="alternate" hreflang="pt-BR" href="${canonical}" />\n    <link rel="alternate" hreflang="en" href="${SITE}${parEn}" />\n    <link rel="alternate" hreflang="x-default" href="${canonical}" />`
+    : '';
   return `<!doctype html>
 <html lang="${idioma}">
   <head>
@@ -102,7 +117,7 @@ function layout(p) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${p.titulo}</title>
     <meta name="description" content="${p.descricao}" />
-    <link rel="canonical" href="${canonical}" />
+    <link rel="canonical" href="${canonical}" />${alternativas}
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -248,8 +263,8 @@ PAGINAS.push({
         Veja a <a href="/requirements">página de requisitos</a>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.5.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.5.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.6.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -314,8 +329,8 @@ PAGINAS.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.5.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.5.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.6.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -408,6 +423,13 @@ PAGINAS.push({
   },
   corpo: `
       <p>Esta lista começa na primeira versão pública. Nada é anunciado antes de estar no ar.</p>
+
+      <h2>0.1.6 — 15 de dezembro de 2026</h2>
+      <ul>
+        <li>O app fala inglês: há um botão de idioma no cabeçalho. A escolha fica salva.</li>
+        <li>Botão para relatar um problema por e-mail, com a versão e o sistema já escritos.</li>
+        <li>Atalhos de teclado: 1 a 4 abrem a conta; G, D e U trocam o layout.</li>
+      </ul>
 
       <h2>0.1.5 — 15 de dezembro de 2026</h2>
       <ul>
@@ -622,7 +644,7 @@ PAGINAS.push({
         leitura do WebSocket fica em <code>src/main.ts</code>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.5.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
       </p>
 `,
@@ -674,7 +696,7 @@ ${listaPassos(fourAccounts.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.5.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -794,7 +816,7 @@ const installGuide = {
     { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O arquivo tem 84 MB.' },
     { titulo: 'Passe pelo aviso do Windows', texto: 'Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.' },
     { titulo: 'Instale ou abra', texto: 'O instalador cria o atalho na área de trabalho. A versão portátil só abre.' },
-    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.5.exe -Algorithm SHA256 e compare com o valor do site.' },
+    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.6.exe -Algorithm SHA256 e compare com o valor do site.' },
   ],
 };
 PAGINAS.push({
@@ -817,10 +839,10 @@ ${listaPassos(installGuide.passos)}
       <h2>SHA-256 dos arquivos</h2>
       <div class="box">
         <p>
-          Instalador:<br /><code>6c2da582132d0814c39c5c9d2af9120ffe917d9eb4ac6c7e57c9b0ac3e6b4eb3</code>
+          Instalador:<br /><code>f864c7df472b5c2f8a775409b1ad5eeb61ca2ef65ab341b827994571a429064f</code>
         </p>
         <p style="margin-top:8px">
-          Portátil:<br /><code>7eb5942c1a8c9ef5cf9dd6ee0b8311962664c5b5d18089fa8d9a82854839a93b</code>
+          Portátil:<br /><code>a8d3db549f3db91390ff5ae311c74661bf4dd88292535051d2308da54f0cbabd</code>
         </p>
       </div>
       <p>
@@ -835,8 +857,8 @@ ${listaPassos(installGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.5.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.5.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.6.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -901,16 +923,176 @@ ${listaPassos(readOnlyGuide.passos)}
 `,
 });
 
-// ------------------------------------------------------------------- inglês
+// ---------------------------------------------------- programa de streamers
+const streamers = {
+  arquivo: 'programa-streamers.html',
+  titulo: 'Programa de streamers — Poke Idle Manager',
+  descricao:
+    'Como o seu canal entra na lista de lives do Poke Idle Manager: o que o app mostra, o que ele não faz e como pedir para entrar.',
+  kicker: 'Streamers',
+  h1: 'Seu canal no app',
+};
 PAGINAS.push({
+  ...streamers,
+  jsonld: artigo(streamers),
+  corpo: `
+      <p>
+        O app mostra as lives parceiras do Poke Idle World. Quem transmite o jogo pode pedir
+        para entrar nessa lista.
+      </p>
+
+      <h2>O que o app mostra</h2>
+      <ul>
+        <li>O canal na lista de lives, com o nome que você escolher.</li>
+        <li>O selo de destaque, quando o canal está ao vivo com o jogo.</li>
+        <li>Nada além disso: o app não abre a sua live sozinho e não clica no jogo.</li>
+      </ul>
+
+      <h2>O que o programa não é</h2>
+      <ul>
+        <li>Não há cachê, contrato nem pagamento por hora.</li>
+        <li>Não há exclusividade: você transmite o que quiser, quando quiser.</li>
+        <li>O app não pede a sua senha e não entra na sua conta.</li>
+      </ul>
+
+      <h2>Como pedir para entrar</h2>
+      <ol>
+        <li>Transmita o Poke Idle World na Twitch ou na Kick.</li>
+        <li>Mande um e-mail para <a href="mailto:${EMAIL}">${EMAIL}</a> com o endereço do canal.</li>
+        <li>O canal entra na lista pelo painel do site. Não é preciso atualizar o app.</li>
+      </ol>
+
+      <h2>Regras</h2>
+      <ul>
+        <li>Sem aposta, jogo de azar ou sorteio com dinheiro.</li>
+        <li>Sem conteúdo ofensivo no nome ou na descrição do canal.</li>
+        <li>O canal pode sair da lista quando quiser: basta pedir por e-mail.</li>
+      </ul>
+
+      <p>
+        Veja também o <a href="/guide/live-bonus">guia do bônus de live</a> e a
+        <a href="/author">página do autor</a>.
+      </p>
+`,
+});
+
+// ------------------------------------------------------------- inglês (/en/)
+// As páginas em inglês repetem o conteúdo das principais páginas em português.
+// O layout é o mesmo; mudam o menu, o rodapé e o idioma.
+const MENU_EN = [
+  ['/en/', 'Home'],
+  ['/en/guides', 'Guides'],
+  ['/en/requirements', 'Requirements'],
+  ['/en/comparison', 'Comparison'],
+  ['/en/changelog', 'Changelog'],
+  ['/', 'Português'],
+];
+
+const RODAPE_EN = [
+  ['/en/guides', 'Guides'],
+  ['/en/requirements', 'Requirements'],
+  ['/en/comparison', 'Comparison'],
+  ['/en/changelog', 'Changelog'],
+  ['/en/guide/install', 'Install'],
+  ['/en/guide/read-only', 'What the app reads'],
+  ['/en/guide/four-accounts', 'Four accounts'],
+  ['/', 'Português'],
+];
+
+function layoutEn(p) {
+  const canonical = `${SITE}${p.url}`;
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${p.titulo}</title>
+    <meta name="description" content="${p.descricao}" />
+    <link rel="canonical" href="${canonical}" />
+    <link rel="alternate" hreflang="pt-BR" href="${SITE}${p.pt}" />
+    <link rel="alternate" hreflang="en" href="${canonical}" />
+    <link rel="alternate" hreflang="x-default" href="${SITE}${p.pt}" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
+    <meta name="theme-color" content="#0f141a" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Poke Idle Manager" />
+    <meta property="og:title" content="${p.titulo}" />
+    <meta property="og:description" content="${p.descricao}" />
+    <meta property="og:url" content="${canonical}" />
+    <meta property="og:image" content="${SITE}/og-image.png" />
+    <script type="application/ld+json">
+${JSON.stringify(p.jsonld, null, 2)}
+    </script>
+    <style>${CSS}    </style>
+    <link rel="stylesheet" href="/estilo.css?v=6" />
+    <script src="/tema.js?v=2" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/en/"><span class="ball"></span><strong>Poke Idle Manager</strong></a>
+        <nav>
+${MENU_EN.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\n')}
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="kicker">${p.kicker}</p>
+      <h1>${p.h1}</h1>
+      <p class="date">Last update: 15 December 2026</p>
+${p.corpo}
+    </main>
+
+    <footer>
+      <div class="wrap">
+        Poke Idle Manager is an independent panel. It is not affiliated with the Poke Idle World creators.
+        <nav style="margin-top:8px">
+${RODAPE_EN.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\n')}
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+`;
+}
+
+function artigoEn(p, tipo = 'Article') {
+  return {
+    '@context': 'https://schema.org',
+    '@type': tipo,
+    '@id': `${SITE}${p.url}#article`,
+    headline: p.h1,
+    description: p.descricao,
+    inLanguage: 'en',
+    datePublished: HOJE,
+    dateModified: HOJE,
+    mainEntityOfPage: `${SITE}${p.url}`,
+    author: { '@type': 'Person', name: 'charles_zarde', url: TWITCH },
+    publisher: organizacao(),
+    image: `${SITE}/og-image.png`,
+  };
+}
+
+const DOWNLOADS_EN = `
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.6.exe" download>Download installer</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.6.exe" download>Download portable</a>
+      </p>`;
+
+const PAGINAS_EN = [];
+
+PAGINAS_EN.push({
   arquivo: 'en/index.html',
-  idioma: 'en',
+  url: '/en/',
+  pt: '/',
   titulo: 'Poke Idle Manager — up to 4 Poke Idle World accounts in one window',
   descricao:
     'Free Windows app that shows up to 4 Poke Idle World accounts in one window: XP per hour, gold, items and live bonus. The app only reads the game.',
   kicker: 'English',
   h1: 'Up to 4 Poke Idle World accounts in one window',
-  tipo: 'website',
   jsonld: {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -940,28 +1122,25 @@ PAGINAS.push({
         <li>Free desktop app for Windows 10 and 11, 64 bits.</li>
         <li>Up to 4 accounts, the same limit as the game rules.</li>
         <li>No game e-mail or password is stored. Only the game session stays on your computer.</li>
-        <li>Grid, highlight or single account view.</li>
-        <li>Live bonus shown per account.</li>
+        <li>Grid, spotlight or single account view.</li>
+        <li>History of the last 24 hours per account.</li>
         <li>No betting and no gambling ads.</li>
       </ul>
 
       <h2>Download</h2>
+${DOWNLOADS_EN}
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.5.exe" download>Download installer (.exe)</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.5.exe" download>Download portable (.exe)</a>
-      </p>
-      <p>
-        Version 0.1.5, 84 MB. The Windows SmartScreen may warn on first run, because the app
+        Version 0.1.6, 84 MB. The Windows SmartScreen may warn on first run, because the app
         has no paid code signature yet. Click "More info" and then "Run anyway". The SHA-256
-        values are on the Portuguese site: <a href="/downloads.json">downloads.json</a>.
+        values are on <a href="/downloads.json">downloads.json</a>.
       </p>
 
       <h2>Where to read more</h2>
       <p>
-        The guides are in Portuguese (Brazil): <a href="/guides">guides</a>,
-        <a href="/requirements">requirements</a>, <a href="/comparison">comparison</a> and
-        <a href="/changelog">changelog</a>. For artificial agents there is a read-only MCP
-        server at <a href="/mcp">/mcp</a> and a guide at <a href="/llms.txt">llms.txt</a>.
+        <a href="/en/guides">Guides</a>, <a href="/en/requirements">requirements</a>,
+        <a href="/en/comparison">comparison</a> and <a href="/en/changelog">changelog</a>.
+        For artificial agents there is a read-only MCP server at <a href="/mcp">/mcp</a> and a
+        guide at <a href="/llms.txt">llms.txt</a>.
       </p>
 
       <h2>Contact</h2>
@@ -972,6 +1151,267 @@ PAGINAS.push({
       </p>
 `,
 });
+
+PAGINAS_EN.push({
+  arquivo: 'en/guias.html',
+  url: '/en/guides',
+  pt: '/guides',
+  titulo: 'Guides — Poke Idle Manager',
+  descricao: 'Five short guides for the Poke Idle Manager: four accounts, XP per hour, live bonus, install and what the app reads.',
+  kicker: 'Guides',
+  h1: 'App guides',
+  jsonld: {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${SITE}/en/guides#page`,
+    name: 'Poke Idle Manager guides',
+    inLanguage: 'en',
+    datePublished: HOJE,
+    dateModified: HOJE,
+    publisher: organizacao(),
+  },
+  corpo: `
+      <p>Five short texts. Each one covers one part of the app. No invented data.</p>
+
+      <div class="cards">
+        <a class="card" href="/en/guide/four-accounts"><b>Up to 4 accounts in one window</b><span>How to add, name and switch accounts.</span></a>
+        <a class="card" href="/en/guide/xp-per-hour"><b>XP per hour and gold</b><span>What each number on the card means.</span></a>
+        <a class="card" href="/en/guide/live-bonus"><b>Live bonus</b><span>The 5 lives, the 2 highlights and the 35% or 25%.</span></a>
+        <a class="card" href="/en/guide/install"><b>Install and check</b><span>Installer, portable version, Windows warning and SHA-256.</span></a>
+        <a class="card" href="/en/guide/read-only"><b>What the app reads</b><span>Read only, no clicks, no stored password, no betting.</span></a>
+      </div>
+
+      <h2>Before you start</h2>
+      <p>You need a Poke Idle World account and Windows 10 or 11, 64 bits. See the <a href="/en/requirements">requirements</a>.</p>
+${DOWNLOADS_EN}
+`,
+});
+
+PAGINAS_EN.push({
+  arquivo: 'en/requisitos.html',
+  url: '/en/requirements',
+  pt: '/requirements',
+  titulo: 'Requirements — Poke Idle Manager',
+  descricao: 'What the app needs to run: Windows 10 or 11 64 bits, internet, a game account and 84 MB of disk space.',
+  kicker: 'Requirements',
+  h1: 'What the app needs',
+  jsonld: artigoEn({ url: '/en/requirements', h1: 'What the app needs', descricao: 'System, space, connection and account needed to use the app.' }, 'TechArticle'),
+  corpo: `
+      <p>The app is free and runs only on Windows. The table shows what it needs.</p>
+
+      <table>
+        <thead><tr><th>Item</th><th>Needed?</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td><b>Windows 10 or 11</b></td><td class="sim">Yes</td><td>64 bits version.</td></tr>
+          <tr><td><b>Internet</b></td><td class="sim">Yes</td><td>The game runs in the browser. Without internet the account does not load.</td></tr>
+          <tr><td><b>Poke Idle World account</b></td><td class="sim">Yes</td><td>The app does not create accounts.</td></tr>
+          <tr><td><b>84 MB free</b></td><td class="sim">Yes</td><td>Size of the installer and of the portable version.</td></tr>
+          <tr><td><b>Sign-up on the site</b></td><td class="nao">No</td><td>The site has no sign-up, no login and no database.</td></tr>
+          <tr><td><b>Payment or card</b></td><td class="nao">No</td><td>The app is free.</td></tr>
+          <tr><td><b>macOS, Linux, Android or iPhone</b></td><td class="nao">No</td><td>This version is Windows only.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Accounts</h2>
+      <p>The app shows up to 4 accounts. That is the Poke Idle World rule. Each account has its own game session.</p>
+
+      <h2>First run</h2>
+      <p>
+        Windows SmartScreen may warn on first run, because the app has no paid code signature.
+        The steps are in the <a href="/en/guide/install">install guide</a>.
+      </p>
+${DOWNLOADS_EN}
+`,
+});
+
+PAGINAS_EN.push({
+  arquivo: 'en/comparacao.html',
+  url: '/en/comparison',
+  pt: '/comparison',
+  titulo: 'Comparison — app against four browser tabs',
+  descricao: 'Differences between four tabs of the game and the Poke Idle Manager. Also installer against portable.',
+  kicker: 'Comparison',
+  h1: 'Four tabs or the app',
+  jsonld: artigoEn({ url: '/en/comparison', h1: 'Four tabs or the app', descricao: 'Comparison between four game tabs and the app. And between installer and portable.' }),
+  corpo: `
+      <p>This page compares two ways to watch your accounts. Both use your game account. Neither one clicks in the game for you.</p>
+
+      <table>
+        <thead><tr><th>Item</th><th>Four tabs</th><th>Poke Idle Manager</th></tr></thead>
+        <tbody>
+          <tr><td><b>Windows on screen</b></td><td>Four tabs or four windows</td><td>One window with the accounts side by side</td></tr>
+          <tr><td><b>XP per hour</b></td><td>One tab at a time</td><td>All four accounts at once</td></tr>
+          <tr><td><b>24 h history</b></td><td>None</td><td>Chart per account</td></tr>
+          <tr><td><b>Low item alert</b></td><td>None</td><td>Warns before the farm stops</td></tr>
+          <tr><td><b>Disconnect alert</b></td><td>You see it when you look</td><td>Warns and tries to reconnect</td></tr>
+          <tr><td><b>Live bonus</b></td><td>You check account by account</td><td>Shows the bonus of each account</td></tr>
+          <tr><td><b>Clicks in the game</b></td><td class="nao">No</td><td class="nao">No</td></tr>
+          <tr><td><b>Stored password</b></td><td class="nao">No</td><td class="nao">No</td></tr>
+          <tr><td><b>Account limit</b></td><td>4, by the game rules</td><td>4, by the game rules</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Installer or portable</h2>
+      <table>
+        <thead><tr><th>Item</th><th>Installer</th><th>Portable</th></tr></thead>
+        <tbody>
+          <tr><td><b>Installs on the computer</b></td><td class="sim">Yes</td><td class="nao">No</td></tr>
+          <tr><td><b>Desktop shortcut</b></td><td class="sim">Yes</td><td class="nao">No</td></tr>
+          <tr><td><b>Runs from a USB drive</b></td><td class="nao">No</td><td class="sim">Yes</td></tr>
+          <tr><td><b>Remove</b></td><td>From the Windows panel</td><td>Delete the file</td></tr>
+          <tr><td><b>Size</b></td><td>84 MB</td><td>84 MB</td></tr>
+          <tr><td><b>Price</b></td><td>Zero</td><td>Zero</td></tr>
+        </tbody>
+      </table>
+
+      <p>Both files have a published SHA-256. See the <a href="/en/guide/install">install guide</a>.</p>
+`,
+});
+
+PAGINAS_EN.push({
+  arquivo: 'en/guia-instalacao.html',
+  url: '/en/guide/install',
+  pt: '/guide/install',
+  titulo: 'Guide: install the Poke Idle Manager and check the file',
+  descricao: 'How to install the Poke Idle Manager on Windows 10 or 11, use the portable version, pass the SmartScreen warning and check the SHA-256.',
+  kicker: 'Guide',
+  h1: 'Install and check',
+  jsonld: {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    '@id': `${SITE}/en/guide/install#steps`,
+    name: 'Install the Poke Idle Manager',
+    description: 'Install the app, use the portable version and check the SHA-256.',
+    inLanguage: 'en',
+    totalTime: 'PT5M',
+    step: [
+      { '@type': 'HowToStep', position: 1, name: 'Choose the file', text: 'Installer for a fixed install. Portable to run from a folder or a USB drive.' },
+      { '@type': 'HowToStep', position: 2, name: 'Download from the site', text: 'Download at pokeidlemanager.com. The file has 84 MB.' },
+      { '@type': 'HowToStep', position: 3, name: 'Pass the Windows warning', text: 'If SmartScreen appears, click More info and then Run anyway.' },
+      { '@type': 'HowToStep', position: 4, name: 'Check the SHA-256', text: 'In PowerShell, run Get-FileHash and compare with the value on the site.' },
+    ],
+  },
+  corpo: `
+      <p>The app is one .exe file of 84 MB. No third-party installer, no ad and no sign-up.</p>
+
+      <h2>Steps</h2>
+      <ol>
+        <li><b>Choose the file.</b> Installer for a fixed install. Portable to run from a folder or a USB drive.</li>
+        <li><b>Download from the site.</b> Download at pokeidlemanager.com. The file has 84 MB.</li>
+        <li><b>Pass the Windows warning.</b> Click More info and then Run anyway.</li>
+        <li><b>Install or open.</b> The installer creates the desktop shortcut. The portable version just opens.</li>
+        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.6.exe -Algorithm SHA256</code> and compare with the value below.</li>
+      </ol>
+
+      <h2>SHA-256 of the files</h2>
+      <div class="box">
+        <p>Installer:<br /><code>f864c7df472b5c2f8a775409b1ad5eeb61ca2ef65ab341b827994571a429064f</code></p>
+        <p style="margin-top:8px">Portable:<br /><code>a8d3db549f3db91390ff5ae311c74661bf4dd88292535051d2308da54f0cbabd</code></p>
+      </div>
+      <p>If the value does not match, delete the file and download again. The same data is in <a href="/downloads.json">downloads.json</a>.</p>
+
+      <h2>How to remove</h2>
+      <p>The installer can be removed from the Windows panel, in Apps. The portable version installs nothing: delete the file.</p>
+${DOWNLOADS_EN}
+`,
+});
+
+PAGINAS_EN.push({
+  arquivo: 'en/guia-seguranca.html',
+  url: '/en/guide/read-only',
+  pt: '/guide/read-only',
+  titulo: 'Guide: what the app reads and what it does not do',
+  descricao: 'The Poke Idle Manager only reads the game. See what it reads, what it does not do and why the site never asks for your password.',
+  kicker: 'Guide',
+  h1: 'What the app reads',
+  jsonld: artigoEn({ url: '/en/guide/read-only', h1: 'What the app reads', descricao: 'What the app reads from the game and what it never does.' }),
+  corpo: `
+      <p>One rule holds the whole app: it never acts in the game. It only reads what the game shows.</p>
+
+      <h2>What it reads</h2>
+      <ul>
+        <li>XP per hour, gold, potions and balls of each account.</li>
+        <li>Live and cast bonus shown at the top of the game.</li>
+        <li>Which live channels the game is counting at that moment.</li>
+        <li>Active Pokémon and map, with the Pokédex image.</li>
+      </ul>
+
+      <h2>What it never does</h2>
+      <ul>
+        <li>It does not click, does not capture and does not play for you.</li>
+        <li>It does not store e-mail, password or payment data.</li>
+        <li>It does not create accounts and does not sell items.</li>
+        <li>It has no betting bot and no gambling.</li>
+      </ul>
+
+      <h2>Where the session stays</h2>
+      <p>
+        The app keeps only the session the game creates, on your computer. The app site has no
+        sign-up, no login and no database.
+      </p>
+
+      <h2>Account limit</h2>
+      <p>The app shows up to 4 accounts, the same limit as the Poke Idle World rules.</p>
+`,
+});
+
+PAGINAS_EN.push({
+  arquivo: 'en/changelog.html',
+  url: '/en/changelog',
+  pt: '/changelog',
+  titulo: 'Changelog — Poke Idle Manager versions',
+  descricao: 'Published versions of the Poke Idle Manager, with date and what changed in each one.',
+  kicker: 'Changelog',
+  h1: 'Published versions',
+  jsonld: artigoEn({ url: '/en/changelog', h1: 'Published versions', descricao: 'Version history of the app, with date and changes.' }),
+  corpo: `
+      <p>The list starts at the first public version. Nothing is announced before it is online.</p>
+
+      <h2>0.1.6 — 15 December 2026</h2>
+      <ul>
+        <li>The app speaks English: there is a language button in the header. The choice is saved.</li>
+        <li>Button to report a problem by e-mail, with the version and the system already written.</li>
+        <li>Keyboard shortcuts: 1 to 4 open the account; G, D and U change the layout.</li>
+      </ul>
+
+      <h2>0.1.5 — 15 December 2026</h2>
+      <ul>
+        <li>The app warns when a new version is out, with a button that opens the download.</li>
+        <li>The warning is checked once a day and can be dismissed until the next version.</li>
+        <li>24 h XP chart on each account card.</li>
+        <li>The partner at the top of the app changes every 1 minute.</li>
+        <li>English version of the app, with a language button in the header.</li>
+      </ul>
+
+      <h2>0.1.4 — 14 December 2026</h2>
+      <ul>
+        <li>The app reads partners and partner streamers from the site. The list changes in the panel, with no app update.</li>
+        <li>Potions and balls field readable in the light theme.</li>
+      </ul>
+
+      <h2>0.1.3 — 14 December 2026</h2>
+      <ul>
+        <li>The app got the same look as the site: paper, ink and two highlight colours.</li>
+        <li>Light and dark theme in the app and on the site. The choice is saved.</li>
+      </ul>
+
+      <h2>0.1.0 — 14 December 2026</h2>
+      <p>First public version, for Windows 10 and 11, 64 bits.</p>
+
+      <h2>How to check the version</h2>
+      <p>
+        The version is in the file name and in the app header. The data of each file is in
+        <a href="/downloads.json">downloads.json</a>.
+      </p>
+`,
+});
+
+for (const pagina of PAGINAS_EN) {
+  const destino = path.join(webDir, pagina.arquivo);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.writeFileSync(destino, layoutEn(pagina));
+  console.log('OK   ' + pagina.arquivo);
+}
 
 // ------------------------------------------------------------------ escrita
 for (const pagina of PAGINAS) {
@@ -999,7 +1439,14 @@ const SITEMAP = [
   { url: '/contato.html', prioridade: '0.5', frequencia: 'yearly', arquivo: 'contato.html' },
   { url: '/termos.html', prioridade: '0.4', frequencia: 'yearly', arquivo: 'termos.html' },
   { url: '/privacidade.html', prioridade: '0.3', frequencia: 'yearly', arquivo: 'privacidade.html' },
-  { url: '/en/', prioridade: '0.5', frequencia: 'monthly', arquivo: 'en/index.html' },
+  { url: '/en/', prioridade: '0.7', frequencia: 'monthly', arquivo: 'en/index.html' },
+  { url: '/en/guides', prioridade: '0.6', frequencia: 'monthly', arquivo: 'en/guias.html' },
+  { url: '/en/requirements', prioridade: '0.6', frequencia: 'monthly', arquivo: 'en/requisitos.html' },
+  { url: '/en/comparison', prioridade: '0.6', frequencia: 'monthly', arquivo: 'en/comparacao.html' },
+  { url: '/en/changelog', prioridade: '0.5', frequencia: 'weekly', arquivo: 'en/changelog.html' },
+  { url: '/en/guide/install', prioridade: '0.6', frequencia: 'monthly', arquivo: 'en/guia-instalacao.html' },
+  { url: '/en/guide/read-only', prioridade: '0.5', frequencia: 'monthly', arquivo: 'en/guia-seguranca.html' },
+  { url: '/programa-streamers.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'programa-streamers.html' },
 ];
 
 function dataDoArquivo(rel) {

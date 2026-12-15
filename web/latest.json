@@ -1,9 +1,9 @@
 {
   "projeto": "Poke Idle Manager",
-  "version": "0.1.5",
-  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.5.exe",
-  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.5.exe",
-  "notas": "O app avisa quando existe versao nova, com botao que abre o download. Grafico de 24 h de XP em cada cartao. O parceiro do topo troca a cada 1 minuto.",
+  "version": "0.1.6",
+  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.6.exe",
+  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.6.exe",
+  "notas": "O app fala ingles, com botao de idioma no cabecalho. Botao para relatar problema por e-mail. Atalhos: 1 a 4 abrem a conta, G, D e U trocam o layout.",
   "site": "https://pokeidlemanager.com/",
   "changelog": "https://pokeidlemanager.com/changelog.html",
   "downloads": "https://pokeidlemanager.com/downloads.json",

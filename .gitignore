@@ -11,3 +11,6 @@ test-fixtures/
 .freebuff/
 .cloud-attachments/
 skills-lock.json
+
+# Copia dos dados do site no seu computador
+copia-local/
