@@ -1536,6 +1536,25 @@ function registerIpc(): void {
     void shell.openExternal(url)
     return { ok: true }
   })
+  // Abre o e-mail do projeto com a versao e o sistema ja escritos.
+  ipcMain.handle('app:relatar', (_event, detalhes: string) => {
+    const versao = app.getVersion()
+    const sistema = typeof process.getSystemVersion === 'function' ? process.getSystemVersion() : process.platform
+    const corpo = [
+      'Descreva o problema aqui. Se puder, diga o que voce fez antes.',
+      '',
+      '--- dados automaticos ---',
+      'Versao: ' + versao,
+      'Windows: ' + sistema,
+      'Detalhes: ' + String(detalhes || '').slice(0, 1200),
+    ].join('\n')
+    const url =
+      'mailto:contato@pokeidlemanager.com' +
+      '?subject=' + encodeURIComponent('Problema no Poke Idle Manager ' + versao) +
+      '&body=' + encodeURIComponent(corpo)
+    void shell.openExternal(url)
+    return { ok: true }
+  })
   ipcMain.handle('stage:overlay', (_event, open: boolean) => {
     setOverlay(Boolean(open))
     return true

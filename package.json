@@ -1,6 +1,6 @@
 {
   "name": "poke-idle-manager",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "author": "Poke Idle Manager",
   "license": "GPL-3.0-only",
@@ -13,7 +13,10 @@
     "test": "npm run build && node scripts/test-auto-bonus.js",
     "icon": "node scripts/make-icon.js",
     "dist": "npm run build && npm run icon && electron-builder --win nsis portable",
+    "dist:msix": "npm run build && npm run icon && electron-builder --win msix",
     "check:publico": "node scripts/check-publicacao.js",
+    "links": "node scripts/checar-links.js",
+    "copia": "node scripts/copiar-dados.js",
     "release:preparar": "node scripts/preparar-release.js"
   },
   "build": {

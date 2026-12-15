@@ -40,7 +40,15 @@ DirectoryIndex index.php index.html
   RewriteRule ^guide/live-bonus/?$ guia-bonus-live.html [END]
   RewriteRule ^guide/install/?$ guia-instalacao.html [END]
   RewriteRule ^guide/read-only/?$ guia-seguranca.html [END]
+  # Versão em inglês: endereços próprios, com o texto em inglês.
   RewriteRule ^en/?$ en/index.html [END]
+  RewriteRule ^en/guides/?$ en/guias.html [END]
+  RewriteRule ^en/requirements/?$ en/requisitos.html [END]
+  RewriteRule ^en/comparison/?$ en/comparacao.html [END]
+  RewriteRule ^en/changelog/?$ en/changelog.html [END]
+  RewriteRule ^en/guide/install/?$ en/guia-instalacao.html [END]
+  RewriteRule ^en/guide/read-only/?$ en/guia-seguranca.html [END]
+  RewriteRule ^streamers/?$ programa-streamers.html [END]
 
   # Servidor MCP: o endpoint fica em /mcp (arquivo mcp.php) e o cartão em /mcp/server-card.
   # /mcp não é pasta, então o servidor não redireciona e não perde o POST.

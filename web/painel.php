@@ -429,6 +429,19 @@ $csrf = (string) $_SESSION['csrf'];
       arsort($totais);
       $baixados = $contadores['downloads'];
       $backups = listarBackups();
+
+      // Resumo: cliques, downloads e a taxa entre os dois.
+      $cliquesSite = 0;
+      $cliquesApp = 0;
+      foreach ($totais as $t) {
+          $cliquesSite += (int) $t['site'];
+          $cliquesApp += (int) $t['app'];
+      }
+      $cliquesTotal = $cliquesSite + $cliquesApp;
+      $baixadosSite = (int) $baixados['site']['setup'] + (int) $baixados['site']['portatil'];
+      $baixadosApp = (int) $baixados['app']['setup'] + (int) $baixados['app']['portatil'];
+      $baixadosTotal = $baixadosSite + $baixadosApp;
+      $taxa = $cliquesTotal > 0 ? round($baixadosTotal / $cliquesTotal * 100, 1) : null;
       ?>
 
       <h2>Cliques e downloads</h2>
@@ -462,6 +475,14 @@ $csrf = (string) $_SESSION['csrf'];
 <?php endforeach; ?>
         </tbody>
       </table>
+      <p class="info">
+        <b>Resumo:</b> <?= (int) $cliquesTotal ?> clique(s) e <?= (int) $baixadosTotal ?> download(s).
+<?php if ($taxa === null): ?>
+        A taxa aparece quando houver o primeiro clique.
+<?php else: ?>
+        Taxa: <?= e((string) $taxa) ?> download(s) por 100 cliques.
+<?php endif; ?>
+      </p>
       <form class="inline-form" method="post" action="/painel" onsubmit="return confirm('Zerar todos os contadores?')">
         <input type="hidden" name="acao" value="zerar" />
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
