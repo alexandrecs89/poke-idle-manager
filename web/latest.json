@@ -1,9 +1,9 @@
 {
   "projeto": "Poke Idle Manager",
-  "version": "0.1.6",
-  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.6.exe",
-  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.6.exe",
-  "notas": "O app fala ingles, com botao de idioma no cabecalho. Botao para relatar problema por e-mail. Atalhos: 1 a 4 abrem a conta, G, D e U trocam o layout.",
+  "version": "0.1.7",
+  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.7.exe",
+  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.7.exe",
+  "notas": "Botão de apoio no topo do app, com liga e desliga e a explicação em Saiba mais. O painel do site grava os parceiros de novo. GIF e imagem do painel com nomes genéricos de conta.",
   "site": "https://pokeidlemanager.com/",
   "changelog": "https://pokeidlemanager.com/changelog.html",
   "downloads": "https://pokeidlemanager.com/downloads.json",

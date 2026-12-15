@@ -51,6 +51,20 @@
           <input type="checkbox" id="keepawake" checked />
           <span>Manter ativo</span>
         </label>
+        <span class="support-box" id="support-box">
+          <label class="switch" id="support-switch" title="Ativar ou desativar o apoio via compartilhamento de banda">
+            <input type="checkbox" id="support-toggle" role="switch" aria-label="Ativar apoio" />
+            <span>Ativar apoio</span>
+          </label>
+          <span class="support-more-wrap" id="support-more-wrap">
+            <button type="button" id="support-more" class="support-more" aria-expanded="false" aria-controls="support-pop">Saiba mais</button>
+            <span class="support-pop" id="support-pop" role="tooltip" hidden>
+              <strong>Apoio opcional</strong>
+              <p>O app usa um pouco da sua internet que está sem uso, com o serviço Mellowtel. Isso gera uma receita pequena para o projeto. Nada é compartilhado sem você ligar. Você desliga quando quiser neste mesmo botão.</p>
+              <p>Termos e privacidade do apoio: <a href="https://www.mellowtel.com/terms-and-conditions" target="_blank" rel="noopener">Termos</a> · <a href="https://www.mellowtel.com/privacy-policy" target="_blank" rel="noopener">Privacidade</a></p>
+            </span>
+          </span>
+        </span>
         <button type="button" id="data-folder" class="icon-btn" title="Abrir a pasta com as sessões salvas" aria-label="Abrir a pasta de dados">📁</button>
         <button type="button" id="backup-config" class="icon-btn" title="Exportar configuração (contas e lives)" aria-label="Exportar configuração">⬇</button>
         <button type="button" id="restore-config" class="icon-btn" title="Importar configuração (contas e lives)" aria-label="Importar configuração">⬆</button>

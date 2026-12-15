@@ -135,6 +135,30 @@ function closeRec() {
   api.setOverlay(false)
 }
 
+// Apoio via Mellowtel: o botao do topo mostra e troca o mesmo estado do modal.
+function trApp(texto) {
+  return window.PIM_I18N ? window.PIM_I18N.tr(texto) : texto
+}
+function pintarApoio(info) {
+  const caixa = el('support-toggle')
+  if (!caixa) return
+  const disponivel = Boolean(info && info.available)
+  caixa.disabled = !disponivel
+  caixa.checked = Boolean(info && info.optIn)
+  const rotulo = el('support-switch')
+  if (rotulo) {
+    rotulo.title = trApp(
+      disponivel
+        ? 'Ativar ou desativar o apoio via compartilhamento de banda'
+        : 'Apoio indisponível neste momento',
+    )
+  }
+}
+function atualizarApoio() {
+  if (typeof api.mellowtelStatus !== 'function') return
+  api.mellowtelStatus().then(pintarApoio).catch(() => pintarApoio(null))
+}
+
 function renderRec() {
   if (!recBody) return
   recBody.textContent = ''
@@ -196,12 +220,14 @@ function renderRec() {
     const opted = Boolean(result && result.optIn)
     status.textContent = 'Apoio: ' + (opted ? 'ativo' : 'inativo')
     toast(opted ? 'Apoio ativado.' : 'Apoio desativado.')
+    atualizarApoio()
   }, 'primary')
   supportRow.append(status, toggle)
   recBody.append(supportRow)
   // Status inicial.
   api.mellowtelStatus()
     .then((info) => {
+      pintarApoio(info)
       if (!info || !info.available) {
         status.textContent = 'Apoio: indisponível (sem chave configurada)'
         return
@@ -1127,6 +1153,65 @@ el('lives-close').addEventListener('click', closeLives)
 el('rec-close').addEventListener('click', closeRec)
 el('recommendations').addEventListener('click', openRec)
 el('signup').addEventListener('click', () => api.openExternal(SIGNUP_URL))
+
+// Botao de apoio no topo: liga, desliga e mostra a explicacao em "Saiba mais".
+const supportToggle = el('support-toggle')
+if (supportToggle) {
+  supportToggle.addEventListener('change', async () => {
+    supportToggle.disabled = true
+    const result = await api.toggleSupport()
+    supportToggle.disabled = false
+    if (!result || result.ok === false) {
+      toast((result && result.error) || 'Não consegui mudar o apoio.')
+      atualizarApoio()
+      return
+    }
+    const optIn = Boolean(result.optIn)
+    supportToggle.checked = optIn
+    toast(optIn ? 'Apoio ativado.' : 'Apoio desativado.')
+    if (recModal && !recModal.hidden) renderRec()
+  })
+  atualizarApoio()
+}
+const supportWrap = el('support-more-wrap')
+const supportMore = el('support-more')
+const supportPop = el('support-pop')
+if (supportWrap && supportMore && supportPop) {
+  let fixado = false
+  const mostrarPop = () => {
+    supportPop.hidden = false
+    supportMore.setAttribute('aria-expanded', 'true')
+  }
+  const esconderPop = () => {
+    if (fixado) return
+    supportPop.hidden = true
+    supportMore.setAttribute('aria-expanded', 'false')
+  }
+  const fecharPop = () => {
+    fixado = false
+    supportPop.hidden = true
+    supportMore.setAttribute('aria-expanded', 'false')
+  }
+  supportWrap.addEventListener('mouseenter', mostrarPop)
+  supportWrap.addEventListener('mouseleave', esconderPop)
+  supportWrap.addEventListener('focusin', mostrarPop)
+  supportWrap.addEventListener('focusout', esconderPop)
+  supportMore.addEventListener('click', (evento) => {
+    evento.stopPropagation()
+    if (!supportPop.hidden && fixado) {
+      fecharPop()
+      return
+    }
+    fixado = true
+    mostrarPop()
+  })
+  document.addEventListener('click', (evento) => {
+    if (fixado && !supportWrap.contains(evento.target)) fecharPop()
+  })
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && fixado) fecharPop()
+  })
+}
 
 // Relatar um problema: abre o e-mail com a versao e o sistema ja escritos.
 const botaoRelatar = el('reportar')
