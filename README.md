@@ -55,26 +55,6 @@ Copie `.env.example` para `.env` e cole a chave. **Nunca envie o `.env` para o
 repositório.** O `package.json` copia esse arquivo para dentro do app instalado
 (`extraResources`), então ele também aparece no `.exe` publicado.
 
-### Chave da Forager
-
-A busca de empresas na API da Forager fica no processo principal do app
-(`src/forager.ts`). O renderer e o preload não leem a chave e não têm acesso ao
-`.env`. A janela chama `window.api.foragerBuscarEmpresa(dominio)` e recebe só o
-resultado. Na interface, o botão 🔍 no topo abre a busca de empresa pelo
-domínio. As duas variáveis ficam no `.env`:
-
-```
-FORAGER_ACCOUNT_ID=seu_account_id
-FORAGER_API_KEY=sua_chave
-```
-
-- `FORAGER_ACCOUNT_ID`: copie na página My account, em
-  https://app.forager.ai/profile.
-- `FORAGER_API_KEY`: crie em https://app.forager.ai/keys.
-
-A busca de empresas (`organization_search`) custa 1 crédito quando encontra
-resultado; busca vazia é grátis. Para testar a resposta local, sem rede e sem
-crédito, rode `npm run test:forager`.
 
 ## Antes de publicar o repositório
 
