@@ -9,6 +9,7 @@ ninguém. Toda ação dentro do jogo é do jogador.
 - Site: https://pokeidlemanager.com/
 - Download: https://pokeidlemanager.com/#download
 - Versão em inglês do site: https://pokeidlemanager.com/en/
+- Versión en español del sitio: https://pokeidlemanager.com/es/
 - Guia para agentes de IA: https://pokeidlemanager.com/llms.txt
 
 ## O que o app lê
@@ -41,18 +42,18 @@ npm run dist         # instalador NSIS e versão portátil em release/
 npm run smoke        # abre o app e testa a janela principal
 ```
 
-Electron 33, TypeScript 5. O build do Windows precisa de uma máquina Windows.
+Electron 45, TypeScript 5. O build do Windows precisa de uma máquina Windows.
 
 ### Chave da Mellowtel
 
-A chave fica fora do código, no arquivo `.env`:
+Copie `.env.example` para `.env` e preencha `MELLOWTEL_KEY`:
 
 ```
 MELLOWTEL_KEY=sua_chave
 ```
 
-Copie `.env.example` para `.env` e cole a chave. **Nunca envie o `.env` para o
-repositório.**
+O `.env` é ignorado pelo Git. Nunca envie esse arquivo para o repositório nem
+para uma issue.
 
 ## Licença
 
@@ -61,5 +62,5 @@ veja `TRADEMARCA.md`.
 
 ## Segurança
 
-Como relatar um problema: veja `SECURITY.md`. Não abra issue pública com detalhe
-de falha de segurança.
+Para relatar um problema de segurança, veja `SECURITY.md`. Não abra issue
+pública com detalhe de falha de segurança.
