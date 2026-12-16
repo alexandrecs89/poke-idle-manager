@@ -85,7 +85,7 @@ function lerEmpresa(item: unknown): ForagerEmpresa | null {
     : {}
   // Copia so campos publicos da empresa; contatos e outros campos ficam de fora.
   return {
-    id: typeof dados.id === 'number' && Number.isInteger(dados.id) ? dados.id : null,
+    id: Number.isInteger(dados.id) ? (dados.id as number) : null,
     nome,
     dominio: lerTexto(dados.domain),
     site: lerTexto(dados.website),
@@ -157,12 +157,8 @@ export async function buscarEmpresaPorDominio(
   if (!resultados) {
     return { ok: false, erro: 'resposta_invalida', status: resposta.status }
   }
-  if (resultados.length === 0) {
-    return { ok: true, empresa: null }
-  }
-  for (const item of resultados) {
-    const empresa = lerEmpresa(item)
-    if (empresa) return { ok: true, empresa }
-  }
+  const empresa = resultados.map(lerEmpresa).find((item) => item !== null)
+  if (empresa) return { ok: true, empresa }
+  if (resultados.length === 0) return { ok: true, empresa: null }
   return { ok: false, erro: 'resposta_invalida', status: resposta.status }
 }
