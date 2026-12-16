@@ -57,9 +57,9 @@ repositório.** O `package.json` copia esse arquivo para dentro do app instalado
 
 ### Chave da Forager
 
-A busca de empresas na API da Forager roda só no processo principal do app
-(`src/forager.ts`). O renderer e o preload nunca recebem a chave. As duas
-variáveis ficam no `.env`:
+A busca de empresas na API da Forager fica no processo principal do app
+(`src/forager.ts`). O renderer e o preload não leem a chave e não têm acesso ao
+`.env`. As duas variáveis ficam no `.env`:
 
 ```
 FORAGER_ACCOUNT_ID=seu_account_id

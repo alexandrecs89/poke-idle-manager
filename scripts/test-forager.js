@@ -4,6 +4,7 @@
 // Sem Electron, sem rede e sem credito: o fetch so aceita o endereco local.
 // Nenhum dado pessoal real e usado nos testes.
 const http = require('node:http')
+const fs = require('node:fs')
 const path = require('node:path')
 const { FORAGER_API_URL, limparDominio, buscarEmpresaPorDominio } = require(
   path.resolve(__dirname, '..', 'dist', 'forager.js'),
@@ -94,8 +95,15 @@ async function main() {
   const fetchFalso = fetchLocal(base)
   const opcoes = { fetch: fetchFalso, env: ENV_TESTE, urlBase: base, timeoutMs: 1000 }
 
-  // 1. Endereco oficial e limpeza do dominio.
+  // 1. Endereco oficial, chave fora do renderer/preload e limpeza do dominio.
   conferir('endereco oficial da Forager', FORAGER_API_URL === 'https://api-v2.forager.ai')
+  const raiz = path.resolve(__dirname, '..')
+  const arquivosInterface = [
+    path.join(raiz, 'src', 'preload.ts'),
+    ...fs.readdirSync(path.join(raiz, 'renderer')).map((nome) => path.join(raiz, 'renderer', nome)),
+  ].filter((arquivo) => /\.(ts|js|html)$/.test(arquivo))
+  const vazou = arquivosInterface.filter((arquivo) => /FORAGER|X-API-KEY/i.test(fs.readFileSync(arquivo, 'utf8')))
+  conferir('preload e renderer nao citam a chave da Forager', vazou.length === 0)
   conferir('dominio com https e caminho vira so o dominio', limparDominio('https://Exemplo.com/contato?x=1') === 'exemplo.com')
 
   // 2. Resposta valida: usa o caminho documentado, o cabecalho X-API-KEY e o corpo certo.
