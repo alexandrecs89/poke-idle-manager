@@ -2334,6 +2334,21 @@ for (const pagina of PAGINAS) {
   console.log('OK   ' + pagina.arquivo);
 }
 
+// Páginas PT escritas à mão: o build atualiza a linha "Última atualização" com HOJE.
+const PAGINAS_A_MAO = ['contato.html', 'privacidade.html', 'sobre.html', 'termos.html'];
+for (const arquivo of PAGINAS_A_MAO) {
+  const caminho = path.join(webDir, arquivo);
+  const texto = fs.readFileSync(caminho, 'utf8');
+  const regex = /(<p class="date">Última atualização: )\d{1,2} de [^<\d]+ de \d{4}/;
+  if (!regex.test(texto)) {
+    console.log('AVISO ' + arquivo + ' nao tem a linha Última atualização para trocar');
+    continue;
+  }
+  const novo = texto.replace(regex, `$1${dataLonga('pt')}`);
+  if (novo !== texto) fs.writeFileSync(caminho, novo);
+  console.log('OK   ' + arquivo + ' (data)');
+}
+
 // Sitemap com lastmod real: a data de modificação de cada arquivo.
 const SITEMAP = [
   { url: '/', prioridade: '1.0', frequencia: 'weekly', arquivo: 'index.html' },
