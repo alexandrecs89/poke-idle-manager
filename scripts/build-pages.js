@@ -21,6 +21,18 @@ const path = require('node:path');
 const webDir = path.resolve(__dirname, '..', 'web');
 const SITE = 'https://pokeidlemanager.com';
 const HOJE = '2026-12-16';
+
+// Data longa a partir de HOJE, para o aviso "Última atualização" de cada idioma.
+const MESES = {
+  pt: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+};
+function dataLonga(idioma) {
+  const [ano, mes, dia] = HOJE.split('-').map(Number);
+  if (idioma === 'en') return `${dia} ${MESES.en[mes - 1]} ${ano}`;
+  return `${dia} de ${MESES[idioma][mes - 1]} de ${ano}`;
+}
 const TWITCH = 'https://www.twitch.tv/charles_zarde';
 const REPO = 'https://github.com/alexandrecs89/poke-idle-manager';
 const EMAIL = 'contato@pokeidlemanager.com';
@@ -168,7 +180,7 @@ ${MENU.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\n')
     <main class="wrap">
       <p class="kicker">${p.kicker}</p>
       <h1>${p.h1}</h1>
-      <p class="date">Última atualização: 15 de dezembro de 2026</p>
+      <p class="date">Última atualização: ${dataLonga('pt')}</p>
 ${p.corpo}
     </main>
 
@@ -1096,7 +1108,7 @@ ${MENU_EN.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\
     <main class="wrap">
       <p class="kicker">${p.kicker}</p>
       <h1>${p.h1}</h1>
-      <p class="date">Last update: 15 December 2026</p>
+      <p class="date">Last update: ${dataLonga('en')}</p>
 ${p.corpo}
     </main>
 
@@ -1727,7 +1739,7 @@ ${MENU_ES.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\
     <main class="wrap">
       <p class="kicker">${p.kicker}</p>
       <h1>${p.h1}</h1>
-      <p class="date">Última actualización: 15 de diciembre de 2026</p>
+      <p class="date">Última actualización: ${dataLonga('es')}</p>
 ${p.corpo}
     </main>
 
