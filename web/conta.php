@@ -285,7 +285,7 @@ function enviarEmail(string $para, string $assunto, string $texto): bool
         'Content-Type: text/plain; charset=UTF-8',
         'Content-Transfer-Encoding: 8bit',
     ]);
-    return @mail($para, '=?UTF-8?B?' . base64_encode($assunto) . '?=', $texto, $cabecalhos, '-f ' . escapeshellarg($de));
+    return @mail($para, '=?UTF-8?B?' . base64_encode($assunto) . '?=', $texto, $cabecalhos);
 }
 
 function criarToken(array &$banco, string $tipo, string $contaId, int $segundos): string
