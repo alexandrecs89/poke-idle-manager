@@ -59,7 +59,9 @@ repositório.** O `package.json` copia esse arquivo para dentro do app instalado
 
 A busca de empresas na API da Forager fica no processo principal do app
 (`src/forager.ts`). O renderer e o preload não leem a chave e não têm acesso ao
-`.env`. As duas variáveis ficam no `.env`:
+`.env`. A janela chama `window.api.foragerBuscarEmpresa(dominio)` e recebe só o
+resultado. Na interface, o botão 🔍 no topo abre a busca de empresa pelo
+domínio. As duas variáveis ficam no `.env`:
 
 ```
 FORAGER_ACCOUNT_ID=seu_account_id

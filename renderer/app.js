@@ -70,6 +70,11 @@ const skinClose = el('skin-close')
 const emailBar = el('email-bar')
 const emailResend = el('email-resend')
 const emailOpen = el('email-open')
+const empresaModal = el('empresa-modal')
+const empresaDominio = el('empresa-dominio')
+const empresaBuscar = el('empresa-buscar')
+const empresaResultado = el('empresa-resultado')
+const empresaClose = el('empresa-close')
 
 function algumModalAberto() {
   return Boolean(
@@ -77,7 +82,8 @@ function algumModalAberto() {
       (recModal && !recModal.hidden) ||
       (reportModal && !reportModal.hidden) ||
       (contaModal && !contaModal.hidden) ||
-      (skinModal && !skinModal.hidden),
+      (skinModal && !skinModal.hidden) ||
+      (empresaModal && !empresaModal.hidden),
   )
 }
 
@@ -1179,6 +1185,12 @@ livesTitle.textContent = 'Lives'
 el('lives-close').addEventListener('click', closeLives)
 el('rec-close').addEventListener('click', closeRec)
 el('recommendations').addEventListener('click', openRec)
+const botaoEmpresa = el('empresa')
+if (botaoEmpresa) botaoEmpresa.addEventListener('click', abrirEmpresa)
+if (empresaClose) empresaClose.addEventListener('click', fecharEmpresa)
+if (empresaModal) empresaModal.addEventListener('click', (event) => { if (event.target === empresaModal) fecharEmpresa() })
+if (empresaBuscar) empresaBuscar.addEventListener('click', buscarEmpresa)
+if (empresaDominio) empresaDominio.addEventListener('keydown', (event) => { if (event.key === 'Enter') buscarEmpresa() })
 el('signup').addEventListener('click', () => api.openExternal(SIGNUP_URL))
 
 // Botao de apoio no topo: liga, desliga e mostra a explicacao em "Saiba mais".
@@ -1331,6 +1343,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && reportModal && !reportModal.hidden) fecharRelato()
   if (event.key === 'Escape' && contaModal && !contaModal.hidden) fecharConta()
   if (event.key === 'Escape' && skinModal && !skinModal.hidden) fecharSkins()
+  if (event.key === 'Escape' && empresaModal && !empresaModal.hidden) fecharEmpresa()
 })
 
 api.onState((state) => {
@@ -1723,6 +1736,88 @@ function abrirConta() {
 function fecharConta() {
   if (contaModal) contaModal.hidden = true
   if (!algumModalAberto()) api.setOverlay(false)
+}
+
+// Busca de empresa pelo domínio. A janela manda só o domínio; a chave fica no processo principal.
+function abrirEmpresa() {
+  if (!empresaModal) return
+  fecharPopApoio()
+  api.setOverlay(true)
+  empresaModal.hidden = false
+  if (empresaDominio) empresaDominio.focus()
+}
+function fecharEmpresa() {
+  if (empresaModal) empresaModal.hidden = true
+  if (!algumModalAberto()) api.setOverlay(false)
+}
+function erroEmpresa(erro) {
+  const e = String(erro || '')
+  if (e === 'configuracao') return trApp('A busca de empresa não está configurada neste app.')
+  if (e === 'dominio_invalido') return trApp('Escreva um domínio válido, como exemplo.com.')
+  if (e === 'tempo_esgotado') return trApp('A busca demorou demais. Tente de novo.')
+  if (e === 'sem_conexao') return trApp('Sem conexão com o serviço de busca. Tente de novo.')
+  if (e === 'chave_invalida') return trApp('A chave da busca não foi aceita.')
+  if (e === 'sem_creditos') return trApp('Os créditos da busca acabaram.')
+  if (e === 'acesso_negado') return trApp('A conta da busca não tem acesso a esta pesquisa.')
+  if (e === 'limite_tentativas') return trApp('Muitas buscas agora. Espere um pouco e tente de novo.')
+  return trApp('Não foi possível buscar a empresa. Tente de novo.')
+}
+function renderEmpresa(r) {
+  if (!empresaResultado) return
+  empresaResultado.textContent = ''
+  if (!r || typeof r !== 'object') {
+    empresaResultado.textContent = trApp('Não foi possível buscar a empresa. Tente de novo.')
+    return
+  }
+  if (!r.ok) {
+    empresaResultado.textContent = erroEmpresa(r.erro)
+    return
+  }
+  const empresa = r.empresa
+  if (!empresa) {
+    empresaResultado.textContent = trApp('Nenhuma empresa encontrada para este domínio.')
+    return
+  }
+  const campos = [
+    [trApp('Nome'), empresa.nome],
+    [trApp('Domínio'), empresa.dominio],
+    [trApp('Site'), empresa.site],
+    [trApp('Descrição'), empresa.descricao],
+    [trApp('Funcionários'), empresa.funcionarios],
+    [trApp('Cidade'), empresa.cidade],
+  ]
+  for (const [rotulo, valor] of campos) {
+    const texto = String(valor || '').trim()
+    if (!texto) continue
+    const linha = document.createElement('p')
+    linha.className = 'empresa-linha'
+    const forte = document.createElement('strong')
+    forte.textContent = rotulo + ': '
+    linha.append(forte, document.createTextNode(texto))
+    empresaResultado.append(linha)
+  }
+}
+async function buscarEmpresa() {
+  if (!empresaDominio || !empresaResultado) return
+  const dominio = empresaDominio.value.trim()
+  if (!dominio) {
+    toast(trApp('Escreva o domínio da empresa.'))
+    return
+  }
+  if (typeof api.foragerBuscarEmpresa !== 'function') {
+    empresaResultado.textContent = trApp('A busca de empresa não está disponível neste app.')
+    return
+  }
+  if (empresaBuscar) empresaBuscar.disabled = true
+  empresaResultado.textContent = trApp('Buscando…')
+  let r = null
+  try {
+    r = await api.foragerBuscarEmpresa(dominio)
+  } catch {
+    r = null
+  }
+  if (empresaBuscar) empresaBuscar.disabled = false
+  renderEmpresa(r)
 }
 
 async function reenviarConfirmacao(botao) {

@@ -102,8 +102,9 @@ async function main() {
     path.join(raiz, 'src', 'preload.ts'),
     ...fs.readdirSync(path.join(raiz, 'renderer')).map((nome) => path.join(raiz, 'renderer', nome)),
   ].filter((arquivo) => /\.(ts|js|html)$/.test(arquivo))
-  const vazou = arquivosInterface.filter((arquivo) => /FORAGER|X-API-KEY/i.test(fs.readFileSync(arquivo, 'utf8')))
-  conferir('preload e renderer nao citam a chave da Forager', vazou.length === 0)
+  const segredo = /FORAGER_API_KEY|FORAGER_ACCOUNT_ID|X-API-KEY|api-v2\.forager\.ai/i
+  const vazou = arquivosInterface.filter((arquivo) => segredo.test(fs.readFileSync(arquivo, 'utf8')))
+  conferir('preload e renderer nao citam a chave nem o endereco da Forager', vazou.length === 0)
   conferir('dominio com https e caminho vira so o dominio', limparDominio('https://Exemplo.com/contato?x=1') === 'exemplo.com')
 
   // 2. Resposta valida: usa o caminho documentado, o cabecalho X-API-KEY e o corpo certo.
