@@ -76,6 +76,7 @@
         <button type="button" id="idioma" class="icon-btn" title="Switch to English" aria-label="Switch to English">EN</button>
         <button type="button" id="theme-toggle" class="icon-btn" title="Mudar para o tema escuro" aria-label="Mudar o tema">☾</button>
         <button type="button" id="recommendations" class="icon-btn" title="Recomendações, parceiros e apoio ao app" aria-label="Recomendações">⭐</button>
+        <button type="button" id="empresa" class="icon-btn" title="Buscar empresa pelo domínio" aria-label="Buscar empresa pelo domínio">🔍</button>
         <button type="button" id="add-account" class="primary">+ Conta</button>
       </div>
     </header>
@@ -181,6 +182,26 @@
           <button type="button" id="rec-close" class="icon" aria-label="Fechar">✕</button>
         </header>
         <div class="modal-body" id="rec-body"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="empresa-modal" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="empresa-title">
+        <header class="modal-head">
+          <strong id="empresa-title">Buscar empresa</strong>
+          <button type="button" id="empresa-close" class="icon" aria-label="Fechar">✕</button>
+        </header>
+        <div class="modal-body">
+          <p class="modal-note dim">Escreva o domínio da empresa. A busca gasta 1 crédito quando encontra resultado.</p>
+          <div class="conta-form">
+            <label class="conta-campo">
+              <span>Domínio</span>
+              <input type="text" id="empresa-dominio" placeholder="exemplo.com" autocomplete="off" spellcheck="false" />
+            </label>
+            <button type="button" id="empresa-buscar" class="primary">Buscar</button>
+          </div>
+          <div id="empresa-resultado" class="modal-note"></div>
+        </div>
       </div>
     </div>
 

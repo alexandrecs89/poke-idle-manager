@@ -24,6 +24,7 @@ import { readerScriptFor } from './reader'
 import { rankChannels, rankedPlatform, escolherLives } from './auto-bonus'
 import type { PartnerInfo } from './auto-bonus'
 import { paisesDoParceiro, filtrarParceirosPorPais } from './paises'
+import { buscarEmpresaPorDominio } from './forager'
 import Mellowtel, { setupMellowtelApp } from 'mellowtel-electron'
 
 // Le o arquivo .env ao lado do app (chaves de API ficam fora do codigo).
@@ -2275,6 +2276,12 @@ function registerIpc(): void {
     }
     return { ok: false, erro: r.erro || 'erro no servidor' }
   })
+  // Busca de empresa na Forager. A chave fica no .env e so este processo a le.
+  ipcMain.handle('forager:buscar-empresa', async (_event, dominio: unknown) =>
+    buscarEmpresaPorDominio(typeof dominio === 'string' ? dominio : '', {
+      fetch: (url, init) => net.fetch(url, init),
+    }),
+  )
   ipcMain.handle('stage:overlay', (_event, open: boolean) => {
     setOverlay(Boolean(open))
     return true

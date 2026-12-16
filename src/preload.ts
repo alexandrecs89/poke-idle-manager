@@ -53,6 +53,8 @@ const api = {
   contaRedefinir: (payload: { email: string; codigo: string; senha: string }) =>
     ipcRenderer.invoke('conta:redefinir', payload),
   contaFecharOutras: () => ipcRenderer.invoke('conta:fechar-outras'),
+  foragerBuscarEmpresa: (dominio: string) =>
+    ipcRenderer.invoke('forager:buscar-empresa', dominio),
   contaSair: () => ipcRenderer.invoke('conta:sair'),
   contaApagar: () => ipcRenderer.invoke('conta:apagar'),
   contar: (tipo: string, id: string) => ipcRenderer.invoke('app:contar', { tipo, id }),

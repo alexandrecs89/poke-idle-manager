@@ -212,6 +212,29 @@
     'Outras sessoes fechadas.': 'Other sessions closed.',
     'Nenhuma outra sessao aberta.': 'No other session open.',
     'Nao foi possivel fechar as sessoes. Tente de novo.': 'Could not close the sessions. Try again.',
+    'Buscar empresa pelo domínio': 'Find a company by domain',
+    'Buscar empresa': 'Find company',
+    'Escreva o domínio da empresa. A busca gasta 1 crédito quando encontra resultado.': 'Enter the company domain. The search costs 1 credit when it finds a result.',
+    'Domínio': 'Domain',
+    Buscar: 'Search',
+    'Escreva o domínio da empresa.': 'Enter the company domain.',
+    'A busca de empresa não está disponível neste app.': 'Company search is not available in this app.',
+    'Buscando…': 'Searching…',
+    'A busca de empresa não está configurada neste app.': 'Company search is not set up in this app.',
+    'Escreva um domínio válido, como exemplo.com.': 'Enter a valid domain, like exemplo.com.',
+    'A busca demorou demais. Tente de novo.': 'The search took too long. Try again.',
+    'Sem conexão com o serviço de busca. Tente de novo.': 'No connection to the search service. Try again.',
+    'A chave da busca não foi aceita.': 'The search key was not accepted.',
+    'Os créditos da busca acabaram.': 'The search credits are gone.',
+    'A conta da busca não tem acesso a esta pesquisa.': 'The search account has no access to this search.',
+    'Muitas buscas agora. Espere um pouco e tente de novo.': 'Too many searches now. Wait a bit and try again.',
+    'Não foi possível buscar a empresa. Tente de novo.': 'Could not search the company. Try again.',
+    'Nenhuma empresa encontrada para este domínio.': 'No company found for this domain.',
+    Nome: 'Name',
+    Site: 'Website',
+    'Descrição': 'Description',
+    'Funcionários': 'Employees',
+    Cidade: 'City',
   }
 
   // Espanhol. Mesmas chaves do ingles (o texto em portugues da tela).
@@ -406,6 +429,29 @@
     'Outras sessoes fechadas.': 'Otras sesiones cerradas.',
     'Nenhuma outra sessao aberta.': 'Ninguna otra sesión abierta.',
     'Nao foi possivel fechar as sessoes. Tente de novo.': 'No se pudieron cerrar las sesiones. Inténtalo de nuevo.',
+    'Buscar empresa pelo domínio': 'Buscar empresa por el dominio',
+    'Buscar empresa': 'Buscar empresa',
+    'Escreva o domínio da empresa. A busca gasta 1 crédito quando encontra resultado.': 'Escribe el dominio de la empresa. La búsqueda cuesta 1 crédito cuando encuentra un resultado.',
+    'Domínio': 'Dominio',
+    Buscar: 'Buscar',
+    'Escreva o domínio da empresa.': 'Escribe el dominio de la empresa.',
+    'A busca de empresa não está disponível neste app.': 'La búsqueda de empresa no está disponible en esta app.',
+    'Buscando…': 'Buscando…',
+    'A busca de empresa não está configurada neste app.': 'La búsqueda de empresa no está configurada en esta app.',
+    'Escreva um domínio válido, como exemplo.com.': 'Escribe un dominio válido, como exemplo.com.',
+    'A busca demorou demais. Tente de novo.': 'La búsqueda tardó demasiado. Inténtalo de nuevo.',
+    'Sem conexão com o serviço de busca. Tente de novo.': 'Sin conexión con el servicio de búsqueda. Inténtalo de nuevo.',
+    'A chave da busca não foi aceita.': 'La clave de búsqueda no fue aceptada.',
+    'Os créditos da busca acabaram.': 'Se acabaron los créditos de búsqueda.',
+    'A conta da busca não tem acesso a esta pesquisa.': 'La cuenta de búsqueda no tiene acceso a esta búsqueda.',
+    'Muitas buscas agora. Espere um pouco e tente de novo.': 'Demasiadas búsquedas ahora. Espera un poco e inténtalo de nuevo.',
+    'Não foi possível buscar a empresa. Tente de novo.': 'No se pudo buscar la empresa. Inténtalo de nuevo.',
+    'Nenhuma empresa encontrada para este domínio.': 'Ninguna empresa encontrada para este dominio.',
+    Nome: 'Nombre',
+    Site: 'Sitio web',
+    'Descrição': 'Descripción',
+    'Funcionários': 'Empleados',
+    Cidade: 'Ciudad',
   }
 
   let idioma = 'pt'
@@ -458,8 +504,14 @@
       const atual = elemento.getAttribute(nome)
       const limpo = (atual || '').trim()
       if (!limpo || !dic[limpo] || dic[limpo] === limpo) continue
-      const chave = elemento.tagName + ':' + nome + ':' + limpo
-      if (!originais.has(chave)) originais.set(chave, atual)
+      // Guarda o original por elemento e por atributo. Antes a chave era so o
+      // nome da tag, e a volta ao portugues trocava o titulo de todos os botoes.
+      let registro = originais.get(elemento)
+      if (!registro) {
+        registro = {}
+        originais.set(elemento, registro)
+      }
+      if (!(nome in registro)) registro[nome] = atual
       elemento.setAttribute(nome, dic[limpo])
     }
   }
@@ -483,11 +535,8 @@
 
   function voltarAoPortugues() {
     for (const [chave, valor] of originais) {
-      if (typeof chave === 'string') {
-        const [tag, atributo] = chave.split(':')
-        for (const elemento of document.getElementsByTagName(tag)) {
-          if (elemento.hasAttribute(atributo)) elemento.setAttribute(atributo, valor)
-        }
+      if (chave.nodeType === 1) {
+        for (const [atributo, original] of Object.entries(valor)) chave.setAttribute(atributo, original)
       } else {
         chave.nodeValue = valor
         traduzidos.delete(chave)
