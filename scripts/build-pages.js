@@ -20,7 +20,7 @@ const path = require('node:path');
 
 const webDir = path.resolve(__dirname, '..', 'web');
 const SITE = 'https://pokeidlemanager.com';
-const HOJE = '2026-12-15';
+const HOJE = '2026-12-16';
 const TWITCH = 'https://www.twitch.tv/charles_zarde';
 const REPO = 'https://github.com/alexandrecs89/poke-idle-manager';
 const EMAIL = 'contato@pokeidlemanager.com';
@@ -275,8 +275,8 @@ PAGINAS.push({
         Veja a <a href="/requirements">página de requisitos</a>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.11.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.11.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -286,7 +286,7 @@ PAGINAS.push({
   arquivo: 'requisitos.html',
   titulo: 'Requisitos — Poke Idle Manager',
   descricao:
-    'O que o Poke Idle Manager precisa para rodar: Windows 10 ou 11 de 64 bits, conexão com a internet, uma conta no jogo e 84 MB de arquivo.',
+    'O que o Poke Idle Manager precisa para rodar: Windows 10 ou 11 de 64 bits, conexão com a internet, uma conta no jogo e 122,7 MB de arquivo.',
   kicker: 'Requisitos',
   h1: 'Requisitos para rodar o app',
   jsonld: {
@@ -313,7 +313,7 @@ PAGINAS.push({
           <tr><td><b>Windows 10 ou 11</b></td><td class="sim">Sim</td><td>Versão de 64 bits.</td></tr>
           <tr><td><b>Conexão com a internet</b></td><td class="sim">Sim</td><td>O jogo roda no navegador. Sem internet, a conta não carrega.</td></tr>
           <tr><td><b>Conta no Poke Idle World</b></td><td class="sim">Sim</td><td>O app não cria conta. A conta é criada no site do jogo.</td></tr>
-          <tr><td><b>84 MB livres</b></td><td class="sim">Sim</td><td>É o tamanho do instalador e também o da versão portátil.</td></tr>
+          <tr><td><b>122,7 MB livres</b></td><td class="sim">Sim</td><td>É o tamanho do instalador. A versão portátil tem 111,6 MB.</td></tr>
           <tr><td><b>Cadastro no site do app</b></td><td class="sim">Opcional</td><td>O cadastro é opcional, no app. Pede e-mail e senha; o site guarda o hash da senha.</td></tr>
           <tr><td><b>Pagamento ou cartão</b></td><td class="nao">Não</td><td>O app é grátis.</td></tr>
           <tr><td><b>macOS, Linux, Android ou iPhone</b></td><td class="nao">Não</td><td>Esta versão é só para Windows.</td></tr>
@@ -329,7 +329,7 @@ PAGINAS.push({
 
       <h2>Espaço em disco</h2>
       <p>
-        O instalador tem 84 MB. A versão portátil tem o mesmo tamanho e roda de uma pasta ou
+        O instalador tem 122,7 MB. A versão portátil tem 111,6 MB e roda de uma pasta ou
         de um pendrive, sem instalar.
       </p>
 
@@ -341,8 +341,8 @@ PAGINAS.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.11.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.11.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -401,7 +401,7 @@ PAGINAS.push({
           <tr><td><b>Atalho na área de trabalho</b></td><td class="sim">Sim</td><td class="nao">Não</td></tr>
           <tr><td><b>Roda de pendrive</b></td><td class="nao">Não</td><td class="sim">Sim</td></tr>
           <tr><td><b>Remover</b></td><td>Pelo painel do Windows</td><td>Basta apagar o arquivo</td></tr>
-          <tr><td><b>Tamanho</b></td><td>84 MB</td><td>84 MB</td></tr>
+          <tr><td><b>Tamanho</b></td><td>122,7 MB</td><td>111,6 MB</td></tr>
           <tr><td><b>Preço</b></td><td>Zero</td><td>Zero</td></tr>
         </tbody>
       </table>
@@ -435,6 +435,13 @@ PAGINAS.push({
   },
   corpo: `
       <p>Esta lista começa na primeira versão pública. Nada é anunciado antes de estar no ar.</p>
+
+      <h2>0.1.11 — 16 de dezembro de 2026</h2>
+      <ul>
+        <li>Electron atualizado para a versão 45.7.0, com correções de segurança e estabilidade.</li>
+        <li>Envio de e-mails do site mais confiável, como recuperação de senha e relatos.</li>
+        <li>O instalador não leva mais configurações internas do site.</li>
+      </ul>
 
       <h2>0.1.10 — 15 de dezembro de 2026</h2>
       <ul>
@@ -686,7 +693,7 @@ PAGINAS.push({
         leitura do WebSocket fica em <code>src/main.ts</code>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.11.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
       </p>
 `,
@@ -738,7 +745,7 @@ ${listaPassos(fourAccounts.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.11.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -855,10 +862,10 @@ const installGuide = {
   tempo: 'PT5M',
   passos: [
     { titulo: 'Escolha o arquivo', texto: 'Instalador para uso fixo no computador. Portátil para rodar de uma pasta ou de um pendrive.' },
-    { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O arquivo tem 84 MB.' },
+    { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O instalador tem 122,7 MB e o portátil tem 111,6 MB.' },
     { titulo: 'Passe pelo aviso do Windows', texto: 'Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.' },
     { titulo: 'Instale ou abra', texto: 'O instalador cria o atalho na área de trabalho. A versão portátil só abre.' },
-    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.10.exe -Algorithm SHA256 e compare com o valor do site.' },
+    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.11.exe -Algorithm SHA256 e compare com o valor do site.' },
   ],
 };
 PAGINAS.push({
@@ -866,7 +873,7 @@ PAGINAS.push({
   jsonld: comoFazer(installGuide),
   corpo: `
       <p>
-        O app é um arquivo .exe de 84 MB. Não há instalador de terceiro, não há anúncio e não
+        O app é um arquivo .exe: o instalador tem 122,7 MB e a versão portátil tem 111,6 MB. Não há instalador de terceiro, não há anúncio e não
         há cadastro.
       </p>
 ${listaPassos(installGuide.passos)}
@@ -881,10 +888,10 @@ ${listaPassos(installGuide.passos)}
       <h2>SHA-256 dos arquivos</h2>
       <div class="box">
         <p>
-          Instalador:<br /><code>948a222d148a8a12f03a8a8f40811793131c95e2174f45b98d46513f8a635027</code>
+          Instalador:<br /><code>3f3ca5fb2112d1824a397bce39abd9226ba24b60237792c1c597df058432aec5</code>
         </p>
         <p style="margin-top:8px">
-          Portátil:<br /><code>a6b93271962175230059098f1d0ba3b1b069fd5158760abe6a244be08c98e927</code>
+          Portátil:<br /><code>61fac4053bfcaa53e19179c35983173707f72b419acf084f73bb8baf55ece928</code>
         </p>
       </div>
       <p>
@@ -899,8 +906,8 @@ ${listaPassos(installGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.11.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.11.exe" download>Baixar portátil</a>
       </p>
 `,
 });
@@ -1122,8 +1129,8 @@ function artigoEn(p, tipo = 'Article') {
 
 const DOWNLOADS_EN = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Download installer</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Download portable</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.11.exe" download>Download installer</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.11.exe" download>Download portable</a>
       </p>`;
 
 const PAGINAS_EN = [];
@@ -1174,7 +1181,7 @@ PAGINAS_EN.push({
       <h2>Download</h2>
 ${DOWNLOADS_EN}
       <p>
-        Version 0.1.10, 84 MB. The Windows SmartScreen may warn on first run, because the app
+        Version 0.1.11: 122.7 MB installer and 111.6 MB portable. The Windows SmartScreen may warn on first run, because the app
         has no paid code signature yet. Click "More info" and then "Run anyway". The SHA-256
         values are on <a href="/downloads.json">downloads.json</a>.
       </p>
@@ -1236,7 +1243,7 @@ PAGINAS_EN.push({
   url: '/en/requirements',
   pt: '/requirements',
   titulo: 'Requirements — Poke Idle Manager',
-  descricao: 'What the app needs to run: Windows 10 or 11 64 bits, internet, a game account and 84 MB of disk space.',
+  descricao: 'What the app needs to run: Windows 10 or 11 64 bits, internet, a game account and 122.7 MB of disk space.',
   kicker: 'Requirements',
   h1: 'What the app needs',
   jsonld: artigoEn({ url: '/en/requirements', h1: 'What the app needs', descricao: 'System, space, connection and account needed to use the app.' }, 'TechArticle'),
@@ -1249,7 +1256,7 @@ PAGINAS_EN.push({
           <tr><td><b>Windows 10 or 11</b></td><td class="sim">Yes</td><td>64 bits version.</td></tr>
           <tr><td><b>Internet</b></td><td class="sim">Yes</td><td>The game runs in the browser. Without internet the account does not load.</td></tr>
           <tr><td><b>Poke Idle World account</b></td><td class="sim">Yes</td><td>The app does not create accounts.</td></tr>
-          <tr><td><b>84 MB free</b></td><td class="sim">Yes</td><td>Size of the installer and of the portable version.</td></tr>
+          <tr><td><b>122.7 MB free</b></td><td class="sim">Yes</td><td>Size of the installer. The portable version has 111.6 MB.</td></tr>
           <tr><td><b>Sign-up on the site</b></td><td class="sim">Optional</td><td>Sign-up is optional, inside the app. It asks for e-mail and password; the site stores the password hash.</td></tr>
           <tr><td><b>Payment or card</b></td><td class="nao">No</td><td>The app is free.</td></tr>
           <tr><td><b>macOS, Linux, Android or iPhone</b></td><td class="nao">No</td><td>This version is Windows only.</td></tr>
@@ -1303,7 +1310,7 @@ PAGINAS_EN.push({
           <tr><td><b>Desktop shortcut</b></td><td class="sim">Yes</td><td class="nao">No</td></tr>
           <tr><td><b>Runs from a USB drive</b></td><td class="nao">No</td><td class="sim">Yes</td></tr>
           <tr><td><b>Remove</b></td><td>From the Windows panel</td><td>Delete the file</td></tr>
-          <tr><td><b>Size</b></td><td>84 MB</td><td>84 MB</td></tr>
+          <tr><td><b>Size</b></td><td>122.7 MB</td><td>111.6 MB</td></tr>
           <tr><td><b>Price</b></td><td>Zero</td><td>Zero</td></tr>
         </tbody>
       </table>
@@ -1330,27 +1337,27 @@ PAGINAS_EN.push({
     totalTime: 'PT5M',
     step: [
       { '@type': 'HowToStep', position: 1, name: 'Choose the file', text: 'Installer for a fixed install. Portable to run from a folder or a USB drive.' },
-      { '@type': 'HowToStep', position: 2, name: 'Download from the site', text: 'Download at pokeidlemanager.com. The file has 84 MB.' },
+      { '@type': 'HowToStep', position: 2, name: 'Download from the site', text: 'Download at pokeidlemanager.com. The installer has 122.7 MB and the portable file has 111.6 MB.' },
       { '@type': 'HowToStep', position: 3, name: 'Pass the Windows warning', text: 'If SmartScreen appears, click More info and then Run anyway.' },
       { '@type': 'HowToStep', position: 4, name: 'Check the SHA-256', text: 'In PowerShell, run Get-FileHash and compare with the value on the site.' },
     ],
   },
   corpo: `
-      <p>The app is one .exe file of 84 MB. No third-party installer, no ad and no mandatory sign-up.</p>
+      <p>The app is one .exe file: 122.7 MB for the installer and 111.6 MB for the portable version. No third-party installer, no ad and no mandatory sign-up.</p>
 
       <h2>Steps</h2>
       <ol>
         <li><b>Choose the file.</b> Installer for a fixed install. Portable to run from a folder or a USB drive.</li>
-        <li><b>Download from the site.</b> Download at pokeidlemanager.com. The file has 84 MB.</li>
+        <li><b>Download from the site.</b> Download at pokeidlemanager.com. The installer has 122.7 MB and the portable file has 111.6 MB.</li>
         <li><b>Pass the Windows warning.</b> Click More info and then Run anyway.</li>
         <li><b>Install or open.</b> The installer creates the desktop shortcut. The portable version just opens.</li>
-        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.10.exe -Algorithm SHA256</code> and compare with the value below.</li>
+        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.11.exe -Algorithm SHA256</code> and compare with the value below.</li>
       </ol>
 
       <h2>SHA-256 of the files</h2>
       <div class="box">
-        <p>Installer:<br /><code>948a222d148a8a12f03a8a8f40811793131c95e2174f45b98d46513f8a635027</code></p>
-        <p style="margin-top:8px">Portable:<br /><code>a6b93271962175230059098f1d0ba3b1b069fd5158760abe6a244be08c98e927</code></p>
+        <p>Installer:<br /><code>3f3ca5fb2112d1824a397bce39abd9226ba24b60237792c1c597df058432aec5</code></p>
+        <p style="margin-top:8px">Portable:<br /><code>61fac4053bfcaa53e19179c35983173707f72b419acf084f73bb8baf55ece928</code></p>
       </div>
       <p>If the value does not match, delete the file and download again. The same data is in <a href="/downloads.json">downloads.json</a>.</p>
 
@@ -1410,6 +1417,13 @@ PAGINAS_EN.push({
   jsonld: artigoEn({ url: '/en/changelog', h1: 'Published versions', descricao: 'Version history of the app, with date and changes.' }),
   corpo: `
       <p>The list starts at the first public version. Nothing is announced before it is online.</p>
+
+      <h2>0.1.11 — 16 December 2026</h2>
+      <ul>
+        <li>Electron updated to version 45.7.0, with security and stability fixes.</li>
+        <li>More reliable site e-mail delivery, such as password recovery and problem reports.</li>
+        <li>The installer no longer carries internal site settings.</li>
+      </ul>
 
       <h2>0.1.10 — 15 December 2026</h2>
       <ul>
@@ -1584,8 +1598,8 @@ function artigoEs(p, tipo = 'Article') {
 
 const DOWNLOADS_ES = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.10.exe" download>Descargar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.10.exe" download>Descargar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.11.exe" download>Descargar instalador</a>
+        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.11.exe" download>Descargar portátil</a>
       </p>`;
 
 const PAGINAS_ES = [];
@@ -1637,7 +1651,7 @@ PAGINAS_ES.push({
       <h2>Descarga</h2>
 ${DOWNLOADS_ES}
       <p>
-        Versión 0.1.10, 84 MB. Windows SmartScreen puede avisar en el primer uso, porque la
+        Versión 0.1.11: 122,7 MB el instalador y 111,6 MB el portátil. Windows SmartScreen puede avisar en el primer uso, porque la
         app todavía no tiene firma de código paga. Haz clic en "Más información" y luego en
         "Ejecutar de todas formas". Los valores SHA-256 están en
         <a href="/downloads.json">downloads.json</a>.
@@ -1699,7 +1713,7 @@ PAGINAS_ES.push({
   pt: '/requirements',
   en: '/en/requirements',
   titulo: 'Requisitos — Poke Idle Manager',
-  descricao: 'Lo que la app necesita para funcionar: Windows 10 u 11 de 64 bits, internet, una cuenta del juego y 84 MB de disco.',
+  descricao: 'Lo que la app necesita para funcionar: Windows 10 u 11 de 64 bits, internet, una cuenta del juego y 122,7 MB de disco.',
   kicker: 'Requisitos',
   h1: 'Lo que la app necesita',
   jsonld: artigoEs({ url: '/es/requisitos', h1: 'Lo que la app necesita', descricao: 'Sistema, espacio, conexión y cuenta necesarios para usar la app.' }, 'TechArticle'),
@@ -1712,7 +1726,7 @@ PAGINAS_ES.push({
           <tr><td><b>Windows 10 u 11</b></td><td class="sim">Sí</td><td>Versión de 64 bits.</td></tr>
           <tr><td><b>Internet</b></td><td class="sim">Sí</td><td>El juego corre en el navegador. Sin internet la cuenta no carga.</td></tr>
           <tr><td><b>Cuenta de Poke Idle World</b></td><td class="sim">Sí</td><td>La app no crea cuentas.</td></tr>
-          <tr><td><b>84 MB libres</b></td><td class="sim">Sí</td><td>Tamaño del instalador y de la versión portátil.</td></tr>
+          <tr><td><b>122,7 MB libres</b></td><td class="sim">Sí</td><td>Tamaño del instalador. La versión portátil tiene 111,6 MB.</td></tr>
           <tr><td><b>Registro en el sitio</b></td><td class="sim">Opcional</td><td>El registro es opcional, en la app. Pide correo y contraseña; el sitio guarda el hash de la contraseña.</td></tr>
           <tr><td><b>Pago o tarjeta</b></td><td class="nao">No</td><td>La app es gratis.</td></tr>
           <tr><td><b>macOS, Linux, Android o iPhone</b></td><td class="nao">No</td><td>Esta versión es solo para Windows.</td></tr>
@@ -1767,7 +1781,7 @@ PAGINAS_ES.push({
           <tr><td><b>Acceso directo en el escritorio</b></td><td class="sim">Sí</td><td class="nao">No</td></tr>
           <tr><td><b>Funciona desde un pendrive</b></td><td class="nao">No</td><td class="sim">Sí</td></tr>
           <tr><td><b>Quitar</b></td><td>Desde el panel de Windows</td><td>Borra el archivo</td></tr>
-          <tr><td><b>Tamaño</b></td><td>84 MB</td><td>84 MB</td></tr>
+          <tr><td><b>Tamaño</b></td><td>122,7 MB</td><td>111,6 MB</td></tr>
           <tr><td><b>Precio</b></td><td>Cero</td><td>Cero</td></tr>
         </tbody>
       </table>
@@ -1795,27 +1809,27 @@ PAGINAS_ES.push({
     totalTime: 'PT5M',
     step: [
       { '@type': 'HowToStep', position: 1, name: 'Elige el archivo', text: 'Instalador para una instalación fija. Portátil para ejecutar desde una carpeta o un pendrive.' },
-      { '@type': 'HowToStep', position: 2, name: 'Descarga del sitio', text: 'Descarga en pokeidlemanager.com. El archivo tiene 84 MB.' },
+      { '@type': 'HowToStep', position: 2, name: 'Descarga del sitio', text: 'Descarga en pokeidlemanager.com. El instalador tiene 122,7 MB y el portátil tiene 111,6 MB.' },
       { '@type': 'HowToStep', position: 3, name: 'Pasa el aviso de Windows', text: 'Si aparece SmartScreen, haz clic en Más información y luego en Ejecutar de todas formas.' },
       { '@type': 'HowToStep', position: 4, name: 'Comprueba el SHA-256', text: 'En PowerShell, ejecuta Get-FileHash y compara con el valor del sitio.' },
     ],
   },
   corpo: `
-      <p>La app es un archivo .exe de 84 MB. Sin instalador de terceros, sin anuncio y sin registro obligatorio.</p>
+      <p>La app es un archivo .exe: el instalador tiene 122,7 MB y la versión portátil tiene 111,6 MB. Sin instalador de terceros, sin anuncio y sin registro obligatorio.</p>
 
       <h2>Pasos</h2>
       <ol>
         <li><b>Elige el archivo.</b> Instalador para una instalación fija. Portátil para ejecutar desde una carpeta o un pendrive.</li>
-        <li><b>Descarga del sitio.</b> Descarga en pokeidlemanager.com. El archivo tiene 84 MB.</li>
+        <li><b>Descarga del sitio.</b> Descarga en pokeidlemanager.com. El instalador tiene 122,7 MB y el portátil tiene 111,6 MB.</li>
         <li><b>Pasa el aviso de Windows.</b> Haz clic en Más información y luego en Ejecutar de todas formas.</li>
         <li><b>Instala o abre.</b> El instalador crea el acceso directo. La versión portátil solo se abre.</li>
-        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.10.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
+        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.11.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
       </ol>
 
       <h2>SHA-256 de los archivos</h2>
       <div class="box">
-        <p>Instalador:<br /><code>948a222d148a8a12f03a8a8f40811793131c95e2174f45b98d46513f8a635027</code></p>
-        <p style="margin-top:8px">Portátil:<br /><code>a6b93271962175230059098f1d0ba3b1b069fd5158760abe6a244be08c98e927</code></p>
+        <p>Instalador:<br /><code>3f3ca5fb2112d1824a397bce39abd9226ba24b60237792c1c597df058432aec5</code></p>
+        <p style="margin-top:8px">Portátil:<br /><code>61fac4053bfcaa53e19179c35983173707f72b419acf084f73bb8baf55ece928</code></p>
       </div>
       <p>Si el valor no coincide, borra el archivo y descarga de nuevo. Los mismos datos están en <a href="/downloads.json">downloads.json</a>.</p>
 
@@ -1877,6 +1891,13 @@ PAGINAS_ES.push({
   jsonld: artigoEs({ url: '/es/changelog', h1: 'Versiones publicadas', descricao: 'Historial de versiones de la app, con la fecha y los cambios.' }),
   corpo: `
       <p>La lista empieza en la primera versión pública. Nada se anuncia antes de estar en línea.</p>
+
+      <h2>0.1.11 — 16 de diciembre de 2026</h2>
+      <ul>
+        <li>Electron actualizado a la versión 45.7.0, con correcciones de seguridad y estabilidad.</li>
+        <li>Envío de correos del sitio más fiable, como recuperar la contraseña y enviar reportes.</li>
+        <li>El instalador ya no lleva configuraciones internas del sitio.</li>
+      </ul>
 
       <h2>0.1.10 — 15 de diciembre de 2026</h2>
       <ul>

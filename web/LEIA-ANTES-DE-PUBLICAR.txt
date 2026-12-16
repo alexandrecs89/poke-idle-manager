@@ -82,7 +82,7 @@ Conferir depois de publicar
   https://pokeidlemanager.com/mcp (POST JSON-RPC) -> servidor MCP
   http://pokeidlemanager.com/                     -> deve ir para https
 
-Teste do download: o botao "Baixar instalador" deve baixar 84 MB.
+Teste do download: o botao "Baixar instalador" deve baixar 122,7 MB.
 
 E-mail
 ------

@@ -6,7 +6,8 @@
 //   - o .gitignore não protege os arquivos com segredo;
 //   - um arquivo com segredo aparece na lista do Git;
 //   - um segredo real (senha do FTP ou chave da Mellowtel) aparece no texto de
-//     algum arquivo que iria para o repositório.
+//     algum arquivo que iria para o repositório;
+//   - o .env tem alguma chave que não é do app (o instalador copia o .env).
 //
 // Os valores dos segredos nunca são mostrados na saída.
 const fs = require('node:fs');
@@ -48,6 +49,17 @@ ok(gitignore.includes('release-publico/'), '.gitignore protege release-publico/'
 const SEGREDOS = [];
 const env = readEnv(path.join(raiz, '.env'));
 const deploy = readEnv(path.join(raiz, 'deploy.env'));
+
+// O instalador copia o .env para dentro do app. Por isso o .env só pode ter
+// chaves do app. Senha do painel, FTP e outras chaves ficam no deploy.env.
+const CHAVES_ENV_APP = ['MELLOWTEL_KEY', 'PIM_UPDATE_URL'];
+const chavesEnv = Object.keys(env);
+const chavesFora = chavesEnv.filter((nome) => !CHAVES_ENV_APP.includes(nome));
+ok(
+  chavesFora.length === 0,
+  '.env tem só chaves do app (' + CHAVES_ENV_APP.join(', ') + ')' +
+    (chavesFora.length ? ' — tire do .env: ' + chavesFora.join(', ') : '')
+);
 for (const [nome, valor] of Object.entries({ ...env, ...deploy })) {
   // Só valores com tamanho de segredo. Ignora host, usuário e diretório.
   if (!valor || valor.length < 8) continue;
