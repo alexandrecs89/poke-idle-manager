@@ -1407,6 +1407,138 @@ PAGINAS_EN.push({
 });
 
 PAGINAS_EN.push({
+  arquivo: 'en/guia-4-contas.html',
+  url: '/en/guide/four-accounts',
+  pt: '/guide/four-accounts',
+  titulo: 'Guide: up to 4 Poke Idle World accounts in one window',
+  descricao: 'Step by step to open up to 4 accounts in the Poke Idle Manager, choose the view and switch between accounts.',
+  kicker: 'Guide',
+  h1: 'Four accounts in one window',
+  jsonld: artigoEn({ url: '/en/guide/four-accounts', h1: 'Four accounts in one window', descricao: 'How to add, name and switch up to 4 accounts in the app.' }),
+  corpo: `
+      <p>The app is made for players who run more than one account. This is the order that works best the first time.</p>
+
+      <h2>Steps</h2>
+      <ol>
+        <li><b>Download and open the app.</b> Use the installer or the portable version. Open the Poke Idle Manager on Windows.</li>
+        <li><b>Click + Account.</b> The app opens the game in its own panel. Each account has one panel.</li>
+        <li><b>Log in once.</b> Log in to the game inside the panel. The app does not see or store your password.</li>
+        <li><b>Repeat up to 4 accounts.</b> The limit is 4 accounts, the same as the Poke Idle World rules.</li>
+        <li><b>Choose the view.</b> Grid shows four frames. Spotlight shows one large account. Single shows only the chosen account.</li>
+      </ol>
+
+      <h2>Views</h2>
+      <ul>
+        <li><b>Grid:</b> four game frames side by side.</li>
+        <li><b>Spotlight:</b> one large account and the others small.</li>
+        <li><b>Single:</b> only the account chosen on the screen.</li>
+      </ul>
+
+      <h2>What each account shows</h2>
+      <p>
+        Name, XP per hour, gold per hour, balance, potions and balls. The app also shows the
+        live bonus of each account. See the <a href="/en/guide/live-bonus">live bonus guide</a>.
+      </p>
+
+      <h2>Limit</h2>
+      <p>Up to 4 accounts. The app does not help to go past this limit, because the limit comes from the game.</p>
+
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.11.exe" download>Download installer</a>
+        <a class="cta ghost" href="/en/guides">See the other guides</a>
+      </p>
+`,
+});
+
+PAGINAS_EN.push({
+  arquivo: 'en/guia-xp.html',
+  url: '/en/guide/xp-per-hour',
+  pt: '/guide/xp-per-hour',
+  titulo: 'Guide: XP per hour, gold and 24 h history',
+  descricao: 'What each number on the account card shows in the Poke Idle Manager: XP per hour, gold per hour, balance, items and 24 hour history.',
+  kicker: 'Guide',
+  h1: 'XP per hour and gold',
+  jsonld: artigoEn({ url: '/en/guide/xp-per-hour', h1: 'XP per hour and gold', descricao: 'What each number on the account card means.' }),
+  corpo: `
+      <p>The app does not calculate the game. It shows the numbers the game already sends to your computer and splits these numbers by account.</p>
+
+      <h2>Steps</h2>
+      <ol>
+        <li><b>Open the app and log in to the account.</b> The game starts to send the numbers of the account.</li>
+        <li><b>Read the account card.</b> The card shows XP per hour, gold per hour, balance, potions and balls.</li>
+        <li><b>See the history.</b> The chart shows the last 24 hours of the account.</li>
+      </ol>
+
+      <h2>What each number means</h2>
+      <table>
+        <thead><tr><th>Number</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><b>XP/h</b></td><td>How much XP the account gets per hour.</td></tr>
+          <tr><td><b>Gold/h</b></td><td>How much gold the account gets per hour.</td></tr>
+          <tr><td><b>Balance</b></td><td>The total XP and gold of the account at that moment.</td></tr>
+          <tr><td><b>Items</b></td><td>Potions and balls the account still has.</td></tr>
+          <tr><td><b>24 h history</b></td><td>How the gain of the account changed in the last 24 hours.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>When a dash appears</h2>
+      <p>
+        A dash means the account has not sent data yet. This happens before the login or
+        when the account disconnects. The app warns when the account disconnects and tries to reconnect.
+      </p>
+
+      <h2>What it is for</h2>
+      <p>
+        Use it to compare the accounts and see which one gains less. The decision to change
+        map, item or live stream is still yours, inside the game.
+      </p>
+
+      <p><a class="cta ghost" href="/en/guides">See the other guides</a></p>
+`,
+});
+
+PAGINAS_EN.push({
+  arquivo: 'en/guia-bonus-live.html',
+  url: '/en/guide/live-bonus',
+  pt: '/guide/live-bonus',
+  titulo: 'Guide: live bonus — 35% and 25%',
+  descricao: 'How the Poke Idle World live bonus works and how the app shows the bonus of each account: 5 live streams, 2 highlights, 35% or 25%.',
+  kicker: 'Guide',
+  h1: 'Live bonus',
+  jsonld: artigoEn({ url: '/en/guide/live-bonus', h1: 'Live bonus', descricao: 'How the live bonus works and how the app shows it.' }),
+  corpo: `
+      <p>The live bonus belongs to the game, not to the app. The app only shows the bonus and the list of live streams the game is counting.</p>
+
+      <h2>Steps</h2>
+      <ol>
+        <li><b>See the bonus on the card.</b> Each account shows the live bonus and the cast bonus the game is paying.</li>
+        <li><b>Check the counted channels.</b> The app shows which live streams the game is counting at that moment.</li>
+        <li><b>Turn on the automatic choice.</b> With the option on, the app chooses and opens the live streams by itself.</li>
+      </ol>
+
+      <h2>How the game adds up</h2>
+      <p>The game adds up the open live streams of one platform at a time, up to 5 channels. Highlighted live streams pay more.</p>
+
+      <h2>The two values</h2>
+      <table>
+        <thead><tr><th>Live streams on Twitch</th><th>XP bonus</th></tr></thead>
+        <tbody>
+          <tr><td>5 live streams with 2 highlights</td><td><b>35%</b></td></tr>
+          <tr><td>5 live streams with no highlight</td><td><b>25%</b></td></tr>
+        </tbody>
+      </table>
+
+      <h2>What the app does not do</h2>
+      <p>
+        The app does not open live streams in your place inside the game and does not click in
+        the game. It only chooses the order of the channels in the live stream list.
+      </p>
+
+      <p><a class="cta ghost" href="/en/guides">See the other guides</a></p>
+`,
+});
+
+PAGINAS_EN.push({
   arquivo: 'en/changelog.html',
   url: '/en/changelog',
   pt: '/changelog',
@@ -1680,7 +1812,7 @@ PAGINAS_ES.push({
   pt: '/guides',
   en: '/en/guides',
   titulo: 'Guías — Poke Idle Manager',
-  descricao: 'Cinco guías cortas del Poke Idle Manager: cuatro cuentas, XP por hora, bono de directo, instalación y lo que lee la app.',
+  descricao: 'Guías cortas del Poke Idle Manager: instalación y lo que lee la app.',
   kicker: 'Guías',
   h1: 'Guías de la app',
   jsonld: {
@@ -1694,7 +1826,7 @@ PAGINAS_ES.push({
     publisher: organizacao(),
   },
   corpo: `
-      <p>Cinco textos cortos. Cada uno cubre una parte de la app. Sin datos inventados.</p>
+      <p>Dos textos cortos. Cada uno cubre una parte de la app. Sin datos inventados.</p>
 
       <div class="cards">
         <a class="card" href="/es/guia/instalacion"><b>Instalar y comprobar</b><span>Instalador, versión portátil, aviso de Windows y SHA-256.</span></a>
@@ -2012,6 +2144,9 @@ const SITEMAP = [
   { url: '/en/changelog', prioridade: '0.5', frequencia: 'weekly', arquivo: 'en/changelog.html' },
   { url: '/en/guide/install', prioridade: '0.6', frequencia: 'monthly', arquivo: 'en/guia-instalacao.html' },
   { url: '/en/guide/read-only', prioridade: '0.5', frequencia: 'monthly', arquivo: 'en/guia-seguranca.html' },
+  { url: '/en/guide/four-accounts', prioridade: '0.6', frequencia: 'monthly', arquivo: 'en/guia-4-contas.html' },
+  { url: '/en/guide/xp-per-hour', prioridade: '0.5', frequencia: 'monthly', arquivo: 'en/guia-xp.html' },
+  { url: '/en/guide/live-bonus', prioridade: '0.5', frequencia: 'monthly', arquivo: 'en/guia-bonus-live.html' },
   { url: '/es/', prioridade: '0.7', frequencia: 'monthly', arquivo: 'es/index.html' },
   { url: '/es/guias', prioridade: '0.6', frequencia: 'monthly', arquivo: 'es/guias.html' },
   { url: '/es/requisitos', prioridade: '0.6', frequencia: 'monthly', arquivo: 'es/requisitos.html' },
