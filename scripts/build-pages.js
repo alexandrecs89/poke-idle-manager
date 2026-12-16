@@ -1602,29 +1602,58 @@ PAGINAS_EN.push({
         <li>The app warns when a new version is out, with a button that opens the download.</li>
         <li>The warning is checked once a day and can be dismissed until the next version.</li>
         <li>24 h XP chart on each account card.</li>
-        <li>The partner at the top of the app changes every 1 minute.</li>
-        <li>English version of the app, with a language button in the header.</li>
+        <li>The partner at the top of the app changes every 1 minute, not on every state read.</li>
       </ul>
 
       <h2>0.1.4 — 14 December 2026</h2>
       <ul>
         <li>The app reads partners and partner streamers from the site. The list changes in the panel, with no app update.</li>
         <li>Potions and balls field readable in the light theme.</li>
+        <li>Check boxes and mouse hover follow the theme.</li>
       </ul>
 
       <h2>0.1.3 — 14 December 2026</h2>
       <ul>
         <li>The app got the same look as the site: paper, ink and two highlight colours.</li>
         <li>Light and dark theme in the app and on the site. The choice is saved.</li>
+        <li>New screenshots of the panel, in the light theme.</li>
+      </ul>
+
+      <h2>0.1.2 — 14 December 2026</h2>
+      <ul>
+        <li>New project icon, in the app, the installer and the site.</li>
+        <li>Site with a new look: paper, ink and two highlight colours.</li>
+        <li>Real screenshots of the panel and a short GIF showing the accounts.</li>
+      </ul>
+
+      <h2>0.1.1 — 14 December 2026</h2>
+      <ul>
+        <li>The app warns when a new version is out. The warning shows in the app and opens the download page.</li>
+        <li>The warning reads the <a href="/latest.json">latest.json</a> file on the site.</li>
       </ul>
 
       <h2>0.1.0 — 14 December 2026</h2>
       <p>First public version, for Windows 10 and 11, 64 bits.</p>
+      <ul>
+        <li>Up to 4 Poke Idle World accounts in one window.</li>
+        <li>XP per hour, gold per hour, balance and 24 h history per account.</li>
+        <li>Grid, spotlight or single account view.</li>
+        <li>Live and cast bonus per account.</li>
+        <li>Low item warning and account disconnect warning.</li>
+        <li>Read only: the app does not click and does not send action to the game.</li>
+        <li>Installer and portable version, with published SHA-256.</li>
+      </ul>
 
       <h2>How to check the version</h2>
       <p>
         The version is in the file name and in the app header. The data of each file is in
         <a href="/downloads.json">downloads.json</a>.
+      </p>
+
+      <h2>Next versions</h2>
+      <p>
+        No date is set. When a new version is out, the item goes in here on the same day and the
+        <a href="/sitemap.xml">sitemap</a> is updated.
       </p>
 `,
 });
@@ -2215,26 +2244,58 @@ PAGINAS_ES.push({
         <li>La app avisa cuando hay una versión nueva, con un botón que abre la descarga.</li>
         <li>El aviso se revisa una vez al día y se puede ocultar hasta la próxima versión.</li>
         <li>Gráfico de XP de 24 h en cada tarjeta de cuenta.</li>
+        <li>El socio de arriba cambia cada 1 minuto, no en cada lectura del estado.</li>
       </ul>
 
       <h2>0.1.4 — 14 de diciembre de 2026</h2>
       <ul>
         <li>La app lee socios y streamers socios del sitio. La lista cambia en el panel, sin actualizar la app.</li>
+        <li>Campo de pociones y bolas legible en el tema claro.</li>
+        <li>Las casillas de marcar y el paso del ratón siguen el tema.</li>
       </ul>
 
       <h2>0.1.3 — 14 de diciembre de 2026</h2>
       <ul>
         <li>La app recibió el mismo diseño del sitio: papel, tinta y dos colores de destaque.</li>
         <li>Tema claro y oscuro en la app y en el sitio. La elección queda guardada.</li>
+        <li>Capturas nuevas del panel, en el tema claro.</li>
+      </ul>
+
+      <h2>0.1.2 — 14 de diciembre de 2026</h2>
+      <ul>
+        <li>Icono nuevo del proyecto, en la app, el instalador y el sitio.</li>
+        <li>Sitio con diseño nuevo: papel, tinta y dos colores de destaque.</li>
+        <li>Capturas reales del panel y un GIF corto que muestra las cuentas.</li>
+      </ul>
+
+      <h2>0.1.1 — 14 de diciembre de 2026</h2>
+      <ul>
+        <li>La app avisa cuando hay una versión nueva. El aviso aparece en la app y lleva a la página de descarga.</li>
+        <li>El aviso lee el archivo <a href="/latest.json">latest.json</a> del sitio.</li>
       </ul>
 
       <h2>0.1.0 — 14 de diciembre de 2026</h2>
       <p>Primera versión pública, para Windows 10 y 11, 64 bits.</p>
+      <ul>
+        <li>Hasta 4 cuentas de Poke Idle World en una ventana.</li>
+        <li>XP por hora, oro por hora, saldo e historial de 24 h por cuenta.</li>
+        <li>Vista en cuadrícula, destacada o de una sola cuenta.</li>
+        <li>Bono de directo y de cast por cuenta.</li>
+        <li>Aviso de ítem por acabarse y aviso de desconexión de la cuenta.</li>
+        <li>Solo lectura: la app no hace clic y no envía acción al juego.</li>
+        <li>Instalador y versión portátil, con SHA-256 publicado.</li>
+      </ul>
 
       <h2>Cómo ver la versión</h2>
       <p>
         La versión está en el nombre del archivo y en el encabezado de la app. Los datos de
         cada archivo están en <a href="/downloads.json">downloads.json</a>.
+      </p>
+
+      <h2>Próximas versiones</h2>
+      <p>
+        No hay fecha marcada. Cuando sale una versión nueva, el ítem entra aquí el mismo día y el
+        <a href="/sitemap.xml">sitemap</a> se actualiza.
       </p>
 `,
 });
