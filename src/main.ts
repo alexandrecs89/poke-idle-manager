@@ -200,6 +200,14 @@ const isSmokeGame = process.argv.includes('--smoke-game')
 const isSmokeHud = process.argv.includes('--smoke-hud')
 const isSmokeReader = process.argv.includes('--smoke-reader')
 const isCountryTest = process.argv.includes('--country-test')
+// Teste dos fluxos da conta: janela escondida e pasta de dados isolada.
+// Nao entra em isTestMode: o teste precisa gravar conta.json e accounts.json.
+const isContaTest = process.argv.includes('--conta-test')
+if (isContaTest) {
+  const indiceDir = process.argv.indexOf('--conta-test')
+  const dirTeste = process.argv[indiceDir + 1]
+  if (dirTeste && !dirTeste.startsWith('--')) app.setPath('userData', path.resolve(dirTeste))
+}
 const isTestMode = isSmoke || isSmokeGame || isSmokeHud || isSmokeReader || isCountryTest
 
 const huds = new Map<string, HudSnapshot>()
@@ -1662,6 +1670,7 @@ function registerIpc(): void {
       saveState()
       placeViews()
       publish()
+      contaEnviarAjustes()
     }
     return snapshot()
   })
@@ -1670,6 +1679,7 @@ function registerIpc(): void {
       sidebarPosition = value
       saveState()
       publish()
+      contaEnviarAjustes()
     }
     return snapshot()
   })
@@ -1677,6 +1687,7 @@ function registerIpc(): void {
     compact = Boolean(value)
     saveState()
     publish()
+    contaEnviarAjustes()
     return snapshot()
   })
   ipcMain.handle('alerts:set', (_event, patch: Partial<AlertSettings>) => {
@@ -1690,6 +1701,7 @@ function registerIpc(): void {
     }
     saveState()
     publish()
+    contaEnviarAjustes()
     return snapshot()
   })
   ipcMain.on('stage:set', (_event, rect: Rect) => {
@@ -1774,6 +1786,7 @@ function registerIpc(): void {
       autoTimer = null
     }
     publish()
+    contaEnviarAjustes()
     return snapshot()
   })
   ipcMain.handle('lives:main', (_event, id: string) => {
@@ -1958,6 +1971,13 @@ function registerIpc(): void {
   })
   ipcMain.handle('app:open-external', (_event, url: string) => {
     if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return { ok: false }
+    if (isContaTest) {
+      // No teste nao abre o navegador: so anota o endereco para conferir.
+      try {
+        if (process.env.PIM_ABRIR_LOG) fs.appendFileSync(process.env.PIM_ABRIR_LOG, url + '\n', 'utf8')
+      } catch {}
+      return { ok: true }
+    }
     void shell.openExternal(url)
     return { ok: true }
   })
@@ -2033,7 +2053,85 @@ function registerIpc(): void {
       // sem permissao para salvar: a sessao vale so agora
     }
   }
-  async function contaChamar(corpo: Record<string, any>): Promise<{ status: number; ok: boolean; erro?: string; token?: string; usuario?: Record<string, any> }> {
+  // Ajustes locais que viajam com a conta: layout, barra, alertas e auto bonus.
+  function ajustesAtuais(): Record<string, any> {
+    return { layout, sidebarPosition, compact, alerts, autoBonus }
+  }
+
+  function aplicarAjustesConta(ajustes: any): void {
+    if (!ajustes || typeof ajustes !== 'object') return
+    let mudou = false
+    if (ajustes.layout === 'grid' || ajustes.layout === 'spotlight' || ajustes.layout === 'single') {
+      if (layout !== ajustes.layout) mudou = true
+      layout = ajustes.layout
+    }
+    if (
+      ajustes.sidebarPosition === 'left' ||
+      ajustes.sidebarPosition === 'right' ||
+      ajustes.sidebarPosition === 'top' ||
+      ajustes.sidebarPosition === 'bottom'
+    ) {
+      if (sidebarPosition !== ajustes.sidebarPosition) mudou = true
+      sidebarPosition = ajustes.sidebarPosition
+    }
+    if (typeof ajustes.compact === 'boolean') {
+      if (compact !== ajustes.compact) mudou = true
+      compact = ajustes.compact
+    }
+    if (ajustes.alerts && typeof ajustes.alerts === 'object') {
+      const al = ajustes.alerts
+      const proximo = {
+        potions: intOrZero(al.potions, alerts.potions),
+        balls: intOrZero(al.balls, alerts.balls),
+        mode:
+          al.mode === 'painel' || al.mode === 'notificacao' || al.mode === 'ambos'
+            ? al.mode
+            : alerts.mode,
+      }
+      if (
+        proximo.potions !== alerts.potions ||
+        proximo.balls !== alerts.balls ||
+        proximo.mode !== alerts.mode
+      ) {
+        mudou = true
+      }
+      alerts = proximo
+    }
+    if (typeof ajustes.autoBonus === 'boolean' && ajustes.autoBonus !== autoBonus) {
+      autoBonus = ajustes.autoBonus
+      autoSeq += 1
+      mudou = true
+      if (autoBonus) {
+        if (!mainId) mainId = pickMain()?.id ?? null
+        startAutoBonus()
+        void applyAutoBonus()
+      } else if (autoTimer) {
+        clearInterval(autoTimer)
+        autoTimer = null
+      }
+    }
+    if (mudou) {
+      saveState()
+      placeViews()
+      publish()
+    }
+  }
+
+  let ajustesTimer: NodeJS.Timeout | null = null
+  function contaEnviarAjustes(): void {
+    if (ajustesTimer) clearTimeout(ajustesTimer)
+    ajustesTimer = setTimeout(() => {
+      ajustesTimer = null
+      const local = contaLerLocal()
+      if (!local) return
+      void contaChamar({ acao: 'atualizar', token: local.token, ajustes: ajustesAtuais() }).then((r) => {
+        if (r.ok && r.usuario) contaGravarLocal({ token: local.token, usuario: r.usuario })
+        else if (r.status === 401) contaGravarLocal(null)
+      })
+    }, 900)
+  }
+
+  async function contaChamar(corpo: Record<string, any>): Promise<{ status: number; ok: boolean; erro?: string; token?: string; usuario?: Record<string, any>; email_enviado?: boolean; fechadas?: number }> {
     const url = process.env.PIM_CONTA_URL || 'https://pokeidlemanager.com/conta.php'
     const controle = new AbortController()
     const relogio = setTimeout(() => controle.abort(), 15000)
@@ -2057,6 +2155,8 @@ function registerIpc(): void {
         erro: typeof dados.erro === 'string' ? dados.erro : resposta.ok ? undefined : 'erro no servidor',
         token: typeof dados.token === 'string' ? dados.token : undefined,
         usuario: dados.usuario && typeof dados.usuario === 'object' ? dados.usuario : undefined,
+        email_enviado: typeof dados.email_enviado === 'boolean' ? dados.email_enviado : undefined,
+        fechadas: typeof dados.fechadas === 'number' ? dados.fechadas : undefined,
       }
     } catch {
       return { status: 0, ok: false, erro: 'sem conexao com o servidor' }
@@ -2075,7 +2175,7 @@ function registerIpc(): void {
     })
     if (r.ok && r.token && r.usuario) {
       contaGravarLocal({ token: r.token, usuario: r.usuario })
-      return { ok: true, usuario: r.usuario }
+      return { ok: true, usuario: r.usuario, email_enviado: r.email_enviado }
     }
     return { ok: false, erro: r.erro || 'erro no servidor', status: r.status }
   })
@@ -2086,6 +2186,7 @@ function registerIpc(): void {
       senha: String(payload?.senha || ''),
     })
     if (r.ok && r.token && r.usuario) {
+      aplicarAjustesConta(r.usuario.ajustes)
       contaGravarLocal({ token: r.token, usuario: r.usuario })
       return { ok: true, usuario: r.usuario }
     }
@@ -2096,13 +2197,44 @@ function registerIpc(): void {
     if (!local) return { ok: false, usuario: null }
     const r = await contaChamar({ acao: 'estado', token: local.token })
     if (r.ok && r.usuario) {
+      aplicarAjustesConta(r.usuario.ajustes)
       contaGravarLocal({ token: local.token, usuario: r.usuario })
       return { ok: true, usuario: r.usuario }
     }
     if (r.status === 401) contaGravarLocal(null)
     return { ok: false, usuario: null, erro: r.erro }
   })
-  ipcMain.handle('conta:atualizar', async (_event, patch: { skin?: string; tema?: string; idioma?: string }) => {
+  ipcMain.handle('conta:reenviar-verificacao', async () => {
+    const local = contaLerLocal()
+    const email = String(local?.usuario?.email || '')
+    if (!email) return { ok: false, erro: 'sem conta logada' }
+    const r = await contaChamar({ acao: 'reenviar-verificacao', email })
+    return { ok: r.ok, erro: r.erro }
+  })
+  ipcMain.handle('conta:pedir-reset', async (_event, payload: { email?: string }) => {
+    const email = String(payload?.email || '').trim()
+    if (!email) return { ok: false, erro: 'e-mail invalido' }
+    const r = await contaChamar({ acao: 'pedir-reset', email })
+    return { ok: r.ok, erro: r.erro, status: r.status }
+  })
+  ipcMain.handle('conta:redefinir', async (_event, payload: { email?: string; codigo?: string; senha?: string }) => {
+    const r = await contaChamar({
+      acao: 'redefinir',
+      email: String(payload?.email || ''),
+      codigo: String(payload?.codigo || ''),
+      senha: String(payload?.senha || ''),
+    })
+    if (r.ok) contaGravarLocal(null)
+    return { ok: r.ok, erro: r.erro, status: r.status }
+  })
+  ipcMain.handle('conta:fechar-outras', async () => {
+    const local = contaLerLocal()
+    if (!local) return { ok: false, erro: 'sem conta logada' }
+    const r = await contaChamar({ acao: 'fechar-outras', token: local.token })
+    if (r.status === 401) contaGravarLocal(null)
+    return { ok: r.ok, erro: r.erro, status: r.status, fechadas: r.fechadas || 0 }
+  })
+  ipcMain.handle('conta:atualizar', async (_event, patch: { skin?: string; tema?: string; idioma?: string; cor?: string }) => {
     const local = contaLerLocal()
     if (!local) return { ok: false, usuario: null }
     const sistema = typeof process.getSystemVersion === 'function' ? process.getSystemVersion() : process.platform
@@ -2112,6 +2244,8 @@ function registerIpc(): void {
       skin: typeof patch?.skin === 'string' ? patch.skin : undefined,
       tema: typeof patch?.tema === 'string' ? patch.tema : undefined,
       idioma: typeof patch?.idioma === 'string' ? patch.idioma : undefined,
+      cor: typeof patch?.cor === 'string' ? patch.cor : undefined,
+      ajustes: ajustesAtuais(),
       versao: app.getVersion(),
       sistema,
       contas: accounts.length,
@@ -2732,9 +2866,9 @@ function createWindow(): void {
   })
 
   // O app sempre abre maximizado. O usuario ainda pode restaurar a janela.
-  win.maximize()
+  if (!isContaTest) win.maximize()
 
-  if (isSmoke) {
+  if (isSmoke || isContaTest) {
     win.webContents.on('console-message', (_event, level, message, line, source) => {
       console.log('CONSOLE ' + level + ': ' + message + ' (' + source + ':' + line + ')')
     })
@@ -2745,7 +2879,11 @@ function createWindow(): void {
 
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'))
   win.once('ready-to-show', () => {
-    if (isSmoke) return
+    if (isContaTest && process.env.PIM_SHOW === '1') {
+      win?.showInactive()
+      return
+    }
+    if (isSmoke || isContaTest) return
     win?.show()
     // As lives so abrem com a janela na tela: com a pagina escondida a
     // Twitch pausa o video e o tempo nao conta.
@@ -2833,18 +2971,20 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 
 if (process.env.PIM_DEBUG === '1') {
   // Canal local para inspecionar a pagina durante o desenvolvimento.
-  app.commandLine.appendSwitch('remote-debugging-port', '9222')
+  app.commandLine.appendSwitch('remote-debugging-port', process.env.PIM_DEBUG_PORT || '9222')
 }
 
 app.whenReady().then(() => {
   loadState()
   loadHudCache()
   loadStatsHistory()
-  void loadItemCatalog()
-  void loadCreatureCatalog()
   registerSpriteProtocol()
   registerIpc()
   createWindow()
+  // Teste dos fluxos da conta: sem bandeja, atalhos, bandeira de foco ou rede externa.
+  if (isContaTest) return
+  void loadItemCatalog()
+  void loadCreatureCatalog()
   createTray()
   logLine('App aberto ' + app.getVersion())
   contarFunil()

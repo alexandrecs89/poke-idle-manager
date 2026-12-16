@@ -88,6 +88,14 @@
       </span>
     </div>
 
+    <div class="update-bar email-bar" id="email-bar" role="status" aria-live="polite" hidden>
+      <span class="update-text" id="email-text">Confirme o seu e-mail para liberar as skins extras e a cor de destaque.</span>
+      <span class="update-actions">
+        <button type="button" id="email-resend" class="primary">Reenviar e-mail</button>
+        <button type="button" id="email-open">Ver conta</button>
+      </span>
+    </div>
+
     <main>
       <aside class="sidebar">
         <div class="sidebar-title">
@@ -158,8 +166,10 @@
           <button type="button" id="skin-close" class="icon" aria-label="Fechar">✕</button>
         </header>
         <div class="modal-body">
-          <p class="modal-note dim">Claro e escuro são livres para todos. As outras skins ficam liberadas quando você entra na sua conta da plataforma.</p>
+          <p class="modal-note dim">Claro e escuro são livres para todos. As outras skins e a cor de destaque ficam liberadas quando você confirma o e-mail da sua conta da plataforma.</p>
           <div class="skin-grid" id="skin-grid"></div>
+          <p class="modal-note dim">Cor de destaque</p>
+          <div class="cor-grid" id="cor-grid"></div>
         </div>
       </div>
     </div>

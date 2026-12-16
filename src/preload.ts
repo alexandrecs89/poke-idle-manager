@@ -46,8 +46,13 @@ const api = {
     ipcRenderer.invoke('conta:registrar', payload),
   contaEntrar: (payload: { email: string; senha: string }) => ipcRenderer.invoke('conta:entrar', payload),
   contaEstado: () => ipcRenderer.invoke('conta:estado'),
-  contaAtualizar: (patch: { skin?: string; tema?: string; idioma?: string }) =>
+  contaAtualizar: (patch: { skin?: string; tema?: string; idioma?: string; cor?: string }) =>
     ipcRenderer.invoke('conta:atualizar', patch),
+  contaReenviarVerificacao: () => ipcRenderer.invoke('conta:reenviar-verificacao'),
+  contaPedirReset: (email: string) => ipcRenderer.invoke('conta:pedir-reset', { email }),
+  contaRedefinir: (payload: { email: string; codigo: string; senha: string }) =>
+    ipcRenderer.invoke('conta:redefinir', payload),
+  contaFecharOutras: () => ipcRenderer.invoke('conta:fechar-outras'),
   contaSair: () => ipcRenderer.invoke('conta:sair'),
   contaApagar: () => ipcRenderer.invoke('conta:apagar'),
   contar: (tipo: string, id: string) => ipcRenderer.invoke('app:contar', { tipo, id }),
