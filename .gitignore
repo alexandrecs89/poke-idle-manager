@@ -14,3 +14,5 @@ skills-lock.json
 
 # Copia dos dados do site no seu computador
 copia-local/
+
+scripts/comandos-locais.js
