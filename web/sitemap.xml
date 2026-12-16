@@ -199,6 +199,24 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://pokeidlemanager.com/es/guia/cuatro-cuentas</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pokeidlemanager.com/es/guia/xp-por-hora</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://pokeidlemanager.com/es/guia/bono-directo</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://pokeidlemanager.com/programa-streamers.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>

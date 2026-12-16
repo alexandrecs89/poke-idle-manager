@@ -112,6 +112,9 @@ const PARES_ES = {
   'changelog.html': '/es/changelog',
   'guia-instalacao.html': '/es/guia/instalacion',
   'guia-seguranca.html': '/es/guia/solo-lectura',
+  'guia-4-contas.html': '/es/guia/cuatro-cuentas',
+  'guia-xp.html': '/es/guia/xp-por-hora',
+  'guia-bonus-live.html': '/es/guia/bono-directo',
 };
 
 function layout(p) {
@@ -1646,6 +1649,7 @@ const RODAPE_ES = [
   ['/es/changelog', 'Cambios'],
   ['/es/guia/instalacion', 'Instalación'],
   ['/es/guia/solo-lectura', 'Lo que lee la app'],
+  ['/es/guia/cuatro-cuentas', 'Cuatro cuentas'],
   ['/', 'Português'],
   ['/en/', 'English'],
 ];
@@ -1812,7 +1816,7 @@ PAGINAS_ES.push({
   pt: '/guides',
   en: '/en/guides',
   titulo: 'Guías — Poke Idle Manager',
-  descricao: 'Guías cortas del Poke Idle Manager: instalación y lo que lee la app.',
+  descricao: 'Cinco guías cortas del Poke Idle Manager: cuatro cuentas, XP por hora, bono de directo, instalación y lo que lee la app.',
   kicker: 'Guías',
   h1: 'Guías de la app',
   jsonld: {
@@ -1826,9 +1830,12 @@ PAGINAS_ES.push({
     publisher: organizacao(),
   },
   corpo: `
-      <p>Dos textos cortos. Cada uno cubre una parte de la app. Sin datos inventados.</p>
+      <p>Cinco textos cortos. Cada uno cubre una parte de la app. Sin datos inventados.</p>
 
       <div class="cards">
+        <a class="card" href="/es/guia/cuatro-cuentas"><b>Hasta 4 cuentas en una ventana</b><span>Cómo añadir, nombrar y cambiar de cuenta.</span></a>
+        <a class="card" href="/es/guia/xp-por-hora"><b>XP por hora y oro</b><span>Qué significa cada número de la tarjeta.</span></a>
+        <a class="card" href="/es/guia/bono-directo"><b>Bono de directo</b><span>Los 5 directos, los 2 destacados y el 35% o 25%.</span></a>
         <a class="card" href="/es/guia/instalacion"><b>Instalar y comprobar</b><span>Instalador, versión portátil, aviso de Windows y SHA-256.</span></a>
         <a class="card" href="/es/guia/solo-lectura"><b>Lo que lee la app</b><span>Solo lectura, sin clics, sin contraseña guardada y sin apuestas.</span></a>
       </div>
@@ -2012,6 +2019,141 @@ PAGINAS_ES.push({
 });
 
 PAGINAS_ES.push({
+  arquivo: 'es/guia-cuatro-cuentas.html',
+  url: '/es/guia/cuatro-cuentas',
+  pt: '/guide/four-accounts',
+  en: '/en/guide/four-accounts',
+  titulo: 'Guía: hasta 4 cuentas de Poke Idle World en una ventana',
+  descricao: 'Paso a paso para abrir hasta 4 cuentas en el Poke Idle Manager, elegir la vista y cambiar entre las cuentas.',
+  kicker: 'Guía',
+  h1: 'Cuatro cuentas en una ventana',
+  jsonld: artigoEs({ url: '/es/guia/cuatro-cuentas', h1: 'Cuatro cuentas en una ventana', descricao: 'Cómo añadir, nombrar y cambiar hasta 4 cuentas en la app.' }),
+  corpo: `
+      <p>La app está hecha para quien usa más de una cuenta. Este es el orden que funciona mejor la primera vez.</p>
+
+      <h2>Pasos</h2>
+      <ol>
+        <li><b>Descarga y abre la app.</b> Usa el instalador o la versión portátil. Abre el Poke Idle Manager en Windows.</li>
+        <li><b>Haz clic en + Cuenta.</b> La app abre el juego en un panel propio. Cada cuenta tiene un panel.</li>
+        <li><b>Inicia sesión una vez.</b> Entra en el juego dentro del panel. La app no ve ni guarda tu contraseña.</li>
+        <li><b>Repite hasta 4 cuentas.</b> El límite es 4 cuentas, el mismo de las reglas de Poke Idle World.</li>
+        <li><b>Elige la vista.</b> Cuadrícula muestra cuatro marcos. Destacada muestra una cuenta grande. Única muestra solo la cuenta elegida.</li>
+      </ol>
+
+      <h2>Vistas</h2>
+      <ul>
+        <li><b>Cuadrícula:</b> cuatro marcos del juego uno al lado del otro.</li>
+        <li><b>Destacada:</b> una cuenta grande y las otras pequeñas.</li>
+        <li><b>Única:</b> solo la cuenta elegida en la pantalla.</li>
+      </ul>
+
+      <h2>Qué muestra cada cuenta</h2>
+      <p>
+        Nombre, XP por hora, oro por hora, saldo, pociones y bolas. La app también muestra el bono
+        de directo de cada cuenta. Mira la <a href="/es/guia/bono-directo">guía del bono de directo</a>.
+      </p>
+
+      <h2>Límite</h2>
+      <p>Hasta 4 cuentas. La app no ayuda a pasar ese límite, porque el límite es del juego.</p>
+
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.11.exe" download>Descargar instalador</a>
+        <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
+      </p>
+`,
+});
+
+PAGINAS_ES.push({
+  arquivo: 'es/guia-xp.html',
+  url: '/es/guia/xp-por-hora',
+  pt: '/guide/xp-per-hour',
+  en: '/en/guide/xp-per-hour',
+  titulo: 'Guía: XP por hora, oro e historial de 24 h',
+  descricao: 'Qué muestra cada número de la tarjeta de cuenta en el Poke Idle Manager: XP por hora, oro por hora, saldo, ítems e historial de 24 horas.',
+  kicker: 'Guía',
+  h1: 'XP por hora y oro',
+  jsonld: artigoEs({ url: '/es/guia/xp-por-hora', h1: 'XP por hora y oro', descricao: 'Qué significa cada número de la tarjeta de cuenta.' }),
+  corpo: `
+      <p>La app no calcula el juego. Muestra los números que el juego ya envía a tu computadora y los separa por cuenta.</p>
+
+      <h2>Pasos</h2>
+      <ol>
+        <li><b>Abre la app e inicia sesión en la cuenta.</b> El juego empieza a enviar los números de la cuenta.</li>
+        <li><b>Lee la tarjeta de la cuenta.</b> La tarjeta muestra XP por hora, oro por hora, saldo, pociones y bolas.</li>
+        <li><b>Mira el historial.</b> El gráfico muestra las últimas 24 horas de la cuenta.</li>
+      </ol>
+
+      <h2>Qué significa cada número</h2>
+      <table>
+        <thead><tr><th>Número</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td><b>XP/h</b></td><td>Cuánto XP gana la cuenta por hora.</td></tr>
+          <tr><td><b>Oro/h</b></td><td>Cuánto oro gana la cuenta por hora.</td></tr>
+          <tr><td><b>Saldo</b></td><td>El total de XP y de oro de la cuenta en ese momento.</td></tr>
+          <tr><td><b>Ítems</b></td><td>Pociones y bolas que la cuenta todavía tiene.</td></tr>
+          <tr><td><b>Historial de 24 h</b></td><td>Cómo cambió la ganancia de la cuenta en las últimas 24 horas.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Cuándo aparece un guion</h2>
+      <p>
+        Un guion quiere decir que la cuenta todavía no envió datos. Pasa antes del inicio de sesión
+        o cuando la cuenta se desconecta. La app avisa cuando la cuenta se desconecta e intenta reconectar.
+      </p>
+
+      <h2>Para qué sirve</h2>
+      <p>
+        Sirve para comparar las cuentas y ver cuál gana menos. La decisión de cambiar de mapa,
+        ítem o directo sigue siendo tuya, dentro del juego.
+      </p>
+
+      <p><a class="cta ghost" href="/es/guias">Ver las otras guías</a></p>
+`,
+});
+
+PAGINAS_ES.push({
+  arquivo: 'es/guia-bono-directo.html',
+  url: '/es/guia/bono-directo',
+  pt: '/guide/live-bonus',
+  en: '/en/guide/live-bonus',
+  titulo: 'Guía: bono de directo — 35% y 25%',
+  descricao: 'Cómo funciona el bono de directo de Poke Idle World y cómo la app muestra el bono de cada cuenta: 5 directos, 2 destacados, 35% o 25%.',
+  kicker: 'Guía',
+  h1: 'Bono de directo',
+  jsonld: artigoEs({ url: '/es/guia/bono-directo', h1: 'Bono de directo', descricao: 'Cómo funciona el bono de directo y cómo la app lo muestra.' }),
+  corpo: `
+      <p>El bono de directo es del juego, no de la app. La app solo muestra el bono y la lista de directos que el juego está contando.</p>
+
+      <h2>Pasos</h2>
+      <ol>
+        <li><b>Mira el bono en la tarjeta.</b> Cada cuenta muestra el bono de directo y el de cast que el juego está pagando.</li>
+        <li><b>Revisa los directos contados.</b> La app muestra qué directos el juego está contando en ese momento.</li>
+        <li><b>Activa la elección automática.</b> Con la opción activa, la app elige y abre los directos por sí sola.</li>
+      </ol>
+
+      <h2>Cómo suma el juego</h2>
+      <p>El juego suma los directos abiertos de una plataforma a la vez, hasta 5 canales. Los directos destacados pagan más.</p>
+
+      <h2>Los dos valores</h2>
+      <table>
+        <thead><tr><th>Directos en Twitch</th><th>Bono de XP</th></tr></thead>
+        <tbody>
+          <tr><td>5 directos con 2 destacados</td><td><b>35%</b></td></tr>
+          <tr><td>5 directos sin destacado</td><td><b>25%</b></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Lo que la app no hace</h2>
+      <p>
+        La app no abre directos en tu lugar dentro del juego y no hace clic en el juego.
+        Solo elige el orden de los canales en la lista de directos.
+      </p>
+
+      <p><a class="cta ghost" href="/es/guias">Ver las otras guías</a></p>
+`,
+});
+
+PAGINAS_ES.push({
   arquivo: 'es/changelog.html',
   url: '/es/changelog',
   pt: '/changelog',
@@ -2154,6 +2296,9 @@ const SITEMAP = [
   { url: '/es/changelog', prioridade: '0.5', frequencia: 'weekly', arquivo: 'es/changelog.html' },
   { url: '/es/guia/instalacion', prioridade: '0.6', frequencia: 'monthly', arquivo: 'es/guia-instalacion.html' },
   { url: '/es/guia/solo-lectura', prioridade: '0.5', frequencia: 'monthly', arquivo: 'es/guia-seguridad.html' },
+  { url: '/es/guia/cuatro-cuentas', prioridade: '0.6', frequencia: 'monthly', arquivo: 'es/guia-cuatro-cuentas.html' },
+  { url: '/es/guia/xp-por-hora', prioridade: '0.5', frequencia: 'monthly', arquivo: 'es/guia-xp.html' },
+  { url: '/es/guia/bono-directo', prioridade: '0.5', frequencia: 'monthly', arquivo: 'es/guia-bono-directo.html' },
   { url: '/programa-streamers.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'programa-streamers.html' },
 ];
 
