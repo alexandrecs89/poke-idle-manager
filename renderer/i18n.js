@@ -173,17 +173,259 @@
     'Usar': 'Use',
     'Só com conta': 'Account only',
     'Entre na sua conta para usar esta skin.': 'Log in to use this skin.',
+    'Confirme o seu e-mail para usar esta skin.': 'Confirm your e-mail to use this skin.',
+    'Esqueci minha senha': 'Forgot password',
+    'Cor de destaque': 'Accent color',
+    'Tijolo': 'Brick',
+    'Azul': 'Blue',
+    'Verde': 'Green',
+    'Roxo': 'Purple',
+    'Laranja': 'Orange',
+    'Confirme o seu e-mail para usar a cor de destaque.': 'Confirm your e-mail to use the accent color.',
+    'Reenviar e-mail de confirmação': 'Resend confirmation e-mail',
+    'Se o e-mail estiver pendente, enviamos outro link. Confira a caixa de entrada e o spam.': 'If the e-mail is pending, we sent another link. Check your inbox and spam folder.',
+    'Nao foi possivel enviar. Tente de novo.': 'Could not send. Try again.',
+    'Conta criada. Confirme o seu e-mail para liberar as skins extras.': 'Account created. Confirm your e-mail to unlock the extra skins.',
+    'Conta criada. Nao foi possivel enviar o e-mail de confirmacao agora. Use o botao de reenviar na conta.': 'Account created. Could not send the confirmation e-mail now. Use the resend button in the account.',
+    'Confirme o seu e-mail para liberar as skins extras e a cor de destaque. Enviamos um link para o seu e-mail. Enquanto isso, seu tema e seus ajustes ja ficam salvos na conta.': 'Confirm your e-mail to unlock the extra skins and the accent color. We sent a link to your e-mail. Meanwhile, your theme and settings are already saved in the account.',
+    'Voce esta logado na conta da plataforma. As skins extras estao liberadas. Seus ajustes ficam salvos na conta. Enquanto voce usa o app, ele envia versao, Windows, idioma, skin e o numero de contas abertas. Nada do jogo e enviado.': 'You are logged in to the platform account. Extra skins are unlocked. Your settings are saved in the account. While you use the app, it sends the version, Windows, language, skin and the number of open accounts. No game data is sent.',
+    'Claro e escuro são livres para todos. As outras skins e a cor de destaque ficam liberadas quando você confirma o e-mail da sua conta da plataforma.': 'Light and dark are free for everyone. The other skins and the accent color unlock when you confirm the e-mail of your platform account.',
+    'Confirme o seu e-mail para liberar as skins extras e a cor de destaque.': 'Confirm your e-mail to unlock the extra skins and the accent color.',
+    'Reenviar e-mail': 'Resend e-mail',
+    'Ver conta': 'Open account',
+    'Escreva o e-mail da sua conta. Enviamos um link e um codigo de 8 digitos. O codigo vale por 60 minutos.': 'Write your account e-mail. We send a link and an 8-digit code. The code is valid for 60 minutes.',
+    'Enviar codigo': 'Send code',
+    'Se existir uma conta com este e-mail, enviamos um codigo e um link. Confira a caixa de entrada e o spam.': 'If an account exists with this e-mail, we sent a code and a link. Check your inbox and spam folder.',
+    'Escreva o codigo de 8 digitos do e-mail e escolha uma senha nova. Ao trocar, todas as sessoes abertas sao fechadas.': 'Write the 8-digit code from the e-mail and choose a new password. When you change it, all open sessions are closed.',
+    'Codigo do e-mail': 'E-mail code',
+    'Senha nova': 'New password',
+    'Repita a senha nova': 'Repeat the new password',
+    'Trocar senha': 'Change password',
+    'As duas senhas precisam ser iguais.': 'The two passwords must match.',
+    'Escreva o codigo de 8 digitos.': 'Write the 8-digit code.',
+    'Escreva o e-mail da sua conta.': 'Write your account e-mail.',
+    'Senha trocada. Entre de novo com a senha nova.': 'Password changed. Log in again with the new password.',
+    'Codigo ou link invalido ou vencido. Confira o e-mail e tente de novo.': 'Invalid or expired code or link. Check the e-mail and try again.',
+    'Voltar para entrar': 'Back to log in',
+    'Sair dos outros computadores': 'Log out of other computers',
+    'Fechar as sessoes da sua conta abertas em outros computadores?': 'Close the sessions of your account open on other computers?',
+    'Outras sessoes fechadas.': 'Other sessions closed.',
+    'Nenhuma outra sessao aberta.': 'No other session open.',
+    'Nao foi possivel fechar as sessoes. Tente de novo.': 'Could not close the sessions. Try again.',
+  }
+
+  // Espanhol. Mesmas chaves do ingles (o texto em portugues da tela).
+  const ES = {
+    'varias contas, uma janela': 'varias cuentas, una ventana',
+    Layout: 'Diseño',
+    Grade: 'Cuadrícula',
+    'Grade (Ctrl+Shift+L alterna)': 'Cuadrícula (Ctrl+Shift+L cambia)',
+    Destaque: 'Destacado',
+    'Uma conta em destaque': 'Una cuenta en destaque',
+    Unica: 'Única',
+    'Uma conta por vez': 'Una cuenta a la vez',
+    'Aviso de itens acabando': 'Aviso de objetos por agotarse',
+    'Avisar quando as poções chegarem a este número': 'Avisar cuando las pociones lleguen a este número',
+    Poções: 'Pociones',
+    'Limite de poções': 'Límite de pociones',
+    Bolas: 'Bolas',
+    'Limite de bolas': 'Límite de bolas',
+    'Como o aviso aparece': 'Cómo aparece el aviso',
+    'Painel + aviso': 'Panel + aviso',
+    'Só painel': 'Solo panel',
+    'Só aviso': 'Solo aviso',
+    'Programa de afiliado que apoia o app. Clique para ver todos.': 'Programa de afiliados que apoya la app. Haz clic para ver todos.',
+    Parceiro: 'Socio',
+    'Alternar entre o jogo e as lives': 'Cambiar entre el juego y los directos',
+    Lives: 'Directos',
+    'Abrir as opções de lives e o auto bônus': 'Abrir las opciones de directos y el auto bono',
+    'Recarregar todas as contas': 'Recargar todas las cuentas',
+    Recarregar: 'Recargar',
+    'Impede o Windows de suspender o app': 'Impide que Windows suspenda la app',
+    'Manter ativo': 'Mantener activo',
+    'Ativar apoio': 'Activar apoyo',
+    'Saiba mais': 'Más información',
+    'Ativar ou desativar o apoio via compartilhamento de banda': 'Activar o desactivar el apoyo mediante compartir ancho de banda',
+    'Apoio indisponível neste momento': 'Apoyo no disponible en este momento',
+    'Apoio opcional': 'Apoyo opcional',
+    'Personagem:': 'Personaje:',
+    'Pokémon:': 'Pokémon:',
+    'Mapa:': 'Mapa:',
+    'Nível': 'Nivel',
+    'O app usa um pouco da sua internet que está sem uso, com o serviço Mellowtel. Isso gera uma receita pequena para o projeto. Nada é compartilhado sem você ligar. Você desliga quando quiser neste mesmo botão.':
+      'La app usa un poco de tu internet que no estás usando, con el servicio Mellowtel. Esto genera un ingreso pequeño para el proyecto. Nada se comparte sin que tú lo actives. Puedes desactivarlo cuando quieras en este mismo botón.',
+    'Termos e privacidade do apoio:': 'Términos y privacidad del apoyo:',
+    Termos: 'Términos',
+    Privacidade: 'Privacidad',
+    'Apoio ativado.': 'Apoyo activado.',
+    'Apoio desativado.': 'Apoyo desactivado.',
+    'Abrir a pasta com as sessões salvas': 'Abrir la carpeta con las sesiones guardadas',
+    'Exportar configuração (contas e lives)': 'Exportar configuración (cuentas y directos)',
+    'Importar configuração (contas e lives)': 'Importar configuración (cuentas y directos)',
+    'Criar sua conta no Poke Idle World e começar a jogar': 'Crear tu cuenta en Poke Idle World y empezar a jugar',
+    'Cadastre-se': 'Regístrate',
+    'Relatar um problema por e-mail': 'Informar de un problema por correo',
+    'Relatar um problema': 'Informar de un problema',
+    'Escreva o problema. O envio inclui a versão do app, o Windows e as últimas linhas do registro. Não envie e-mail, senha ou dados pessoais.':
+      'Escribe el problema. El envío incluye la versión de la app, Windows y las últimas líneas del registro. No envíes correo, contraseña ni datos personales.',
+    'Descreva o problema': 'Describe el problema',
+    'Enviar relato': 'Enviar informe',
+    'Enviar por e-mail': 'Enviar por correo',
+    'Escreva o problema antes de enviar.': 'Escribe el problema antes de enviar.',
+    'Relato enviado. Obrigado.': 'Informe enviado. Gracias.',
+    'Não foi possível enviar. Use o e-mail.': 'No se pudo enviar. Usa el correo.',
+    'Mudar para o tema escuro': 'Cambiar al tema oscuro',
+    'Mudar para o tema claro': 'Cambiar al tema claro',
+    'Mudar o tema': 'Cambiar el tema',
+    'Recomendações, parceiros e apoio ao app': 'Recomendaciones, socios y apoyo a la app',
+    'Recomendações': 'Recomendaciones',
+    Recomendacoes: 'Recomendaciones',
+    '+ Conta': '+ Cuenta',
+    'Versão nova disponível.': 'Nueva versión disponible.',
+    Baixar: 'Descargar',
+    'Instalar e fechar': 'Instalar y cerrar',
+    'Instalando...': 'Instalando...',
+    'Exportar histórico (CSV)': 'Exportar historial (CSV)',
+    'Exportar histórico': 'Exportar historial',
+    'Esconder este aviso': 'Ocultar este aviso',
+    Contas: 'Cuentas',
+    'Posição da lista de contas': 'Posición de la lista de cuentas',
+    Esquerda: 'Izquierda',
+    Direita: 'Derecha',
+    Superior: 'Superior',
+    Inferior: 'Inferior',
+    'Cards menores': 'Tarjetas más pequeñas',
+    Compacto: 'Compacto',
+    'Uso de recursos': 'Uso de recursos',
+    'Recursos: —': 'Recursos: —',
+    'Verificar atualizacao': 'Buscar actualizaciones',
+    'Verificar atualização': 'Buscar actualizaciones',
+    'Cada conta usa uma sessao propria do jogo. Faca o login uma vez dentro do painel e a conta continua logada nas proximas vezes. O app nao guarda e-mail nem senha do jogo. Se voce criar a conta da plataforma, o e-mail fica guardado no servidor e em conta.json no seu computador.':
+      'Cada cuenta usa una sesión propia del juego. Inicia sesión una vez dentro del panel y la cuenta sigue conectada las próximas veces. La app no guarda el correo ni la contraseña del juego. Si creas la cuenta de la plataforma, el correo se guarda en el servidor y en conta.json en tu ordenador.',
+    'Nenhuma conta aberta': 'Ninguna cuenta abierta',
+    'Clique em ': 'Haz clic en ',
+    ', faca o login do jogo no painel e deixe o farm rodando.': ', inicia sesión en el juego dentro del panel y deja el farm funcionando.',
+    'Limite de 4 contas, o mesmo das regras do Poke Idle World.': 'Límite de 4 cuentas, el mismo de las reglas de Poke Idle World.',
+    'Mosaico das lives': 'Mosaico de directos',
+    'Opções de lives': 'Opciones de directos',
+    'Fechar mosaico': 'Cerrar mosaico',
+    Fechar: 'Cerrar',
+    'Nome de canal inválido.': 'Nombre de canal no válido.',
+    'Escolha pelo menos um canal.': 'Elige al menos un canal.',
+    'Seletores salvos. A leitura reinicia.': 'Selectores guardados. La lectura se reinicia.',
+    'Sessao apagada.': 'Sesión borrada.',
+    'Configuracao importada. Reinicie o app.': 'Configuración importada. Reinicia la app.',
+    'Adicione uma conta primeiro.': 'Añade una cuenta primero.',
+    'E-mail aberto com os dados do app.': 'Correo abierto con los datos de la app.',
+    'Você está na versão mais recente.': 'Estás en la versión más reciente.',
+    'Versão ': 'Versión ',
+    ' disponível.': ' disponible.',
+    'E-mail': 'Correo',
+    'Conta Poke Idle Manager': 'Cuenta Poke Idle Manager',
+    'Entrar ou criar conta da plataforma': 'Iniciar sesión o crear cuenta de la plataforma',
+    Entrar: 'Entrar',
+    'Ja tenho conta': 'Ya tengo cuenta',
+    'Criar conta': 'Crear cuenta',
+    Senha: 'Contraseña',
+    'Seu nome (opcional)': 'Tu nombre (opcional)',
+    'Nome (opcional)': 'Nombre (opcional)',
+    'Minimo de 8 caracteres': 'Mínimo de 8 caracteres',
+    'Preencha e-mail e senha.': 'Completa correo y contraseña.',
+    'Voce entrou na conta.': 'Has entrado en tu cuenta.',
+    'Conta criada. Voce ja esta logado.': 'Cuenta creada. Ya has entrado.',
+    'Voce saiu da conta.': 'Has cerrado la sesión.',
+    'Conta apagada.': 'Cuenta borrada.',
+    'Nao foi possivel apagar a conta. Tente de novo.': 'No se pudo borrar la cuenta. Inténtalo de nuevo.',
+    'Apagar minha conta': 'Borrar mi cuenta',
+    'Sair da conta': 'Cerrar sesión',
+    'Escolher skin': 'Elegir skin',
+    'Sem conexao com o servidor. Tente de novo.': 'Sin conexión con el servidor. Inténtalo de nuevo.',
+    'E-mail ou senha incorretos.': 'Correo o contraseña incorrectos.',
+    'Ja existe uma conta com este e-mail.': 'Ya existe una cuenta con este correo.',
+    'E-mail invalido.': 'Correo no válido.',
+    'A senha precisa ter de 8 a 72 caracteres.': 'La contraseña debe tener de 8 a 72 caracteres.',
+    'Muitas tentativas agora. Espere um pouco e tente de novo.': 'Demasiados intentos ahora. Espera un poco e inténtalo de nuevo.',
+    'Nao foi possivel concluir. Tente de novo.': 'No se pudo completar. Inténtalo de nuevo.',
+    'Apagar a sua conta da plataforma? O e-mail, o nome e os dados de uso ligados a ela serao removidos. Nao da para desfazer.':
+      '¿Borrar tu cuenta de la plataforma? El correo, el nombre y los datos de uso ligados a ella se eliminarán. No se puede deshacer.',
+    'A conta e opcional e nao e a conta do jogo. O app nao guarda o login do jogo. Com a conta, voce libera skins extras e ajuda a melhorar o app.':
+      'La cuenta es opcional y no es la cuenta del juego. La app no guarda el inicio de sesión del juego. Con la cuenta, desbloqueas skins extra y ayudas a mejorar la app.',
+    'Voce esta logado na conta da plataforma. As skins extras estao liberadas. Enquanto voce usa o app, ele envia versao, Windows, idioma, skin e o numero de contas abertas. Nada do jogo e enviado.':
+      'Has entrado en la cuenta de la plataforma. Las skins extra están desbloqueadas. Mientras usas la app, envía la versión, Windows, idioma, skin y el número de cuentas abiertas. No se envía nada del juego.',
+    'Ao criar a conta, voce aceita os Termos e a Privacidade do projeto. Nao use a mesma senha do jogo ou do e-mail.':
+      'Al crear la cuenta, aceptas los Términos y la Privacidad del proyecto. No uses la misma contraseña del juego o del correo.',
+    'Temas e skins': 'Temas y skins',
+    'Claro e escuro são livres para todos. As outras skins ficam liberadas quando você entra na sua conta da plataforma.':
+      'Claro y oscuro son gratis para todos. Las otras skins se desbloquean al entrar en tu cuenta de la plataforma.',
+    'Manual de campo no papel claro.': 'Manual de campo en papel claro.',
+    'Manual de campo com a tinta invertida.': 'Manual de campo con la tinta invertida.',
+    'Janelas cinza com relevo e area de trabalho verde-azulada.': 'Ventanas grises con relieve y escritorio verde azulado.',
+    'Barra azul, janelas claras e botoes arredondados.': 'Barra azul, ventanas claras y botones redondeados.',
+    'Cores oficiais: vermelho, branco, amarelo e azul.': 'Colores oficiales: rojo, blanco, amarillo y azul.',
+    'Tela verde de bolso e fonte de pixels.': 'Pantalla verde de bolsillo y fuente de píxeles.',
+    'Em uso': 'En uso',
+    Usar: 'Usar',
+    'Só com conta': 'Solo con cuenta',
+    'Entre na sua conta para usar esta skin.': 'Entra en tu cuenta para usar esta skin.',
+    'Confirme o seu e-mail para usar esta skin.': 'Confirma tu correo para usar esta skin.',
+    'Esqueci minha senha': 'Olvidé mi contraseña',
+    'Cor de destaque': 'Color de acento',
+    Tijolo: 'Ladrillo',
+    Azul: 'Azul',
+    Verde: 'Verde',
+    Roxo: 'Morado',
+    Laranja: 'Naranja',
+    'Confirme o seu e-mail para usar a cor de destaque.': 'Confirma tu correo para usar el color de acento.',
+    'Reenviar e-mail de confirmação': 'Reenviar correo de confirmación',
+    'Se o e-mail estiver pendente, enviamos outro link. Confira a caixa de entrada e o spam.': 'Si el correo está pendiente, enviamos otro enlace. Revisa la bandeja de entrada y el spam.',
+    'Nao foi possivel enviar. Tente de novo.': 'No se pudo enviar. Inténtalo de nuevo.',
+    'Conta criada. Confirme o seu e-mail para liberar as skins extras.': 'Cuenta creada. Confirma tu correo para desbloquear las skins extra.',
+    'Conta criada. Nao foi possivel enviar o e-mail de confirmacao agora. Use o botao de reenviar na conta.': 'Cuenta creada. No se pudo enviar el correo de confirmación ahora. Usa el botón de reenviar en la cuenta.',
+    'Confirme o seu e-mail para liberar as skins extras e a cor de destaque. Enviamos um link para o seu e-mail. Enquanto isso, seu tema e seus ajustes ja ficam salvos na conta.': 'Confirma tu correo para desbloquear las skins extra y el color de acento. Enviamos un enlace a tu correo. Mientras tanto, tu tema y tus ajustes ya quedan guardados en la cuenta.',
+    'Voce esta logado na conta da plataforma. As skins extras estao liberadas. Seus ajustes ficam salvos na conta. Enquanto voce usa o app, ele envia versao, Windows, idioma, skin e o numero de contas abertas. Nada do jogo e enviado.': 'Has entrado en la cuenta de la plataforma. Las skins extra están desbloqueadas. Tus ajustes quedan guardados en la cuenta. Mientras usas la app, envía la versión, Windows, idioma, skin y el número de cuentas abiertas. No se envía nada del juego.',
+    'Claro e escuro são livres para todos. As outras skins e a cor de destaque ficam liberadas quando você confirma o e-mail da sua conta da plataforma.': 'Claro y oscuro son gratis para todos. Las otras skins y el color de acento se desbloquean cuando confirmas el correo de tu cuenta de la plataforma.',
+    'Confirme o seu e-mail para liberar as skins extras e a cor de destaque.': 'Confirma tu correo para desbloquear las skins extra y el color de acento.',
+    'Reenviar e-mail': 'Reenviar correo',
+    'Ver conta': 'Ver cuenta',
+    'Escreva o e-mail da sua conta. Enviamos um link e um codigo de 8 digitos. O codigo vale por 60 minutos.': 'Escribe el correo de tu cuenta. Enviamos un enlace y un código de 8 dígitos. El código vale por 60 minutos.',
+    'Enviar codigo': 'Enviar código',
+    'Se existir uma conta com este e-mail, enviamos um codigo e um link. Confira a caixa de entrada e o spam.': 'Si existe una cuenta con este correo, enviamos un código y un enlace. Revisa la bandeja de entrada y el spam.',
+    'Escreva o codigo de 8 digitos do e-mail e escolha uma senha nova. Ao trocar, todas as sessoes abertas sao fechadas.': 'Escribe el código de 8 dígitos del correo y elige una contraseña nueva. Al cambiarla, se cierran todas las sesiones abiertas.',
+    'Codigo do e-mail': 'Código del correo',
+    'Senha nova': 'Contraseña nueva',
+    'Repita a senha nova': 'Repite la contraseña nueva',
+    'Trocar senha': 'Cambiar contraseña',
+    'As duas senhas precisam ser iguais.': 'Las dos contraseñas deben ser iguales.',
+    'Escreva o codigo de 8 digitos.': 'Escribe el código de 8 dígitos.',
+    'Escreva o e-mail da sua conta.': 'Escribe el correo de tu cuenta.',
+    'Senha trocada. Entre de novo com a senha nova.': 'Contraseña cambiada. Entra de nuevo con la contraseña nueva.',
+    'Codigo ou link invalido ou vencido. Confira o e-mail e tente de novo.': 'Código o enlace inválido o vencido. Revisa el correo e inténtalo de nuevo.',
+    'Voltar para entrar': 'Volver a entrar',
+    'Sair dos outros computadores': 'Cerrar sesión en otros equipos',
+    'Fechar as sessoes da sua conta abertas em outros computadores?': '¿Cerrar las sesiones de tu cuenta abiertas en otros equipos?',
+    'Outras sessoes fechadas.': 'Otras sesiones cerradas.',
+    'Nenhuma outra sessao aberta.': 'Ninguna otra sesión abierta.',
+    'Nao foi possivel fechar as sessoes. Tente de novo.': 'No se pudieron cerrar las sesiones. Inténtalo de nuevo.',
   }
 
   let idioma = 'pt'
   try {
     const salvo = localStorage.getItem(CHAVE)
-    if (salvo === 'en' || salvo === 'pt') idioma = salvo
+    if (salvo === 'en' || salvo === 'pt' || salvo === 'es') idioma = salvo
   } catch {
     // sem armazenamento: fica em portugues
   }
+  function dicionario() {
+    if (idioma === 'en') return EN
+    if (idioma === 'es') return ES
+    return null
+  }
 
   const originais = new Map() // no ou atributo -> texto em portugues
+  // Guarda o ultimo texto que o proprio i18n escreveu no no. Sem isso, um
+  // texto traduzido igual ao original (ex.: "Entrar" em espanhol) faz o
+  // MutationObserver reaplicar a traducao para sempre.
+  const traduzidos = new WeakMap()
   const ATRIBUTOS = ['title', 'aria-label', 'placeholder', 'alt']
   let observando = false
 
@@ -192,25 +434,33 @@
   }
 
   function trocarTexto(no) {
+    const dic = dicionario()
+    if (!dic) return
     const atual = no.nodeValue
     if (!atual) return
+    if (traduzidos.get(no) === atual) return
     const limpo = atual.trim()
     if (!limpo) return
-    if (!EN[limpo]) return
+    const traducao = dic[limpo]
+    if (!traducao) return
+    const novo = atual.slice(0, atual.indexOf(limpo)) + traducao
+    if (novo === atual) return
     guardar(no, atual)
-    const antes = atual.slice(0, atual.indexOf(limpo))
-    no.nodeValue = antes + EN[limpo]
+    no.nodeValue = novo
+    traduzidos.set(no, novo)
   }
 
   function trocarAtributos(elemento) {
+    const dic = dicionario()
+    if (!dic) return
     for (const nome of ATRIBUTOS) {
       if (!elemento.hasAttribute || !elemento.hasAttribute(nome)) continue
       const atual = elemento.getAttribute(nome)
       const limpo = (atual || '').trim()
-      if (!limpo || !EN[limpo]) continue
+      if (!limpo || !dic[limpo] || dic[limpo] === limpo) continue
       const chave = elemento.tagName + ':' + nome + ':' + limpo
       if (!originais.has(chave)) originais.set(chave, atual)
-      elemento.setAttribute(nome, EN[limpo])
+      elemento.setAttribute(nome, dic[limpo])
     }
   }
 
@@ -240,6 +490,7 @@
         }
       } else {
         chave.nodeValue = valor
+        traduzidos.delete(chave)
       }
     }
     originais.clear()
@@ -250,7 +501,7 @@
     if (observando) return
     observando = true
     const observador = new MutationObserver((lista) => {
-      if (idioma !== 'en') return
+      if (idioma === 'pt') return
       for (const mudanca of lista) {
         if (mudanca.type === 'characterData') trocarTexto(mudanca.target)
         for (const no of mudanca.addedNodes) percorrer(no)
@@ -260,23 +511,27 @@
   }
 
   function aplicar() {
-    if (idioma === 'en') {
+    if (idioma === 'pt') {
+      voltarAoPortugues()
+    } else {
+      // Volta ao portugues antes de aplicar o novo idioma (EN <-> ES).
+      voltarAoPortugues()
       percorrer(document.body)
       observar()
-    } else {
-      voltarAoPortugues()
     }
-    document.documentElement.lang = idioma === 'en' ? 'en' : 'pt-BR'
+    document.documentElement.lang = idioma === 'en' ? 'en' : idioma === 'es' ? 'es' : 'pt-BR'
     const botao = document.getElementById('idioma')
     if (botao) {
-      botao.textContent = idioma === 'en' ? 'PT' : 'EN'
-      botao.title = idioma === 'en' ? 'Mudar para portugues' : 'Switch to English'
+      botao.textContent = idioma === 'pt' ? 'EN' : idioma === 'en' ? 'ES' : 'PT'
+      botao.title =
+        idioma === 'pt' ? 'Switch to English' : idioma === 'en' ? 'Cambiar a español' : 'Mudar para português'
       botao.setAttribute('aria-label', botao.title)
     }
   }
 
-  function alternar() {
-    idioma = idioma === 'en' ? 'pt' : 'en'
+  function definir(novo) {
+    if (novo !== 'pt' && novo !== 'en' && novo !== 'es') return
+    idioma = novo
     try {
       localStorage.setItem(CHAVE, idioma)
     } catch {
@@ -285,13 +540,17 @@
     aplicar()
   }
 
-  // Texto para usar dentro do app.js quando o idioma for ingles.
-  function tr(texto) {
-    if (idioma !== 'en') return texto
-    return EN[texto] || texto
+  function alternar() {
+    definir(idioma === 'pt' ? 'en' : idioma === 'en' ? 'es' : 'pt')
   }
 
-  window.PIM_I18N = { alternar, aplicar, tr, idioma: () => idioma }
+  // Texto para usar dentro do app.js quando o idioma nao for portugues.
+  function tr(texto) {
+    const dic = dicionario()
+    return dic && dic[texto] ? dic[texto] : texto
+  }
+
+  window.PIM_I18N = { alternar, aplicar, definir, tr, idioma: () => idioma }
 
   document.addEventListener('DOMContentLoaded', () => {
     const botao = document.getElementById('idioma')

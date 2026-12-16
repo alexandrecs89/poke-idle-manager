@@ -771,6 +771,7 @@ main {
 
 .update-bar[hidden] { display: none; }
 .update-actions { display: flex; gap: 8px; align-items: center; }
+.email-bar { border-left: 4px solid var(--tijolo, #b2352a); background: var(--papel-2, var(--panel)); color: var(--tinta, var(--text)); }
 
 .card-spark { width: 96px; height: 20px; display: block; }
 .card-spark polyline { stroke: currentColor; }
@@ -1448,6 +1449,7 @@ input[type="checkbox"] {
   flex-direction: column;
   gap: 6px;
 }
+.conta-form[hidden] { display: none; }
 .conta-form button {
   align-self: flex-start;
 }
@@ -1518,6 +1520,34 @@ input[type="checkbox"] {
 }
 .skin-card.locked em {
   color: var(--tijolo);
+}
+.cor-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+.cor-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  box-shadow: none;
+  font-size: 11px;
+}
+.cor-card.active {
+  background: var(--tinta);
+  color: var(--papel-2);
+}
+.cor-card.locked {
+  opacity: 0.75;
+}
+.cor-amostra {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  flex: none;
 }
 
 /* ---------- Skin Windows 95/98 ---------- */
@@ -1877,8 +1907,12 @@ input[type="checkbox"] {
   border-bottom: 1px solid #0d3b8c;
   letter-spacing: 0.02em;
 }
-:root[data-tema="xp"] .modal-head .icon {
+:root[data-tema="xp"] .modal-head .icon,
+:root[data-tema="pokemon"] .modal-head .icon {
   color: #fff;
+  background: transparent !important;
+  border: 0;
+  box-shadow: none;
 }
 :root[data-tema="xp"] .modal-head .icon:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.25) !important;
@@ -2029,7 +2063,7 @@ input[type="checkbox"] {
 }
 :root[data-tema="pokemon"] .stage {
   background:
-    radial-gradient(circle at 50% 45%, #ffffff 0 64px, #222224 64px 72px, #ee1515 72px 96px, #222224 96px 104px, transparent 104px),
+    radial-gradient(circle at 11% 22%, #ffffff 0 64px, #222224 64px 72px, #ee1515 72px 96px, #222224 96px 104px, transparent 104px),
     linear-gradient(160deg, #dbe8fb, #f7fbff);
 }
 :root[data-tema="pokemon"] .stage-empty {
@@ -2046,9 +2080,6 @@ input[type="checkbox"] {
   background: #ee1515;
   color: #fff;
   border-bottom: 3px solid #222224;
-}
-:root[data-tema="pokemon"] .modal-head .icon {
-  color: #fff;
 }
 :root[data-tema="pokemon"] .modal-head .icon:hover:not(:disabled) {
   background: #fff !important;
@@ -2216,6 +2247,28 @@ input[type="checkbox"] {
 :root[data-tema="gbc"] .stage-empty,
 :root[data-tema="gbc"] .stage-empty h2 {
   color: #0f380f;
+}
+:root[data-tema="gbc"] .note.dim {
+  color: #0f380f;
+}
+
+/* Rotulos do topo nos temas de cor: sempre claros sobre a barra. */
+:root[data-tema="xp"] .topbar .switch,
+:root[data-tema="pokemon"] .topbar .switch,
+:root[data-tema="gbc"] .topbar .switch,
+:root[data-tema="xp"] .topbar .support-more,
+:root[data-tema="pokemon"] .topbar .support-more,
+:root[data-tema="gbc"] .topbar .support-more {
+  color: #fff;
+  background: transparent !important;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-tema="xp"] .topbar .support-more:hover:not(:disabled),
+:root[data-tema="pokemon"] .topbar .support-more:hover:not(:disabled),
+:root[data-tema="gbc"] .topbar .support-more:hover:not(:disabled) {
+  color: #ffe9a8;
+  background: transparent !important;
 }
 :root[data-tema="gbc"] .modal-box {
   background: #c4cfa1;

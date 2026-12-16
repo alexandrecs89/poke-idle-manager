@@ -11,6 +11,7 @@ web/relatos.json
 web/relatos-limite.json
 web/contas.json
 web/contas-limite.json
+web/email-config.json
 screenshots/
 test-fixtures/
 .agents/

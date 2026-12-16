@@ -65,7 +65,11 @@ const contaBody = el('conta-body')
 const contaClose = el('conta-close')
 const skinModal = el('skin-modal')
 const skinGrid = el('skin-grid')
+const corGrid = el('cor-grid')
 const skinClose = el('skin-close')
+const emailBar = el('email-bar')
+const emailResend = el('email-resend')
+const emailOpen = el('email-open')
 
 function algumModalAberto() {
   return Boolean(
@@ -1497,8 +1501,17 @@ const SKINS = [
 ]
 const TEMA_CHAVE = 'pim:tema'
 const TEMA_BASE_CHAVE = 'pim:tema-base'
+const COR_CHAVE = 'pim:cor'
+const CORES = [
+  { id: 'tijolo', nome: 'Tijolo', claro: '#b2352a', escuro: '#d9604f' },
+  { id: 'azul', nome: 'Azul', claro: '#1f5f99', escuro: '#6cb6ff' },
+  { id: 'verde', nome: 'Verde', claro: '#1d7a52', escuro: '#63d19b' },
+  { id: 'roxo', nome: 'Roxo', claro: '#6b3fa0', escuro: '#b58cff' },
+  { id: 'laranja', nome: 'Laranja', claro: '#c25e00', escuro: '#f0a04b' },
+]
 let contaAtual = null
 let temaBase = 'claro'
+let corAtual = 'tijolo'
 
 function lerLocal(chave) {
   try {
@@ -1521,8 +1534,66 @@ function skinLivre(id) {
   const s = SKINS.find((x) => x.id === id)
   return Boolean(s && s.livre)
 }
+function contaConfirmada() {
+  return Boolean(contaAtual && contaAtual.email_verificado !== false)
+}
 function skinPermitida(id) {
-  return skinValida(id) && (skinLivre(id) || Boolean(contaAtual))
+  return skinValida(id) && (skinLivre(id) || contaConfirmada())
+}
+function corValida(id) {
+  return CORES.some((c) => c.id === id)
+}
+function corPermitida() {
+  return contaConfirmada()
+}
+
+// Cor de destaque: extra da conta. Sem conta confirmada, usa a cor do tema.
+function aplicarCor(id) {
+  const escolhida = corPermitida() && corValida(id) ? id : 'tijolo'
+  document.documentElement.dataset.cor = escolhida
+  const raiz = document.documentElement.style
+  if (escolhida === 'tijolo') {
+    raiz.removeProperty('--tijolo')
+    raiz.removeProperty('--accent')
+    return
+  }
+  const def = CORES.find((c) => c.id === escolhida)
+  const hex = document.documentElement.dataset.tema === 'escuro' ? def.escuro : def.claro
+  raiz.setProperty('--tijolo', hex)
+  raiz.setProperty('--accent', hex)
+}
+
+function renderCores() {
+  if (!corGrid) return
+  corGrid.textContent = ''
+  const liberada = corPermitida()
+  for (const cor of CORES) {
+    const botao = document.createElement('button')
+    botao.type = 'button'
+    botao.className = 'cor-card' + (cor.id === corAtual && liberada ? ' active' : '') + (liberada ? '' : ' locked')
+    botao.dataset.cor = cor.id
+    botao.title = liberada ? trApp(cor.nome) : trApp('Só com conta')
+    const amostra = document.createElement('span')
+    amostra.className = 'cor-amostra'
+    amostra.style.background = document.documentElement.dataset.tema === 'escuro' ? cor.escuro : cor.claro
+    const nome = document.createElement('span')
+    nome.textContent = trApp(cor.nome)
+    botao.append(amostra, nome)
+    botao.addEventListener('click', () => {
+      if (!corPermitida()) {
+        fecharSkins()
+        abrirConta()
+        toast(trApp('Confirme o seu e-mail para usar a cor de destaque.'))
+        return
+      }
+      corAtual = cor.id
+      salvarLocal(COR_CHAVE, cor.id)
+      aplicarCor(cor.id)
+      renderCores()
+      atualizarConta()
+    })
+    corGrid.append(botao)
+  }
 }
 function idiomaAtual() {
   return window.PIM_I18N && typeof window.PIM_I18N.idioma === 'function' ? window.PIM_I18N.idioma() : 'pt'
@@ -1531,6 +1602,7 @@ function idiomaAtual() {
 function aplicarTema(tema) {
   const escolhido = skinValida(tema) ? tema : 'claro'
   document.documentElement.dataset.tema = escolhido
+  aplicarCor(corAtual)
   const botao = el('theme-toggle')
   if (botao) {
     const escuroAgora = escolhido === 'escuro'
@@ -1555,7 +1627,7 @@ function usarSkin(id, avisarServidor) {
 function atualizarConta() {
   if (!contaAtual || typeof api.contaAtualizar !== 'function') return
   api
-    .contaAtualizar({ skin: document.documentElement.dataset.tema, tema: temaBase, idioma: idiomaAtual() })
+    .contaAtualizar({ skin: document.documentElement.dataset.tema, tema: temaBase, idioma: idiomaAtual(), cor: corAtual })
     .then((r) => {
       if (r && r.ok && r.usuario) contaAtual = r.usuario
       else if (r && r.status === 401) sairDaContaLocal()
@@ -1566,17 +1638,27 @@ function atualizarConta() {
 
 function sairDaContaLocal() {
   contaAtual = null
+  corAtual = 'tijolo'
+  salvarLocal(COR_CHAVE, 'tijolo')
   const atual = document.documentElement.dataset.tema
   if (!skinLivre(atual)) {
     aplicarTema(temaBase)
     salvarLocal(TEMA_CHAVE, temaBase)
+  } else {
+    aplicarCor(corAtual)
   }
   pintarConta()
   renderSkins()
   if (contaModal && !contaModal.hidden) renderConta()
 }
 
+function atualizarAvisoEmail() {
+  if (!emailBar) return
+  emailBar.hidden = !(contaAtual && contaAtual.email_verificado === false)
+}
+
 function pintarConta() {
+  atualizarAvisoEmail()
   const botao = el('conta')
   if (!botao) return
   if (contaAtual) {
@@ -1592,6 +1674,7 @@ function pintarConta() {
 function renderSkins() {
   if (!skinGrid) return
   skinGrid.textContent = ''
+  renderCores()
   const atual = document.documentElement.dataset.tema
   for (const skin of SKINS) {
     const liberada = skinPermitida(skin.id)
@@ -1610,7 +1693,7 @@ function renderSkins() {
       if (!skinPermitida(skin.id)) {
         fecharSkins()
         abrirConta()
-        toast(trApp('Entre na sua conta para usar esta skin.'))
+        toast(trApp(contaAtual ? 'Confirme o seu e-mail para usar esta skin.' : 'Entre na sua conta para usar esta skin.'))
         return
       }
       usarSkin(skin.id, true)
@@ -1642,6 +1725,17 @@ function fecharConta() {
   if (!algumModalAberto()) api.setOverlay(false)
 }
 
+async function reenviarConfirmacao(botao) {
+  botao.disabled = true
+  const r = await api.contaReenviarVerificacao()
+  botao.disabled = false
+  toast(
+    r && r.ok
+      ? trApp('Se o e-mail estiver pendente, enviamos outro link. Confira a caixa de entrada e o spam.')
+      : trApp('Nao foi possivel enviar. Tente de novo.'),
+  )
+}
+
 function mensagemErroConta(erro) {
   const texto = String(erro || '')
   if (/sem conexao/i.test(texto)) return 'Sem conexao com o servidor. Tente de novo.'
@@ -1650,6 +1744,7 @@ function mensagemErroConta(erro) {
   if (/e-mail invalido/i.test(texto)) return 'E-mail invalido.'
   if (/senha precisa/i.test(texto)) return 'A senha precisa ter de 8 a 72 caracteres.'
   if (/muitos cadastros|muitas tentativas/i.test(texto)) return 'Muitas tentativas agora. Espere um pouco e tente de novo.'
+  if (/link ou codigo|link invalido|codigo invalido/i.test(texto)) return 'Codigo ou link invalido ou vencido. Confira o e-mail e tente de novo.'
   return 'Nao foi possivel concluir. Tente de novo.'
 }
 
@@ -1662,8 +1757,22 @@ function campoForm(rotulo, input) {
   return caixa
 }
 
+function aplicarIdiomaUsuario(usuario) {
+  const idioma = usuario && usuario.ajustes && usuario.ajustes.idioma
+  if ((idioma === 'pt' || idioma === 'en' || idioma === 'es') && window.PIM_I18N && typeof window.PIM_I18N.definir === 'function') {
+    window.PIM_I18N.definir(idioma)
+  }
+}
+
 function aposEntrar(usuario) {
   contaAtual = usuario
+  aplicarIdiomaUsuario(usuario)
+  if (contaConfirmada() && usuario && corValida(usuario.cor)) {
+    corAtual = usuario.cor
+    salvarLocal(COR_CHAVE, corAtual)
+  } else {
+    corAtual = 'tijolo'
+  }
   const preferida = usuario && skinValida(usuario.skin) ? usuario.skin : null
   if (preferida && skinPermitida(preferida)) {
     aplicarTema(preferida)
@@ -1673,13 +1782,134 @@ function aposEntrar(usuario) {
       salvarLocal(TEMA_BASE_CHAVE, preferida)
     }
   }
+  aplicarCor(corAtual)
   pintarConta()
   renderConta()
   renderSkins()
   atualizarConta()
 }
 
-function renderConta() {
+// Troca de senha dentro do app: pede o codigo por e-mail e troca sem sair da janela.
+function renderRecuperar(emailInicial) {
+  if (!contaBody) return
+  contaBody.textContent = ''
+  let emailAtual = String(emailInicial || '').trim()
+
+  const titulo = document.createElement('p')
+  titulo.className = 'conta-sub'
+  titulo.textContent = trApp('Esqueci minha senha')
+  const intro = document.createElement('p')
+  intro.className = 'modal-note dim'
+  intro.textContent = trApp('Escreva o e-mail da sua conta. Enviamos um link e um codigo de 8 digitos. O codigo vale por 60 minutos.')
+
+  const formPedir = document.createElement('div')
+  formPedir.className = 'conta-form'
+  formPedir.id = 'recuperar-pedir'
+  const emailInput = document.createElement('input')
+  emailInput.type = 'email'
+  emailInput.id = 'recuperar-email'
+  emailInput.placeholder = 'voce@exemplo.com'
+  emailInput.autocomplete = 'email'
+  emailInput.value = emailAtual
+  const pedirBtn = document.createElement('button')
+  pedirBtn.type = 'button'
+  pedirBtn.className = 'primary'
+  pedirBtn.id = 'recuperar-enviar'
+  pedirBtn.textContent = trApp('Enviar codigo')
+  const voltarParaEntrar = () => renderConta(emailAtual)
+  const voltar = document.createElement('button')
+  voltar.type = 'button'
+  voltar.textContent = trApp('Voltar para entrar')
+  voltar.addEventListener('click', voltarParaEntrar)
+
+  const notaTrocar = document.createElement('p')
+  notaTrocar.className = 'modal-note dim'
+  notaTrocar.hidden = true
+  notaTrocar.textContent = trApp('Se existir uma conta com este e-mail, enviamos um codigo e um link. Confira a caixa de entrada e o spam.')
+  const notaCodigo = document.createElement('p')
+  notaCodigo.className = 'modal-note dim'
+  notaCodigo.hidden = true
+  notaCodigo.textContent = trApp('Escreva o codigo de 8 digitos do e-mail e escolha uma senha nova. Ao trocar, todas as sessoes abertas sao fechadas.')
+
+  const formTrocar = document.createElement('div')
+  formTrocar.className = 'conta-form'
+  formTrocar.id = 'recuperar-trocar'
+  formTrocar.hidden = true
+  const codigoInput = document.createElement('input')
+  codigoInput.type = 'text'
+  codigoInput.id = 'recuperar-codigo'
+  codigoInput.inputMode = 'numeric'
+  codigoInput.maxLength = 8
+  codigoInput.autocomplete = 'one-time-code'
+  codigoInput.placeholder = '00000000'
+  const senhaInput = document.createElement('input')
+  senhaInput.type = 'password'
+  senhaInput.id = 'recuperar-senha'
+  senhaInput.autocomplete = 'new-password'
+  senhaInput.placeholder = trApp('Minimo de 8 caracteres')
+  const senha2Input = document.createElement('input')
+  senha2Input.type = 'password'
+  senha2Input.id = 'recuperar-senha2'
+  senha2Input.autocomplete = 'new-password'
+  senha2Input.placeholder = trApp('Repita a senha nova')
+  const trocarBtn = document.createElement('button')
+  trocarBtn.type = 'button'
+  trocarBtn.className = 'primary'
+  trocarBtn.id = 'recuperar-trocar-btn'
+  trocarBtn.textContent = trApp('Trocar senha')
+  const voltar2 = document.createElement('button')
+  voltar2.type = 'button'
+  voltar2.textContent = trApp('Voltar para entrar')
+  voltar2.addEventListener('click', voltarParaEntrar)
+
+  pedirBtn.addEventListener('click', async () => {
+    const email = emailInput.value.trim()
+    if (!email) return toast(trApp('Escreva o e-mail da sua conta.'))
+    pedirBtn.disabled = true
+    const r = await api.contaPedirReset(email)
+    pedirBtn.disabled = false
+    if (r && r.ok) {
+      emailAtual = email
+      formPedir.hidden = true
+      notaTrocar.hidden = false
+      notaCodigo.hidden = false
+      formTrocar.hidden = false
+      codigoInput.focus()
+      return
+    }
+    toast(trApp(mensagemErroConta(r && r.erro)))
+  })
+
+  trocarBtn.addEventListener('click', async () => {
+    const codigo = codigoInput.value.trim()
+    const senha = senhaInput.value
+    const senha2 = senha2Input.value
+    if (!/^\d{8}$/.test(codigo)) return toast(trApp('Escreva o codigo de 8 digitos.'))
+    if (senha.length < 8 || senha.length > 72) return toast(trApp('A senha precisa ter de 8 a 72 caracteres.'))
+    if (senha !== senha2) return toast(trApp('As duas senhas precisam ser iguais.'))
+    trocarBtn.disabled = true
+    const r = await api.contaRedefinir({ email: emailAtual, codigo, senha })
+    trocarBtn.disabled = false
+    if (r && r.ok) {
+      toast(trApp('Senha trocada. Entre de novo com a senha nova.'))
+      renderConta(emailAtual)
+      return
+    }
+    toast(trApp(mensagemErroConta(r && r.erro)))
+  })
+
+  formPedir.append(campoForm(trApp('E-mail'), emailInput), pedirBtn, voltar)
+  formTrocar.append(
+    campoForm(trApp('Codigo do e-mail'), codigoInput),
+    campoForm(trApp('Senha nova'), senhaInput),
+    campoForm(trApp('Repita a senha nova'), senha2Input),
+    trocarBtn,
+    voltar2,
+  )
+  contaBody.append(titulo, intro, notaTrocar, formPedir, notaCodigo, formTrocar)
+}
+
+function renderConta(emailLembrado) {
   if (!contaBody) return
   contaBody.textContent = ''
   if (contaAtual) {
@@ -1687,12 +1917,22 @@ function renderConta() {
     titulo.className = 'modal-note'
     titulo.style.fontWeight = '600'
     titulo.textContent = contaAtual.nome ? contaAtual.nome + ' · ' + contaAtual.email : contaAtual.email
+    const pendente = contaAtual.email_verificado === false
     const nota = document.createElement('p')
     nota.className = 'modal-note dim'
-    nota.textContent =
-      'Voce esta logado na conta da plataforma. As skins extras estao liberadas. Enquanto voce usa o app, ele envia versao, Windows, idioma, skin e o numero de contas abertas. Nada do jogo e enviado.'
+    nota.textContent = pendente
+      ? trApp('Confirme o seu e-mail para liberar as skins extras e a cor de destaque. Enviamos um link para o seu e-mail. Enquanto isso, seu tema e seus ajustes ja ficam salvos na conta.')
+      : trApp('Voce esta logado na conta da plataforma. As skins extras estao liberadas. Seus ajustes ficam salvos na conta. Enquanto voce usa o app, ele envia versao, Windows, idioma, skin e o numero de contas abertas. Nada do jogo e enviado.')
     const linha = document.createElement('div')
     linha.className = 'modal-row'
+    if (pendente) {
+      const botaoReenviar = document.createElement('button')
+      botaoReenviar.type = 'button'
+      botaoReenviar.className = 'primary'
+      botaoReenviar.textContent = trApp('Reenviar e-mail de confirmação')
+      botaoReenviar.addEventListener('click', () => reenviarConfirmacao(botaoReenviar))
+      linha.append(botaoReenviar)
+    }
     const botaoSkin = document.createElement('button')
     botaoSkin.type = 'button'
     botaoSkin.className = 'primary'
@@ -1700,6 +1940,24 @@ function renderConta() {
     botaoSkin.addEventListener('click', () => {
       fecharConta()
       abrirSkins()
+    })
+    const botaoOutras = document.createElement('button')
+    botaoOutras.type = 'button'
+    botaoOutras.textContent = trApp('Sair dos outros computadores')
+    botaoOutras.addEventListener('click', async () => {
+      const certo = window.confirm(trApp('Fechar as sessoes da sua conta abertas em outros computadores?'))
+      if (!certo) return
+      botaoOutras.disabled = true
+      const r = await api.contaFecharOutras()
+      botaoOutras.disabled = false
+      if (r && r.ok) {
+        toast(trApp((r.fechadas || 0) > 0 ? 'Outras sessoes fechadas.' : 'Nenhuma outra sessao aberta.'))
+      } else if (r && r.status === 401) {
+        sairDaContaLocal()
+        toast(trApp('Voce saiu da conta.'))
+      } else {
+        toast(trApp('Nao foi possivel fechar as sessoes. Tente de novo.'))
+      }
     })
     const botaoSair = document.createElement('button')
     botaoSair.type = 'button'
@@ -1726,7 +1984,7 @@ function renderConta() {
         toast(trApp('Nao foi possivel apagar a conta. Tente de novo.'))
       }
     })
-    linha.append(botaoSkin, botaoSair, botaoApagar)
+    linha.append(botaoSkin, botaoOutras, botaoSair, botaoApagar)
     contaBody.append(titulo, nota, linha)
     return
   }
@@ -1745,6 +2003,7 @@ function renderConta() {
   emailEntrar.type = 'email'
   emailEntrar.placeholder = 'voce@exemplo.com'
   emailEntrar.autocomplete = 'email'
+  emailEntrar.value = typeof emailLembrado === 'string' ? emailLembrado : ''
   const senhaEntrar = document.createElement('input')
   senhaEntrar.type = 'password'
   senhaEntrar.placeholder = trApp('Senha')
@@ -1767,12 +2026,17 @@ function renderConta() {
       toast(trApp(mensagemErroConta(r && r.erro)))
     }
   })
+  const esqueci = document.createElement('button')
+  esqueci.type = 'button'
+  esqueci.textContent = trApp('Esqueci minha senha')
+  esqueci.addEventListener('click', () => renderRecuperar(emailEntrar.value.trim()))
   const formEntrar = document.createElement('div')
   formEntrar.className = 'conta-form'
   formEntrar.append(
     campoForm(trApp('E-mail'), emailEntrar),
     campoForm(trApp('Senha'), senhaEntrar),
     entrarBtn,
+    esqueci,
   )
 
   // Criar conta
@@ -1812,7 +2076,11 @@ function renderConta() {
     criarBtn.disabled = false
     if (r && r.ok && r.usuario) {
       aposEntrar(r.usuario)
-      toast(trApp('Conta criada. Voce ja esta logado.'))
+      toast(
+        r.email_enviado === false
+          ? trApp('Conta criada. Nao foi possivel enviar o e-mail de confirmação agora. Use o botao de reenviar na conta.')
+          : trApp('Conta criada. Confirme o seu e-mail para liberar as skins extras.'),
+      )
     } else {
       toast(trApp(mensagemErroConta(r && r.erro)))
     }
@@ -1846,6 +2114,8 @@ function renderConta() {
 
 const botaoConta = el('conta')
 if (botaoConta) botaoConta.addEventListener('click', abrirConta)
+if (emailResend) emailResend.addEventListener('click', () => reenviarConfirmacao(emailResend))
+if (emailOpen) emailOpen.addEventListener('click', abrirConta)
 if (contaClose) contaClose.addEventListener('click', fecharConta)
 if (contaModal) contaModal.addEventListener('click', (event) => { if (event.target === contaModal) fecharConta() })
 const botaoSkins = el('skin-toggle')
@@ -1870,7 +2140,16 @@ if (typeof api.contaEstado === 'function') {
     .then((r) => {
       if (r && r.ok && r.usuario) {
         contaAtual = r.usuario
-        const preferida = salvoTema && skinPermitida(salvoTema) ? salvoTema : skinValida(contaAtual.skin) ? contaAtual.skin : ''
+        aplicarIdiomaUsuario(contaAtual)
+        corAtual = contaConfirmada() && corValida(contaAtual.cor) ? contaAtual.cor : 'tijolo'
+        // Com conta logada, a skin da conta vale em qualquer computador.
+        const skinConta = skinValida(contaAtual.skin) ? contaAtual.skin : ''
+        const preferida =
+          skinConta && skinPermitida(skinConta)
+            ? skinConta
+            : salvoTema && skinPermitida(salvoTema)
+              ? salvoTema
+              : ''
         if (preferida && skinValida(preferida)) {
           aplicarTema(preferida)
           salvarLocal(TEMA_CHAVE, preferida)
@@ -1879,6 +2158,7 @@ if (typeof api.contaEstado === 'function') {
             salvarLocal(TEMA_BASE_CHAVE, preferida)
           }
         }
+        aplicarCor(corAtual)
         pintarConta()
         atualizarConta()
       } else {

@@ -63,7 +63,7 @@ for (const [nome, valor] of Object.entries({ ...env, ...deploy })) {
 ok(SEGREDOS.length > 0, 'achei os segredos locais para comparar (' + SEGREDOS.map((s) => s.nome).join(', ') + ')');
 
 // ------------------------------------------------------- arquivos candidatos
-const IGNORAR = new Set(['node_modules', 'dist', 'dist-web', 'release', 'release-publico', '.git', '.cloud-attachments', 'screenshots']);
+const IGNORAR = new Set(['node_modules', 'dist', 'dist-web', 'release', 'release-publico', '.git', '.cloud-attachments', 'screenshots', 'copia-local']);
 const EXTENSOES = new Set(['.ts', '.js', '.json', '.md', '.txt', '.html', '.yml', '.yaml', '.env', '.example', '.xml', '.php']);
 
 function listar(dir, base = '') {

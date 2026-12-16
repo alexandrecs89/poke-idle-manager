@@ -73,7 +73,7 @@ DirectoryIndex index.php index.html
   RewriteRule ^relatos-limite\.json$ - [F,L]
   # Contas da plataforma: só conta.php lê e grava. Os dados ficam fora da
   # pasta pública quando o servidor permite (pim-dados); o bloqueio abaixo é o reforço.
-  RewriteRule ^(contas|contas-limite|relatos|relatos-limite)\.json$ - [F,L]
+  RewriteRule ^(contas|contas-limite|relatos|relatos-limite|email-config)\.json$ - [F,L]
   RewriteRule ^pim-dados/ - [F,L]
 </IfModule>
 

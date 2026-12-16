@@ -200,6 +200,93 @@ function lerRelatos(): array
     return array_reverse($lista);
 }
 
+// ---------------------------------------------------- contas da plataforma
+
+function pastaDadosContas(): string
+{
+    $externo = dirname(__DIR__) . '/pim-dados';
+    if (is_dir($externo)) {
+        return $externo;
+    }
+    return __DIR__;
+}
+
+function contasArquivo(): string
+{
+    return pastaDadosContas() . '/contas.json';
+}
+
+function lerContasPlataforma(): array
+{
+    $bruto = is_file(contasArquivo()) ? (string) @file_get_contents(contasArquivo()) : '';
+    $lido = json_decode($bruto, true);
+    if (!is_array($lido) || !is_array($lido['contas'] ?? null)) {
+        return [];
+    }
+    $lista = [];
+    foreach ($lido['contas'] as $conta) {
+        if (is_array($conta) && !empty($conta['id'])) {
+            $lista[] = $conta;
+        }
+    }
+    return $lista;
+}
+
+// Apaga uma conta da plataforma e tudo o que pertence a ela (sessoes e tokens).
+function apagarContaPlataforma(string $id): bool
+{
+    if (!preg_match('/^[a-f0-9]{24}$/', $id)) {
+        return false;
+    }
+    $arq = @fopen(contasArquivo(), 'c+');
+    if (!$arq || !flock($arq, LOCK_EX)) {
+        if ($arq) {
+            fclose($arq);
+        }
+        return false;
+    }
+    rewind($arq);
+    $banco = json_decode((string) stream_get_contents($arq), true);
+    if (!is_array($banco) || !is_array($banco['contas'] ?? null)) {
+        flock($arq, LOCK_UN);
+        fclose($arq);
+        return false;
+    }
+    $achou = false;
+    $contas = [];
+    foreach ($banco['contas'] as $conta) {
+        if (is_array($conta) && ($conta['id'] ?? '') === $id) {
+            $achou = true;
+            continue;
+        }
+        $contas[] = $conta;
+    }
+    if (!$achou) {
+        flock($arq, LOCK_UN);
+        fclose($arq);
+        return false;
+    }
+    $banco['contas'] = $contas;
+    foreach (['sessoes', 'verificacoes', 'redefinicoes'] as $chave) {
+        if (!isset($banco[$chave]) || !is_array($banco[$chave])) {
+            continue;
+        }
+        foreach ($banco[$chave] as $hash => $item) {
+            if (is_array($item) && ($item['conta'] ?? '') === $id) {
+                unset($banco[$chave][$hash]);
+            }
+        }
+    }
+    $json = json_encode($banco, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
+    ftruncate($arq, 0);
+    rewind($arq);
+    $ok = fwrite($arq, $json) !== false;
+    fflush($arq);
+    flock($arq, LOCK_UN);
+    fclose($arq);
+    return $ok;
+}
+
 // ------------------------------------------------------------------ login
 
 $config = is_file(CONFIG_ARQ) ? include CONFIG_ARQ : null;
@@ -389,6 +476,17 @@ if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] 
     }
 }
 
+// Apagar uma conta da plataforma (pedido de exclusao).
+if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] ?? '') === 'apagar-conta-plataforma') {
+    if (!hash_equals((string) $_SESSION['csrf'], (string) ($_POST['csrf'] ?? ''))) {
+        $erro = 'Página vencida. Recarregue e tente de novo.';
+    } elseif (apagarContaPlataforma((string) ($_POST['conta_id'] ?? ''))) {
+        $aviso = 'Conta da plataforma apagada.';
+    } else {
+        $erro = 'Não consegui apagar essa conta.';
+    }
+}
+
 // Apagar os relatos recebidos.
 if ($logado && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] ?? '') === 'apagar-relatos') {
     if (!hash_equals((string) $_SESSION['csrf'], (string) ($_POST['csrf'] ?? ''))) {
@@ -508,6 +606,30 @@ $csrf = (string) $_SESSION['csrf'];
       $baixados = $contadores['downloads'];
       $backups = listarBackups();
       $relatos = lerRelatos();
+      $contasPlataforma = lerContasPlataforma();
+      $totalContas = count($contasPlataforma);
+      $confirmadas = 0;
+      $porSkin = [];
+      $porIdioma = [];
+      $porVersao = [];
+      foreach ($contasPlataforma as $conta) {
+          if (!array_key_exists('email_verificado', $conta) || !empty($conta['email_verificado'])) {
+              $confirmadas += 1;
+          }
+          $skin = (string) ($conta['skin'] ?? 'claro');
+          $porSkin[$skin] = (int) ($porSkin[$skin] ?? 0) + 1;
+          $idioma = (string) ($conta['idioma'] ?? 'pt');
+          $porIdioma[$idioma] = (int) ($porIdioma[$idioma] ?? 0) + 1;
+          $versao = (string) ($conta['uso']['versao'] ?? '');
+          if ($versao !== '') {
+              $porVersao[$versao] = (int) ($porVersao[$versao] ?? 0) + 1;
+          }
+      }
+      arsort($porSkin);
+      arsort($porIdioma);
+      arsort($porVersao);
+      $contasOrdenadas = $contasPlataforma;
+      usort($contasOrdenadas, static fn (array $a, array $b): int => strcmp((string) ($b['visto'] ?? ''), (string) ($a['visto'] ?? '')));
 
       // Resumo: cliques, downloads e a taxa entre os dois.
       $cliquesSite = 0;
@@ -588,6 +710,72 @@ $csrf = (string) $_SESSION['csrf'];
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
         <button type="submit">Zerar contadores</button>
       </form>
+
+      <h2>Contas da plataforma</h2>
+      <p class="info">Só leitura e exclusão. O painel nunca mostra o hash da senha, sessões, tokens de confirmação ou de troca de senha. A conta é opcional e não é a conta do jogo.</p>
+      <table class="numeros">
+        <thead><tr><th>Total</th><th class="num">E-mail confirmado</th><th class="num">Pendente</th></tr></thead>
+        <tbody>
+          <tr><td>Contas criadas</td><td class="num"><b><?= (int) $confirmadas ?></b></td><td class="num"><b><?= (int) ($totalContas - $confirmadas) ?></b></td></tr>
+        </tbody>
+      </table>
+      <p class="info"><b><?= (int) $totalContas ?></b> conta(s) no total.</p>
+      <table class="numeros">
+        <thead><tr><th>Skin</th><th class="num">Contas</th></tr></thead>
+        <tbody>
+<?php if (!$porSkin): ?>
+          <tr><td colspan="2">Nenhuma ainda.</td></tr>
+<?php endif; ?>
+<?php foreach ($porSkin as $nome => $qtd): ?>
+          <tr><td><?= e($nome) ?></td><td class="num"><b><?= (int) $qtd ?></b></td></tr>
+<?php endforeach; ?>
+        </tbody>
+      </table>
+      <table class="numeros">
+        <thead><tr><th>Idioma</th><th class="num">Contas</th></tr></thead>
+        <tbody>
+<?php if (!$porIdioma): ?>
+          <tr><td colspan="2">Nenhuma ainda.</td></tr>
+<?php endif; ?>
+<?php foreach ($porIdioma as $nome => $qtd): ?>
+          <tr><td><?= e($nome) ?></td><td class="num"><b><?= (int) $qtd ?></b></td></tr>
+<?php endforeach; ?>
+        </tbody>
+      </table>
+<?php if ($porVersao): ?>
+      <p class="info">Versões do app: 
+<?php foreach (array_slice($porVersao, 0, 8, true) as $versao => $qtd): ?>        <?= e($versao) ?> (<?= (int) $qtd ?>) 
+<?php endforeach; ?>      </p>
+<?php endif; ?>
+<?php if (!$contasOrdenadas): ?>
+      <p class="vazio">Nenhuma conta criada ainda.</p>
+<?php else: ?>
+      <table class="numeros">
+        <thead><tr><th>E-mail</th><th>E-mail confirmado</th><th>Skin</th><th>Idioma</th><th>Versão</th><th>Contas abertas</th><th>Última atividade</th><th></th></tr></thead>
+        <tbody>
+<?php foreach (array_slice($contasOrdenadas, 0, 40) as $conta): ?>
+          <tr>
+            <td><?= e((string) ($conta['email'] ?? '')) ?></td>
+            <td><?= (!array_key_exists('email_verificado', $conta) || !empty($conta['email_verificado'])) ? 'Sim' : 'Pendente' ?></td>
+            <td><?= e((string) ($conta['skin'] ?? 'claro')) ?></td>
+            <td><?= e((string) ($conta['idioma'] ?? 'pt')) ?></td>
+            <td><?= e((string) ($conta['uso']['versao'] ?? '—')) ?></td>
+            <td><?= isset($conta['uso']['contas']) ? (int) $conta['uso']['contas'] : '—' ?></td>
+            <td><?= e((string) ($conta['visto'] ?? '')) ?></td>
+            <td>
+              <form method="post" action="/painel" onsubmit="return confirm('Apagar esta conta da plataforma e todas as sessoes dela?')">
+                <input type="hidden" name="acao" value="apagar-conta-plataforma" />
+                <input type="hidden" name="csrf" value="<?= e($csrf) ?>" />
+                <input type="hidden" name="conta_id" value="<?= e((string) ($conta['id'] ?? '')) ?>" />
+                <button type="submit" class="apagar">Apagar</button>
+              </form>
+            </td>
+          </tr>
+<?php endforeach; ?>
+        </tbody>
+      </table>
+      <p class="info">Mostrando até 40 contas, mais recentes primeiro.</p>
+<?php endif; ?>
 
       <h2>Relatos</h2>
       <p class="info">Relatos enviados pelo app. O painel tira e-mails, IPs, tokens, números longos e nomes de usuário do Windows antes de guardar e de mostrar. O painel não guarda o IP de quem enviou.</p>
