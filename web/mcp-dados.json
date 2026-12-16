@@ -73,9 +73,9 @@
     {
       "name": "pim_paginas_do_site",
       "title": "Páginas do site",
-      "description": "Lista as páginas do site com o endereço de cada uma: início, sobre, contato, termos, privacidade, guia llms.txt e perfil do criador.",
+      "description": "Lista as páginas do site com o endereço de cada uma: início, sobre, contato, termos, privacidade, guias em português, inglês e espanhol, guia llms.txt e perfil do criador.",
       "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
-      "texto": "inicio: https://pokeidlemanager.com/\nsobre: https://pokeidlemanager.com/sobre.html\ncontato: https://pokeidlemanager.com/contato.html\ntermos: https://pokeidlemanager.com/termos.html\nprivacidade: https://pokeidlemanager.com/privacidade.html\nllms: https://pokeidlemanager.com/llms.txt\ncriador: https://www.twitch.tv/charles_zarde"
+      "texto": "inicio: https://pokeidlemanager.com/\nsobre: https://pokeidlemanager.com/sobre.html\ncontato: https://pokeidlemanager.com/contato.html\ntermos: https://pokeidlemanager.com/termos.html\nprivacidade: https://pokeidlemanager.com/privacidade.html\nllms: https://pokeidlemanager.com/llms.txt\nquatro_contas: https://pokeidlemanager.com/guide/four-accounts\nxp_por_hora: https://pokeidlemanager.com/guide/xp-per-hour\nbonus_de_live: https://pokeidlemanager.com/guide/live-bonus\nfour_accounts_en: https://pokeidlemanager.com/en/guide/four-accounts\nxp_per_hour_en: https://pokeidlemanager.com/en/guide/xp-per-hour\nlive_bonus_en: https://pokeidlemanager.com/en/guide/live-bonus\ncuatro_cuentas_es: https://pokeidlemanager.com/es/guia/cuatro-cuentas\nxp_por_hora_es: https://pokeidlemanager.com/es/guia/xp-por-hora\nbono_directo_es: https://pokeidlemanager.com/es/guia/bono-directo\ncriador: https://www.twitch.tv/charles_zarde"
     }
   ]
 }

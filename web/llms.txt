@@ -41,6 +41,15 @@
 - [Termos de uso](https://pokeidlemanager.com/termos.html): regras de uso do app e do site.
 - [Privacidade e cookies](https://pokeidlemanager.com/privacidade.html): dados, LGPD e links de afiliado.
 - [English](https://pokeidlemanager.com/en/): the same facts in English.
+- [Guias em inglês](https://pokeidlemanager.com/en/guides): índice dos guias em inglês.
+- [Four accounts (inglês)](https://pokeidlemanager.com/en/guide/four-accounts): até 4 contas em uma janela.
+- [XP per hour (inglês)](https://pokeidlemanager.com/en/guide/xp-per-hour): XP por hora e ouro.
+- [Live bonus (inglês)](https://pokeidlemanager.com/en/guide/live-bonus): bônus de live.
+- [Español](https://pokeidlemanager.com/es/): los mismos datos en español.
+- [Guías en español](https://pokeidlemanager.com/es/guias): índice dos guias em espanhol.
+- [Cuatro cuentas (espanhol)](https://pokeidlemanager.com/es/guia/cuatro-cuentas): até 4 contas em uma janela.
+- [XP por hora (espanhol)](https://pokeidlemanager.com/es/guia/xp-por-hora): XP por hora e ouro.
+- [Bono directo (espanhol)](https://pokeidlemanager.com/es/guia/bono-directo): bônus de live.
 - [Versão em Markdown da página inicial](https://pokeidlemanager.com/index.md)
 - [Versões em Markdown de Sobre e Contato](https://pokeidlemanager.com/sobre.md): também em /contato.md
 
