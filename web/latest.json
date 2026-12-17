@@ -1,9 +1,9 @@
 {
   "projeto": "Poke Idle Manager",
-  "version": "0.1.12",
-  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.12.exe",
-  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.12.exe",
-  "notas": "Topo em duas linhas, sem barra de menu, apoio em popup, contador de lives correto, instância única com bandeja e mapas com sufixo.",
+  "version": "0.1.13",
+  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.13.exe",
+  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.13.exe",
+  "notas": "Popup do apoio corrigido em todos os temas, estado do botão sincronizado ao fechar e Esc dentro do popup fecha a caixa.",
   "site": "https://pokeidlemanager.com/",
   "changelog": "https://pokeidlemanager.com/changelog.html",
   "downloads": "https://pokeidlemanager.com/downloads.json",
