@@ -18,6 +18,15 @@ const api = {
   setStage: (rect: { x: number; y: number; width: number; height: number }) =>
     ipcRenderer.send('stage:set', rect),
   setOverlay: (open: boolean) => ipcRenderer.invoke('stage:overlay', open),
+  supportPopup: (payload: {
+    open?: boolean
+    force?: boolean
+    pinned?: boolean
+    rect?: { x: number; y: number; width: number; height: number }
+    tema?: string
+    cor?: string
+  }) => ipcRenderer.invoke('support:popup', payload),
+  supportPopHover: (inside: boolean) => ipcRenderer.send('support:popup-hover', inside),
   setKeepAwake: (on: boolean) => ipcRenderer.invoke('app:keepawake', on),
   setLives: (id: string, lives: unknown[], on: boolean) =>
     ipcRenderer.invoke('lives:set', { id, lives, on }),

@@ -210,6 +210,16 @@ if (isContaTest) {
 }
 const isTestMode = isSmoke || isSmokeGame || isSmokeHud || isSmokeReader || isCountryTest
 
+// Uma instancia so: abrir o app de novo traz a janela que ja esta aberta.
+const hasSingleLock = isTestMode || app.requestSingleInstanceLock()
+if (!hasSingleLock) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    showMainWindow()
+  })
+}
+
 const huds = new Map<string, HudSnapshot>()
 
 function dataFile(name: string): string {
@@ -653,6 +663,7 @@ function snapshot() {
     mainId,
     max: MAX_ACCOUNTS,
     keepAwake: keepAwakeId !== null,
+    livesOpen: liveViews.size,
     parceiros: parceirosDoSite,
   }
 }
@@ -715,10 +726,14 @@ const ballShopPrice = new Map<number, number>()
 const creatureCaptureGold = new Map<string, number>()
 // Numero da pokedex de cada criatura. O card usa esse numero para achar a imagem.
 const creatureDex = new Map<string, number>()
+// O mesmo numero, com o nome sem acento, espaco ou pontuacao.
+const creatureDexByKey = new Map<string, number>()
 // Especie base de cada criatura. Formas especiais ("Ancient Hypno",
 // "Magnetic Electabuzz") usam a imagem do pokemon base.
 const creatureBase = new Map<string, { name: string; dex: number }>()
 const creatureBaseById = new Map<number, { name: string; dex: number }>()
+// Especies base da Pokedex: usadas para achar o sprite de mapas com sufixo.
+let baseCreatureByKey = new Map<string, { name: string; dex: number }>()
 let livePublishAt = 0
 
 // Nome sem acento, espaco ou pontuacao: "Farfetch'd" e "Farfetchd" ficam iguais.
@@ -748,6 +763,20 @@ function findBaseCreature(
   )
 }
 
+// Nome do mapa vindo de um slug: "ancient_pupitar" vira "Ancient Pupitar".
+function mapNameFromSlug(slug: string): string {
+  return slug
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}
+
+// Numero da Pokedex do mapa. Ignora sufixos como Ancient e Brute para usar
+// o sprite da especie base ("ancient_pupitar" usa o Pupitar).
 async function loadCreatureCatalog(): Promise<void> {
   try {
     const response = await fetch('https://poke.idleworld.online/game/creatures.json')
@@ -759,7 +788,10 @@ async function loadCreatureCatalog(): Promise<void> {
       if (!creature.name) continue
       const key = creature.name.toLowerCase()
       creatureCaptureGold.set(creature.name, Number(creature.priceNpc) || Number(creature.sellValue) || 0)
-      if (typeof creature.pokeId === 'number') creatureDex.set(key, creature.pokeId)
+      if (typeof creature.pokeId === 'number') {
+        creatureDex.set(key, creature.pokeId)
+        creatureDexByKey.set(nameKey(creature.name), creature.pokeId)
+      }
     }
     const baseByKey = new Map<string, { name: string; dex: number }>()
     for (const creature of creatures) {
@@ -779,6 +811,14 @@ async function loadCreatureCatalog(): Promise<void> {
           ? { name: creature.name, dex: creature.pokeId }
           : null)
       if (byId) creatureBaseById.set(creature.pokeId, byId)
+    }
+    baseCreatureByKey = baseByKey
+    // Mapas que chegaram antes do catalogo ganham o sprite agora.
+    for (const [id, hunt] of hunts) {
+      if (!hunt.map) continue
+      hunt.mapDex = resolveMapDex(hunt.map)
+      const hud = huds.get(id)
+      if (hud) hud.mapDex = hunt.mapDex
     }
   } catch {
     // Sem catalogo a captura nao entra no ouro/h; o resto continua funcionando.
@@ -800,6 +840,19 @@ function resolveBasePokemon(
     if (dex >= 1 && dex <= 1025) return { name: name || null, dex }
   }
   return { name: name || null, dex: typeof dex === 'number' ? dex : null }
+}
+
+// Numero da Pokedex de um mapa. Tira os sufixos ("Ancient", "Brute"...) para
+// achar a especie base e o sprite certo no card.
+function resolveMapDex(mapName: string): number | null {
+  const key = nameKey(mapName)
+  if (!key) return null
+  const direct = creatureDexByKey.get(key)
+  if (direct) return direct
+  const base = findBaseCreature(mapName, baseCreatureByKey)
+  if (base) return base.dex
+  const known = creatureBase.get(key)
+  return known ? known.dex : null
 }
 
 async function loadItemCatalog(): Promise<void> {
@@ -939,10 +992,11 @@ function handleSocketFrame(account: Account, payload: string): void {
     addHuntEvent(account, creatureCaptureGold.get(String(message.speciesName)) ?? 0)
   } else if (message.type === 'hunt-resume' || message.type === 'field-init') {
     // A hunt e o mapa onde o personagem esta. O nome vem pronto ou do slug.
-    const slug = typeof message.slug === 'string' ? message.slug : ''
-    hunt.map = message.name || (slug ? slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ') : null)
-    const mapKey = hunt.map ? hunt.map.toLowerCase() : ''
-    hunt.mapDex = mapKey ? creatureDex.get(mapKey) ?? null : null
+    const slug = typeof message.slug === 'string' ? message.slug.trim() : ''
+    const rawName = typeof message.name === 'string' ? message.name.trim() : ''
+    const displayName = rawName && !/[_-]/.test(rawName) ? rawName : mapNameFromSlug(rawName || slug)
+    hunt.map = displayName || null
+    hunt.mapDex = displayName ? resolveMapDex(displayName) : null
   } else if (message.type === 'boosts' && Array.isArray(message.boosts)) {
     hunt.boosts = message.boosts
       .filter((boost) => boost && typeof boost.key === 'string')
@@ -954,8 +1008,7 @@ function handleSocketFrame(account: Account, payload: string): void {
     // Cidade tambem e mapa. O nome vem no rotulo da cidade.
     const city = typeof message.label === 'string' && message.label.trim() ? message.label.trim() : ''
     if (city) hunt.map = city
-    const cityKey = city ? city.toLowerCase() : ''
-    hunt.mapDex = cityKey ? creatureDex.get(cityKey) ?? null : null
+    hunt.mapDex = city ? resolveMapDex(city) : null
   } else if (message.type === 'pokes-chunk') {
     // O time vem em pedacos. Junta tudo e usa so quando o ultimo chega.
     const gen = Number(message.gen) || 0
@@ -2279,6 +2332,27 @@ function registerIpc(): void {
     setOverlay(Boolean(open))
     return true
   })
+  ipcMain.handle(
+    'support:popup',
+    (_event, payload: { open?: boolean; force?: boolean; pinned?: boolean; rect?: Rect; tema?: string; cor?: string }) => {
+      if (!payload || payload.open !== true) {
+        // Mouse indo do botao para a caixa: espera a caixa avisar que entrou.
+        if (!payload?.force && supportPopHover) {
+          supportPopPinned = false
+          return true
+        }
+        closeSupportPopup()
+        return true
+      }
+      supportPopPinned = Boolean(payload.pinned)
+      openSupportPopup(payload)
+      return true
+    },
+  )
+  ipcMain.on('support:popup-hover', (_event, inside: boolean) => {
+    supportPopHover = Boolean(inside)
+    if (!supportPopHover && !supportPopPinned) closeSupportPopup()
+  })
   ipcMain.handle('mellowtel:status', () => ({
     available: Boolean(mellowtel),
     optIn: Boolean(mellowtel && mellowtel.getOptInStatus()),
@@ -2340,6 +2414,57 @@ function setOverlay(open: boolean): void {
   // As lives so aparecem de novo quando o mosaico esta aberto.
   for (const rt of liveViews.values()) rt.view.setVisible(mosaicOpen)
   applyLiveOrder()
+}
+
+// ---------- caixa do "Saiba mais" (apoio) ----------
+// A caixa e uma view nativa pequena por cima das contas. As contas continuam
+// visiveis em volta; nada e escondido como nos modais.
+
+let supportPopView: WebContentsView | null = null
+let supportPopPinned = false
+let supportPopHover = false
+
+function closeSupportPopup(): void {
+  supportPopPinned = false
+  supportPopHover = false
+  if (supportPopView) supportPopView.setVisible(false)
+}
+
+function openSupportPopup(payload: { rect?: Rect; pinned?: boolean; tema?: string; cor?: string }): void {
+  if (!win || win.isDestroyed()) return
+  const width = 320
+  const height = 224
+  const bounds = win.getContentBounds()
+  const rect = payload?.rect || { x: 0, y: 0, width: 0, height: 0 }
+  const right = Number(rect.x) + Number(rect.width)
+  const bottom = Number(rect.y) + Number(rect.height)
+  let x = Math.round(right - width)
+  let y = Math.round(bottom + 6)
+  x = Math.max(8, Math.min(bounds.width - width - 8, x))
+  if (y + height > bounds.height - 8) y = Math.max(8, Math.round(Number(rect.y) - height - 6))
+  if (!supportPopView) {
+    supportPopView = new WebContentsView({
+      webPreferences: {
+        preload: path.join(__dirname, 'preload.js'),
+        contextIsolation: true,
+        sandbox: true,
+      },
+    })
+    supportPopView.setVisible(false)
+  }
+  supportPopView.setBounds({ x, y, width, height })
+  const tema = typeof payload?.tema === 'string' ? payload.tema : 'claro'
+  const cor = typeof payload?.cor === 'string' ? payload.cor : 'tijolo'
+  void supportPopView.webContents.loadFile(path.join(__dirname, '..', 'renderer', 'support-pop.html'), {
+    query: { tema, cor },
+  })
+  try {
+    win.contentView.removeChildView(supportPopView)
+  } catch {
+    // A view ainda nao estava na janela.
+  }
+  win.contentView.addChildView(supportPopView)
+  supportPopView.setVisible(true)
 }
 
 // ---------- lives oficiais (Twitch e Kick) ----------
@@ -2584,6 +2709,12 @@ function syncLives(account: Account): void {
 }
 
 function setMosaic(open: boolean): void {
+  if (open) {
+    // Abre agora as lives que a conta ja escolheu, sem esperar o proximo ciclo.
+    for (const account of accounts) {
+      if (account.livesOn && account.lives.length) syncLives(account)
+    }
+  }
   mosaicOpen = open && liveViews.size > 0
   placeLives()
   applyLiveOrder()
@@ -2806,21 +2937,51 @@ function openLiveLogin(account: Account, platform: LivePlatform): void {
 
 // ---------- janela ----------
 
+// Traz a janela de volta do segundo plano, da bandeja ou minimizada.
+function showMainWindow(): void {
+  if (!win || win.isDestroyed()) {
+    if (app.isReady()) createWindow()
+    return
+  }
+  if (win.isMinimized()) win.restore()
+  if (!win.isVisible()) win.show()
+  win.focus()
+}
+
 function createTray(): void {
+  // No app instalado o icone fica dentro do asar; no desenvolvimento, na pasta.
+  const candidatos = [
+    path.join(app.getAppPath(), 'src', 'assets', 'tray.png'),
+    path.join(__dirname, '..', 'src', 'assets', 'tray.png'),
+    path.join(__dirname, '..', 'renderer', 'icon.png'),
+  ]
+  let icon = nativeImage.createEmpty()
+  for (const arquivo of candidatos) {
+    try {
+      if (!fs.existsSync(arquivo)) continue
+      const imagem = nativeImage.createFromPath(arquivo)
+      if (!imagem.isEmpty()) {
+        icon = imagem
+        break
+      }
+    } catch {
+      // tenta o proximo caminho
+    }
+  }
   try {
-    const icon = nativeImage.createFromPath(path.join(app.getAppPath(), 'src', 'assets', 'tray.png'))
-    tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon)
+    tray = new Tray(icon)
   } catch {
     tray = new Tray(nativeImage.createEmpty())
   }
   if (tray) {
     tray.setToolTip('Poke Idle Manager')
     const menu = Menu.buildFromTemplate([
-      { label: 'Mostrar', click: () => win?.show() },
+      { label: 'Mostrar', click: () => showMainWindow() },
       { label: 'Sair', click: () => void quitApp() },
     ])
     tray.setContextMenu(menu)
-    tray.on('click', () => win?.show())
+    tray.on('click', () => showMainWindow())
+    tray.on('double-click', () => showMainWindow())
   }
 }
 
@@ -2843,6 +3004,8 @@ async function quitApp(): Promise<void> {
       await mellowtel.shutdown()
     } catch {}
   }
+  closeSupportPopup()
+  supportPopView = null
   tray?.destroy()
   tray = null
   win?.destroy()
@@ -2864,6 +3027,8 @@ function createWindow(): void {
       sandbox: true,
     },
   })
+  // Sem a barra de menu do sistema: as acoes ficam na propria interface.
+  win.removeMenu()
 
   // O app sempre abre maximizado. O usuario ainda pode restaurar a janela.
   if (!isContaTest) win.maximize()
@@ -2896,14 +3061,21 @@ function createWindow(): void {
         startAutoBonus()
         void applyAutoBonus()
       }
-    }, 600)
+    }, 150)
   })
   // Antes de fechar, guarda os tokens do jogo e o estado do painel.
   // O botao fechar esconde na bandeja; Sair no menu da bandeja encerra de verdade.
   win.on('close', (event) => {
     if (quitting) return
     event.preventDefault()
+    closeSupportPopup()
     win?.hide()
+  })
+  win.on('hide', () => closeSupportPopup())
+  win.on('resize', () => closeSupportPopup())
+  win.on('blur', () => {
+    // O popup do apoio fecha quando a janela perde o foco.
+    if (!supportPopPinned) closeSupportPopup()
   })
   win.on('closed', () => {
     win = null
@@ -2975,6 +3147,10 @@ if (process.env.PIM_DEBUG === '1') {
 }
 
 app.whenReady().then(() => {
+  if (!hasSingleLock) return
+  // Tira a barra de menu File/Edit/View/Window. As acoes importantes ficam
+  // nos botoes da interface e na bandeja (Recarregar, zoom, Sair...).
+  Menu.setApplicationMenu(null)
   loadState()
   loadHudCache()
   loadStatsHistory()
@@ -3174,7 +3350,7 @@ app.whenReady().then(() => {
   }
 
   app.on('activate', () => {
-    if (win) win.show()
+    showMainWindow()
   })
 })
 

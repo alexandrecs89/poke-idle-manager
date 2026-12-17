@@ -390,10 +390,10 @@ function minutes(seconds) {
 
 function closeLives() {
   livesModal.hidden = true
-  api.setOverlay(false)
   livesId = null
   partnersFor = null
   partnersList = null
+  return api.setOverlay(false)
 }
 
 function openLives(id) {
@@ -654,7 +654,15 @@ function renderLives() {
     button(
       appState.mosaicOpen ? 'Fechar mosaico' : 'Ver mosaico',
       'Mostrar as lives abertas lado a lado',
-      () => api.setMosaic(!appState.mosaicOpen),
+      async () => {
+        if (appState.mosaicOpen) {
+          await api.setMosaic(false)
+          return
+        }
+        // Fecha o painel antes: as lives so aparecem sem o modal por cima.
+        await closeLives()
+        await api.setMosaic(true)
+      },
     ),
     button('Atualizar', 'Ler o bônus e as moedas de novo', () => api.refreshLive(account.id)),
   )
@@ -1059,9 +1067,12 @@ function render() {
   for (const account of accounts) list.append(renderCard(account))
   empty.style.display = accounts.length === 0 ? 'flex' : 'none'
 
-  // Botao do topo: alterna entre o jogo e as lives.
+  // Botao do topo: alterna entre o jogo e as lives e mostra as abertas agora.
   const hasLives = accounts.some((a) => a.livesOn && a.lives.length > 0)
-  viewToggle.textContent = appState.mosaicOpen ? 'Jogo' : 'Lives'
+  const openLives = typeof appState.livesOpen === 'number' ? appState.livesOpen : 0
+  viewToggle.textContent = appState.mosaicOpen
+    ? trApp('Jogo')
+    : trApp('Lives') + (openLives > 0 ? ' (' + openLives + ')' : '')
   viewToggle.classList.toggle('on', Boolean(appState.mosaicOpen))
   viewToggle.disabled = !hasLives
   viewToggle.title = hasLives
@@ -1073,8 +1084,12 @@ function render() {
   // O mosaico das lives ocupa o palco: a barra fica livre para fechar.
   mosaicBar.hidden = !appState.mosaicOpen
   if (appState.mosaicOpen) {
-    const total = accounts.reduce((sum, account) => sum + account.lives.length, 0)
-    mosaicInfo.textContent = 'Mosaico das lives · ' + total + (total === 1 ? ' canal' : ' canais')
+    // Conta so as lives abertas no app, nao os canais salvos de todas as contas.
+    const total =
+      typeof appState.livesOpen === 'number'
+        ? appState.livesOpen
+        : accounts.reduce((sum, account) => sum + (account.livesOn ? account.lives.length : 0), 0)
+    mosaicInfo.textContent = trApp('Mosaico das lives') + ' · ' + total + (total === 1 ? ' canal' : ' canais')
   }
 
   sendStage()
@@ -1132,6 +1147,35 @@ el('restore-config').addEventListener('click', async () => {
 })
 el('mosaic-close').addEventListener('click', () => api.setMosaic(false))
 viewToggle.addEventListener('click', () => api.setMosaic(!appState.mosaicOpen))
+
+// Barra "Mais opcoes": abre dentro do topo, sem cobrir as contas.
+const moreToggle = el('more-toggle')
+const morePanel = el('more-panel')
+function fecharMaisOpcoes() {
+  if (!moreToggle || !morePanel || morePanel.hidden) return
+  morePanel.hidden = true
+  moreToggle.setAttribute('aria-expanded', 'false')
+  moreToggle.textContent = trApp('Mais opções')
+}
+if (moreToggle && morePanel) {
+  moreToggle.addEventListener('click', () => {
+    const abrir = morePanel.hidden
+    morePanel.hidden = !abrir
+    moreToggle.setAttribute('aria-expanded', abrir ? 'true' : 'false')
+    moreToggle.textContent = abrir ? trApp('Menos opções') : trApp('Mais opções')
+  })
+  morePanel.addEventListener('click', (evento) => {
+    const alvo = evento.target
+    if (alvo && alvo.closest && alvo.closest('button') && alvo.closest('button').id !== 'affiliate-box') {
+      fecharMaisOpcoes()
+    }
+  })
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') fecharMaisOpcoes()
+  })
+}
+const botaoSair = el('quit-app')
+if (botaoSair) botaoSair.addEventListener('click', () => api.quit())
 
 // Abre o painel de lives (com o auto bônus) da conta principal.
 function openMainLives() {
@@ -1202,30 +1246,55 @@ if (supportToggle) {
 }
 const supportWrap = el('support-more-wrap')
 const supportMore = el('support-more')
-const supportPop = el('support-pop')
 let apoioPopFixado = false
-// A caixa do "Saiba mais" passa por cima do jogo. O jogo e uma view nativa
-// por cima do HTML, entao as views precisam ficar escondidas enquanto a caixa aparece.
-function fecharPopApoio() {
+let apoioPopAberto = false
+let apoioFecharTimer = null
+// A caixa do "Saiba mais" e uma view nativa pequena por cima das contas.
+// As contas continuam visiveis: nada aqui esconde o jogo.
+function fecharPopApoio(force = true) {
   apoioPopFixado = false
-  if (supportPop) supportPop.hidden = true
+  apoioPopAberto = false
+  if (apoioFecharTimer) {
+    clearTimeout(apoioFecharTimer)
+    apoioFecharTimer = null
+  }
   if (supportMore) supportMore.setAttribute('aria-expanded', 'false')
+  if (typeof api.supportPopup === 'function') {
+    api.supportPopup({ open: false, force: Boolean(force) })
+  }
 }
-if (supportWrap && supportMore && supportPop) {
+function abrirPopApoio(pinned) {
+  if (!supportMore || typeof api.supportPopup !== 'function') return
+  const fixado = Boolean(pinned)
+  if (apoioPopAberto && apoioPopFixado === fixado && !fixado) return
+  if (apoioFecharTimer) {
+    clearTimeout(apoioFecharTimer)
+    apoioFecharTimer = null
+  }
+  apoioPopFixado = fixado
+  apoioPopAberto = true
+  const r = supportMore.getBoundingClientRect()
+  api.supportPopup({
+    open: true,
+    pinned: fixado,
+    rect: { x: r.x, y: r.y, width: r.width, height: r.height },
+    tema: document.documentElement.dataset.tema || 'claro',
+    cor: document.documentElement.dataset.cor || 'tijolo',
+  })
+  supportMore.setAttribute('aria-expanded', 'true')
+}
+if (supportWrap && supportMore) {
   const mostrarPop = () => {
-    supportPop.hidden = false
-    supportMore.setAttribute('aria-expanded', 'true')
-    api.setOverlay(true)
+    if (!apoioPopFixado) abrirPopApoio(false)
   }
   const esconderPop = () => {
     if (apoioPopFixado) return
-    supportPop.hidden = true
-    supportMore.setAttribute('aria-expanded', 'false')
-    if (!algumModalAberto()) api.setOverlay(false)
-  }
-  const fecharPop = () => {
-    fecharPopApoio()
-    if (!algumModalAberto()) api.setOverlay(false)
+    if (apoioFecharTimer) clearTimeout(apoioFecharTimer)
+    // Pequeno atraso: o mouse pode estar indo do botao para a caixa.
+    apoioFecharTimer = setTimeout(() => {
+      apoioFecharTimer = null
+      if (!apoioPopFixado) fecharPopApoio(false)
+    }, 350)
   }
   supportWrap.addEventListener('mouseenter', mostrarPop)
   supportWrap.addEventListener('mouseleave', esconderPop)
@@ -1233,18 +1302,17 @@ if (supportWrap && supportMore && supportPop) {
   supportWrap.addEventListener('focusout', esconderPop)
   supportMore.addEventListener('click', (evento) => {
     evento.stopPropagation()
-    if (!supportPop.hidden && apoioPopFixado) {
-      fecharPop()
+    if (apoioPopFixado) {
+      fecharPopApoio(true)
       return
     }
-    apoioPopFixado = true
-    mostrarPop()
+    abrirPopApoio(true)
   })
   document.addEventListener('click', (evento) => {
-    if (apoioPopFixado && !supportWrap.contains(evento.target)) fecharPop()
+    if (apoioPopFixado && !supportWrap.contains(evento.target)) fecharPopApoio(true)
   })
   document.addEventListener('keydown', (evento) => {
-    if (evento.key === 'Escape' && apoioPopFixado) fecharPop()
+    if (evento.key === 'Escape' && apoioPopFixado) fecharPopApoio(true)
   })
 }
 

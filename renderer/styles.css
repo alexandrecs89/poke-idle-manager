@@ -70,15 +70,85 @@ button.on {
 
 .topbar {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
   min-height: 48px;
   padding: 6px 10px;
   font-size: 12px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   flex: none;
+  position: relative;
+  z-index: 5;
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.topbar-sub {
+  gap: 6px 12px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+
+.topbar-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  flex: none;
+}
+
+.more-toggle {
+  margin-left: auto;
+}
+
+.more-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 8px 2px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.more-panel[hidden] {
+  display: none;
+}
+
+.tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tool-title {
+  font-family: "Arial Narrow", "Segoe UI", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.tool-row .affiliate-box {
+  max-width: 190px;
+}
+
+.topbar .danger {
+  color: var(--bad) !important;
+  border-color: var(--bad) !important;
 }
 
 .brand {
@@ -2003,6 +2073,18 @@ input[type="checkbox"] {
   border-radius: 999px;
   padding: 3px;
 }
+:root[data-tema="pokemon"] .more-panel .tool-group {
+  padding: 7px 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid #222224;
+  border-radius: 10px;
+}
+:root[data-tema="pokemon"] .topbar .topbar-sub .switch {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid #222224;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
 :root[data-tema="pokemon"] .layouts button {
   border: 0;
   box-shadow: none;
@@ -2252,7 +2334,25 @@ input[type="checkbox"] {
   color: #0f380f;
 }
 
-/* Rotulos do topo nos temas de cor: sempre claros sobre a barra. */
+/* Topo em duas linhas nos temas de cor: rotulos claros sobre a barra. */
+:root[data-tema="xp"] .topbar .tool-title,
+:root[data-tema="pokemon"] .topbar .tool-title,
+:root[data-tema="gbc"] .topbar .tool-title {
+  color: #fff;
+}
+:root[data-tema="xp"] .topbar .topbar-sub,
+:root[data-tema="pokemon"] .topbar .topbar-sub,
+:root[data-tema="gbc"] .topbar .topbar-sub,
+:root[data-tema="xp"] .topbar .more-panel,
+:root[data-tema="pokemon"] .topbar .more-panel,
+:root[data-tema="gbc"] .topbar .more-panel {
+  border-top-color: rgba(255, 255, 255, 0.4);
+}
+:root[data-tema="xp"] .topbar .topbar-sep,
+:root[data-tema="pokemon"] .topbar .topbar-sep,
+:root[data-tema="gbc"] .topbar .topbar-sep {
+  background: rgba(255, 255, 255, 0.45);
+}
 :root[data-tema="xp"] .topbar .switch,
 :root[data-tema="pokemon"] .topbar .switch,
 :root[data-tema="gbc"] .topbar .switch,

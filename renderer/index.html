@@ -8,75 +8,100 @@
   </head>
   <body>
     <header class="topbar">
-      <div class="brand">
-        <img class="brand-mark" src="icon.png" alt="" />
-        <div>
-          <strong>Poke Idle Manager</strong>
-          <small>varias contas, uma janela</small>
+      <div class="topbar-row topbar-main">
+        <div class="brand">
+          <img class="brand-mark" src="icon.png" alt="" />
+          <div>
+            <strong>Poke Idle Manager</strong>
+            <small>varias contas, uma janela</small>
+          </div>
+        </div>
+
+        <div class="layouts" role="group" aria-label="Layout">
+          <button type="button" data-layout="grid" title="Grade (Ctrl+Shift+L alterna)">Grade</button>
+          <button type="button" data-layout="spotlight" title="Uma conta em destaque">Destaque</button>
+          <button type="button" data-layout="single" title="Uma conta por vez">Unica</button>
+        </div>
+
+        <div class="topactions">
+          <button type="button" id="view-toggle" title="Alternar entre o jogo e as lives">Lives</button>
+          <button type="button" id="lives-settings" class="icon-btn" title="Abrir as opções de lives e o auto bônus" aria-label="Opções de lives">⚙</button>
+          <button type="button" id="reload-all" title="Recarregar todas as contas">Recarregar</button>
+          <span class="topbar-sep"></span>
+          <span class="support-box" id="support-box">
+            <label class="switch" id="support-switch" title="Ativar ou desativar o apoio via compartilhamento de banda">
+              <input type="checkbox" id="support-toggle" role="switch" aria-label="Ativar apoio" />
+              <span>Ativar apoio</span>
+            </label>
+            <span class="support-more-wrap" id="support-more-wrap">
+              <button type="button" id="support-more" class="support-more" aria-expanded="false">Saiba mais</button>
+            </span>
+          </span>
+          <span class="topbar-sep"></span>
+          <button type="button" id="conta" title="Entrar ou criar conta da plataforma">Entrar</button>
+          <button type="button" id="add-account" class="primary">+ Conta</button>
         </div>
       </div>
 
-      <div class="layouts" role="group" aria-label="Layout">
-        <button type="button" data-layout="grid" title="Grade (Ctrl+Shift+L alterna)">Grade</button>
-        <button type="button" data-layout="spotlight" title="Uma conta em destaque">Destaque</button>
-        <button type="button" data-layout="single" title="Uma conta por vez">Unica</button>
-      </div>
+      <div class="topbar-row topbar-sub">
+        <div class="alert-bar" aria-label="Aviso de itens acabando">
+          <span class="alert-bar-title">Alertas</span>
+          <label title="Avisar quando as poções chegarem a este número">
+            <span class="alert-bar-text">Poções</span>
+            <input type="number" id="alert-potions" min="0" step="1" aria-label="Limite de poções" />
+          </label>
+          <label title="Avisar quando as bolas chegarem a este número">
+            <span class="alert-bar-text">Bolas</span>
+            <input type="number" id="alert-balls" min="0" step="1" aria-label="Limite de bolas" />
+          </label>
+          <select id="alert-mode" title="Como o aviso aparece">
+            <option value="ambos">Painel + aviso</option>
+            <option value="painel">Só painel</option>
+            <option value="notificacao">Só aviso</option>
+          </select>
+        </div>
 
-      <div class="alert-bar" aria-label="Aviso de itens acabando">
-        <label title="Avisar quando as poções chegarem a este número">
-          <span class="alert-bar-text">Poções</span>
-          <input type="number" id="alert-potions" min="0" step="1" aria-label="Limite de poções" />
-        </label>
-        <label title="Avisar quando as bolas chegarem a este número">
-          <span class="alert-bar-text">Bolas</span>
-          <input type="number" id="alert-balls" min="0" step="1" aria-label="Limite de bolas" />
-        </label>
-        <select id="alert-mode" title="Como o aviso aparece">
-          <option value="ambos">Painel + aviso</option>
-          <option value="painel">Só painel</option>
-          <option value="notificacao">Só aviso</option>
-        </select>
-      </div>
-
-      <div class="topactions">
-        <button type="button" class="affiliate-box" id="affiliate-box" title="Programa de afiliado que apoia o app. Clique para ver todos.">
-          <span class="affiliate-label">Parceiro</span>
-          <span class="affiliate-name" id="affiliate-name">—</span>
-          <span class="affiliate-tag" id="affiliate-tag"></span>
-        </button>
-        <button type="button" id="view-toggle" title="Alternar entre o jogo e as lives">Lives</button>
-        <button type="button" id="lives-settings" class="icon-btn" title="Abrir as opções de lives e o auto bônus" aria-label="Opções de lives">⚙</button>
-        <button type="button" id="reload-all" title="Recarregar todas as contas">Recarregar</button>
         <label class="switch" title="Impede o Windows de suspender o app">
           <input type="checkbox" id="keepawake" checked />
           <span>Manter ativo</span>
         </label>
-        <span class="support-box" id="support-box">
-          <label class="switch" id="support-switch" title="Ativar ou desativar o apoio via compartilhamento de banda">
-            <input type="checkbox" id="support-toggle" role="switch" aria-label="Ativar apoio" />
-            <span>Ativar apoio</span>
-          </label>
-          <span class="support-more-wrap" id="support-more-wrap">
-            <button type="button" id="support-more" class="support-more" aria-expanded="false" aria-controls="support-pop">Saiba mais</button>
-            <span class="support-pop" id="support-pop" role="tooltip" hidden>
-              <strong>Apoio opcional</strong>
-              <p>O app usa um pouco da sua internet que está sem uso, com o serviço Mellowtel. Isso gera uma receita pequena para o projeto. Nada é compartilhado sem você ligar. Você desliga quando quiser neste mesmo botão.</p>
-              <p>Termos e privacidade do apoio: <a href="https://www.mellowtel.com/terms-and-conditions" target="_blank" rel="noopener">Termos</a> · <a href="https://www.mellowtel.com/privacy-policy" target="_blank" rel="noopener">Privacidade</a></p>
-            </span>
-          </span>
-        </span>
-        <button type="button" id="data-folder" class="icon-btn" title="Abrir a pasta com as sessões salvas" aria-label="Abrir a pasta de dados">📁</button>
-        <button type="button" id="backup-config" class="icon-btn" title="Exportar configuração (contas e lives)" aria-label="Exportar configuração">⬇</button>
-        <button type="button" id="export-history" class="icon-btn" title="Exportar histórico (CSV)" aria-label="Exportar histórico">📈</button>
-        <button type="button" id="restore-config" class="icon-btn" title="Importar configuração (contas e lives)" aria-label="Importar configuração">⬆</button>
-        <button type="button" id="signup" title="Criar sua conta no Poke Idle World e começar a jogar">Cadastre-se</button>
-        <button type="button" id="reportar" class="icon-btn" title="Relatar um problema" aria-label="Relatar um problema">✉</button>
-        <button type="button" id="conta" title="Entrar ou criar conta da plataforma">Entrar</button>
-        <button type="button" id="skin-toggle" class="icon-btn" title="Temas e skins" aria-label="Temas e skins">◈</button>
-        <button type="button" id="idioma" class="icon-btn" title="Switch to English" aria-label="Switch to English">EN</button>
-        <button type="button" id="theme-toggle" class="icon-btn" title="Mudar para o tema escuro" aria-label="Mudar o tema">☾</button>
-        <button type="button" id="recommendations" class="icon-btn" title="Recomendações, parceiros e apoio ao app" aria-label="Recomendações">⭐</button>
-        <button type="button" id="add-account" class="primary">+ Conta</button>
+
+        <button type="button" id="more-toggle" class="more-toggle" aria-expanded="false" aria-controls="more-panel" title="Temas, backup, histórico e mais">Mais opções</button>
+      </div>
+
+      <div class="more-panel" id="more-panel" hidden>
+        <div class="tool-group">
+          <span class="tool-title">Aparência</span>
+          <div class="tool-row">
+            <button type="button" id="skin-toggle" title="Temas e skins" aria-label="Temas e skins">Temas e skins</button>
+            <button type="button" id="theme-toggle" title="Mudar para o tema escuro" aria-label="Mudar o tema">☾</button>
+            <button type="button" id="idioma" title="Switch to English" aria-label="Switch to English">EN</button>
+          </div>
+        </div>
+        <div class="tool-group">
+          <span class="tool-title">Dados</span>
+          <div class="tool-row">
+            <button type="button" id="backup-config" title="Exportar configuração (contas e lives)" aria-label="Exportar configuração">Exportar backup</button>
+            <button type="button" id="restore-config" title="Importar configuração (contas e lives)" aria-label="Importar configuração">Importar backup</button>
+            <button type="button" id="export-history" title="Exportar histórico (CSV)" aria-label="Exportar histórico">Exportar histórico</button>
+            <button type="button" id="data-folder" title="Abrir a pasta com as sessões salvas" aria-label="Abrir a pasta de dados">Pasta de dados</button>
+            <button type="button" id="check-update" title="Verificar atualização">Verificar atualização</button>
+          </div>
+        </div>
+        <div class="tool-group">
+          <span class="tool-title">Parceiros e ajuda</span>
+          <div class="tool-row">
+            <button type="button" class="affiliate-box" id="affiliate-box" title="Programa de afiliado que apoia o app. Clique para ver todos.">
+              <span class="affiliate-label">Parceiro</span>
+              <span class="affiliate-name" id="affiliate-name">—</span>
+              <span class="affiliate-tag" id="affiliate-tag"></span>
+            </button>
+            <button type="button" id="recommendations" title="Recomendações, parceiros e apoio ao app" aria-label="Recomendações">Recomendações e apoio</button>
+            <button type="button" id="signup" title="Criar sua conta no Poke Idle World e começar a jogar">Cadastre-se no jogo</button>
+            <button type="button" id="reportar" title="Relatar um problema" aria-label="Relatar um problema">Relatar um problema</button>
+            <button type="button" id="quit-app" class="danger" title="Fechar o app por completo">Sair</button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -118,7 +143,6 @@
         <p class="note" id="limit-note"></p>
         <div class="resource-box" id="resource-box" aria-label="Uso de recursos">
           <span id="resource-text">Recursos: —</span>
-          <button type="button" id="check-update" class="icon" title="Verificar atualizacao">↻</button>
         </div>
         <p class="note dim">Cada conta usa uma sessao propria do jogo. Faca o login uma vez dentro do painel e a conta continua logada nas proximas vezes. O app nao guarda e-mail nem senha do jogo. Se voce criar a conta da plataforma, o e-mail fica guardado no servidor e em conta.json no seu computador.</p>
       </aside>

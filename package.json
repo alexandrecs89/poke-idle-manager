@@ -29,6 +29,7 @@
     "files": [
       "dist/**/*",
       "renderer/**/*",
+      "src/assets/tray.png",
       "package.json"
     ],
     "win": {
