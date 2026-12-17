@@ -1,11 +1,11 @@
 {
   "projeto": "Poke Idle Manager",
-  "version": "0.1.11",
-  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.11.exe",
-  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.11.exe",
-  "notas": "Electron 45.7.0, envio de e-mails do site mais confiável e instalador sem configurações internas do site.",
+  "version": "0.1.12",
+  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.12.exe",
+  "portable": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.12.exe",
+  "notas": "Topo em duas linhas, sem barra de menu, apoio em popup, contador de lives correto, instância única com bandeja e mapas com sufixo.",
   "site": "https://pokeidlemanager.com/",
   "changelog": "https://pokeidlemanager.com/changelog.html",
   "downloads": "https://pokeidlemanager.com/downloads.json",
-  "publicadoEm": "2026-12-16"
+  "publicadoEm": "2026-12-17"
 }

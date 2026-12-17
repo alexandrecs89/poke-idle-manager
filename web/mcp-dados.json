@@ -2,7 +2,7 @@
   "servidor": {
     "name": "poke-idle-manager",
     "title": "Poke Idle Manager",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "description": "Read-only facts about Poke Idle Manager: app info, downloads, FAQ and site pages.",
     "websiteUrl": "https://pokeidlemanager.com/",
     "icons": [
@@ -27,7 +27,7 @@
       "title": "Links de download",
       "description": "Retorna os links de download do app (instalador e versão portátil) e os códigos SHA-256 para conferir os arquivos.",
       "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
-      "texto": "Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.11.exe\nSHA-256: 3f3ca5fb2112d1824a397bce39abd9226ba24b60237792c1c597df058432aec5\nPortátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.11.exe\nSHA-256: 61fac4053bfcaa53e19179c35983173707f72b419acf084f73bb8baf55ece928"
+      "texto": "Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.12.exe\nSHA-256: 4a1590dda913f484a6353f203c861a823670e30faef69b355a3c775b0752deb2\nPortátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.12.exe\nSHA-256: c629ce7d57e04350b73837209a8b7d9bafe80cd7460022992a8d01c06291ef57"
     },
     {
       "name": "pim_duvidas_frequentes",

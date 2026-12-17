@@ -16,3 +16,5 @@ skills-lock.json
 copia-local/
 
 scripts/comandos-locais.js
+deploy.env
+release-publico/
