@@ -2427,7 +2427,12 @@ let supportPopHover = false
 function closeSupportPopup(): void {
   supportPopPinned = false
   supportPopHover = false
-  if (supportPopView) supportPopView.setVisible(false)
+  if (supportPopView) {
+    supportPopView.setVisible(false)
+    // O popup tambem fecha sozinho (resize, minimizar, perda de foco, link).
+    // Avisa a interface para limpar o estado do botao "Saiba mais".
+    if (win && !win.isDestroyed()) win.webContents.send('support:popup-closed')
+  }
 }
 
 function openSupportPopup(payload: { rect?: Rect; pinned?: boolean; tema?: string; cor?: string }): void {

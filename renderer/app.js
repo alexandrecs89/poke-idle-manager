@@ -1251,7 +1251,7 @@ let apoioPopAberto = false
 let apoioFecharTimer = null
 // A caixa do "Saiba mais" e uma view nativa pequena por cima das contas.
 // As contas continuam visiveis: nada aqui esconde o jogo.
-function fecharPopApoio(force = true) {
+function limparPopApoio() {
   apoioPopFixado = false
   apoioPopAberto = false
   if (apoioFecharTimer) {
@@ -1259,6 +1259,9 @@ function fecharPopApoio(force = true) {
     apoioFecharTimer = null
   }
   if (supportMore) supportMore.setAttribute('aria-expanded', 'false')
+}
+function fecharPopApoio(force = true) {
+  limparPopApoio()
   if (typeof api.supportPopup === 'function') {
     api.supportPopup({ open: false, force: Boolean(force) })
   }
@@ -1284,6 +1287,11 @@ function abrirPopApoio(pinned) {
   supportMore.setAttribute('aria-expanded', 'true')
 }
 if (supportWrap && supportMore) {
+  // O processo principal fecha o popup em resize, minimizar, perda de foco
+  // e no link externo. Limpa o botao para o proximo hover ou clique abrir.
+  if (typeof api.onSupportPopupClosed === 'function') {
+    api.onSupportPopupClosed(() => limparPopApoio())
+  }
   const mostrarPop = () => {
     if (!apoioPopFixado) abrirPopApoio(false)
   }

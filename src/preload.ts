@@ -27,6 +27,8 @@ const api = {
     cor?: string
   }) => ipcRenderer.invoke('support:popup', payload),
   supportPopHover: (inside: boolean) => ipcRenderer.send('support:popup-hover', inside),
+  onSupportPopupClosed: (callback: () => void) =>
+    ipcRenderer.on('support:popup-closed', () => callback()),
   setKeepAwake: (on: boolean) => ipcRenderer.invoke('app:keepawake', on),
   setLives: (id: string, lives: unknown[], on: boolean) =>
     ipcRenderer.invoke('lives:set', { id, lives, on }),

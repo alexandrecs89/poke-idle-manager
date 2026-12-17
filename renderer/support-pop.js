@@ -25,14 +25,23 @@
   document.documentElement.addEventListener('mouseenter', () => avisar(true))
   document.documentElement.addEventListener('mouseleave', () => avisar(false))
 
+  const fechar = () => {
+    if (api && typeof api.supportPopup === 'function') {
+      api.supportPopup({ open: false, force: true })
+    }
+    avisar(false)
+  }
+
   for (const link of document.querySelectorAll('a[data-external]')) {
     link.addEventListener('click', (event) => {
       event.preventDefault()
       if (api && typeof api.openExternal === 'function') api.openExternal(link.dataset.external)
-      if (api && typeof api.supportPopup === 'function') {
-        api.supportPopup({ open: false, force: true })
-      }
-      avisar(false)
+      fechar()
     })
   }
+
+  // Esc com o foco dentro do popup fecha como o Esc na janela principal.
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') fechar()
+  })
 })()
