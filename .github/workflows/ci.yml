@@ -1,0 +1,31 @@
+name: CI website
+
+on:
+  push:
+    branches: [website]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Criar downloads temporarios para o teste
+        run: |
+          node -e "const fs=require('fs');const d=require('./web/downloads.json');fs.mkdirSync('web/downloads',{recursive:true});for(const a of d.arquivos){const p='web/downloads/'+a.nome;fs.writeFileSync(p,'');fs.truncateSync(p,51*1024*1024);}"
+      - name: Subir o site local
+        run: |
+          node scripts/serve-web.js web > /tmp/serve-web.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:4791/; then break; fi
+            sleep 1
+          done
+          cat /tmp/serve-web.log
+      - name: Conferir o site
+        run: node scripts/check-web.js
