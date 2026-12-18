@@ -1,0 +1,44 @@
+import { contextBridge, ipcRenderer } from 'electron'
+
+const api = {
+  getEstado: () => ipcRenderer.invoke('estado:get'),
+  addConta: (jogoId: string) => ipcRenderer.invoke('conta:add', jogoId),
+  removeConta: (id: string) => ipcRenderer.invoke('conta:remove', id),
+  updateConta: (id: string, patch: Record<string, unknown>) =>
+    ipcRenderer.invoke('conta:update', { id, patch }),
+  moverConta: (id: string, direcao: number) =>
+    ipcRenderer.invoke('conta:mover', { id, direcao }),
+  focarConta: (id: string) => ipcRenderer.invoke('conta:focus', id),
+  recarregarConta: (id: string) => ipcRenderer.invoke('conta:reload', id),
+  recarregarTudo: () => ipcRenderer.invoke('conta:reload-all'),
+  limparSessao: (id: string) => ipcRenderer.invoke('conta:clear-session', id),
+  selecionarJogo: (id: string) => ipcRenderer.invoke('jogo:selecionar', id),
+  setLayout: (modo: string) => ipcRenderer.invoke('layout:set', modo),
+  setPainelPos: (modo: string) => ipcRenderer.invoke('painel:set', modo),
+  setCompacto: (on: boolean) => ipcRenderer.invoke('app:compacto', on),
+  setAlertas: (patch: Record<string, unknown>) => ipcRenderer.invoke('alertas:set', patch),
+  setManterAtivo: (on: boolean) => ipcRenderer.invoke('app:manter-ativo', on),
+  setTwitch: (id: string, patch: { on?: boolean; canal?: string }) =>
+    ipcRenderer.invoke('twitch:set', { id, ...patch }),
+  loginTwitch: (id: string) => ipcRenderer.invoke('twitch:login', id),
+  setAutoLives: (on: boolean) => ipcRenderer.invoke('auto-lives:set', on),
+  setVerLives: (on: boolean) => ipcRenderer.invoke('lives:view', on),
+  setMainAccount: (id: string) => ipcRenderer.invoke('auto-lives:main', id),
+  loginLiveWorld: (id: string, platform: string) =>
+    ipcRenderer.invoke('world-lives:login', { id, platform }),
+  setPalco: (rect: { x: number; y: number; width: number; height: number }) =>
+    ipcRenderer.send('palco:set', rect),
+  getHistorico: () => ipcRenderer.invoke('historico:get'),
+  exportarHistorico: () => ipcRenderer.invoke('historico:exportar'),
+  exportarBackup: () => ipcRenderer.invoke('backup:exportar'),
+  importarBackup: () => ipcRenderer.invoke('backup:importar'),
+  onHistorico: (callback: (pontos: unknown) => void) =>
+    ipcRenderer.on('historico:atualizado', (_event, pontos) => callback(pontos)),
+  sair: () => ipcRenderer.invoke('app:sair'),
+  onEstado: (callback: (estado: unknown) => void) =>
+    ipcRenderer.on('estado:atualizado', (_event, estado) => callback(estado)),
+  onAviso: (callback: (mensagem: string) => void) =>
+    ipcRenderer.on('app:log', (_event, mensagem) => callback(mensagem)),
+}
+
+contextBridge.exposeInMainWorld('idle', api)

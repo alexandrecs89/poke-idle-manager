@@ -1,0 +1,1205 @@
+* {
+  box-sizing: border-box;
+}
+
+/* Tema padrao: escuro. Cada tema troca so os tokens abaixo. */
+:root,
+:root[data-tema="escuro"] {
+  --fundo-body: #14161c;
+  --painel-fundo: #1b1f2a;
+  --card: #202634;
+  --card-2: #171b25;
+  --entrada: #141822;
+  --borda: #2a3040;
+  --borda-2: #2f3748;
+  --texto: #e8eaf0;
+  --texto-2: #b7c0d2;
+  --texto-3: #8e99ad;
+  --texto-4: #9aa4b8;
+  --acento: #4a7bd8;
+  --ativo-fundo: #2a3550;
+  --ativo-texto: #e8eaf0;
+  --primario: #2a4a8f;
+  --primario-borda: #3f67b8;
+  --primario-texto: #e8eaf0;
+  --perigo: #6b3030;
+  --perigo-texto: #f0b4b4;
+  --perigo-hover: #b54a4a;
+  --ok: #3ecf8e;
+  --ok-texto: #6fd3a4;
+  --alerta: #e0b341;
+  --alerta-texto: #e0b341;
+  --erro: #e05b5b;
+  --erro-texto: #f08a8a;
+  --aviso-fundo: #3a2f1c;
+  --aviso-texto: #f0cf8a;
+  --tw-titulo: #c8b6ff;
+  --tw-bonus: #8fe3a8;
+  --palco: #0d0f14;
+  --fonte: "Segoe UI", system-ui, sans-serif;
+  --raio: 7px;
+  --raio-card: 9px;
+}
+
+:root[data-tema="claro"] {
+  --fundo-body: #e9edf3;
+  --painel-fundo: #f7f9fc;
+  --card: #ffffff;
+  --card-2: #f1f4f9;
+  --entrada: #ffffff;
+  --borda: #cfd7e3;
+  --borda-2: #b9c4d4;
+  --texto: #1b2230;
+  --texto-2: #3f4a5c;
+  --texto-3: #6b778a;
+  --texto-4: #5a6577;
+  --acento: #2a5db0;
+  --ativo-fundo: #dbe6fa;
+  --ativo-texto: #1b2230;
+  --primario: #2a5db0;
+  --primario-borda: #1f4890;
+  --primario-texto: #ffffff;
+  --perigo: #e2b4b4;
+  --perigo-texto: #8f1f1f;
+  --perigo-hover: #c04040;
+  --ok: #1e8e5a;
+  --ok-texto: #157347;
+  --alerta: #b07a00;
+  --alerta-texto: #8a5e00;
+  --erro: #c0392b;
+  --erro-texto: #a12a1f;
+  --aviso-fundo: #fdf0cf;
+  --aviso-texto: #6b4f00;
+  --tw-titulo: #5b3fa0;
+  --tw-bonus: #147a4a;
+  --palco: #cdd5e2;
+}
+
+:root[data-tema="win95"] {
+  --fundo-body: #008080;
+  --painel-fundo: #c0c0c0;
+  --card: #c0c0c0;
+  --card-2: #c0c0c0;
+  --entrada: #ffffff;
+  --borda: #808080;
+  --borda-2: #808080;
+  --texto: #000000;
+  --texto-2: #000000;
+  --texto-3: #3a3a3a;
+  --texto-4: #000000;
+  --acento: #000080;
+  --ativo-fundo: #000080;
+  --ativo-texto: #ffffff;
+  --primario: #000080;
+  --primario-borda: #ffffff;
+  --primario-texto: #ffffff;
+  --perigo: #c0c0c0;
+  --perigo-texto: #800000;
+  --perigo-hover: #d0d0d0;
+  --ok: #006000;
+  --ok-texto: #006000;
+  --alerta: #806000;
+  --alerta-texto: #806000;
+  --erro: #800000;
+  --erro-texto: #800000;
+  --aviso-fundo: #ffffe1;
+  --aviso-texto: #000000;
+  --tw-titulo: #000080;
+  --tw-bonus: #006000;
+  --palco: #008080;
+  --fonte: "MS Sans Serif", Tahoma, Arial, sans-serif;
+  --raio: 0;
+  --raio-card: 0;
+}
+
+:root[data-tema="xp"] {
+  --fundo-body: #a9c8f5;
+  --painel-fundo: #f1efe2;
+  --card: #ffffff;
+  --card-2: #ffffff;
+  --entrada: #ffffff;
+  --borda: #7ba2e0;
+  --borda-2: #7f9db9;
+  --texto: #1b1b1b;
+  --texto-2: #3f4a5c;
+  --texto-3: #4b5870;
+  --texto-4: #4b5870;
+  --acento: #e36c0a;
+  --ativo-fundo: #dcebff;
+  --ativo-texto: #0b3fa3;
+  --primario: #1f63d6;
+  --primario-borda: #0d3b8c;
+  --primario-texto: #ffffff;
+  --perigo: #f0c0c0;
+  --perigo-texto: #8f1f1f;
+  --perigo-hover: #c04040;
+  --ok: #2e8b3a;
+  --ok-texto: #1e6f2a;
+  --alerta: #c98a00;
+  --alerta-texto: #946500;
+  --erro: #b42318;
+  --erro-texto: #a01a10;
+  --aviso-fundo: #fff4cc;
+  --aviso-texto: #6b4f00;
+  --tw-titulo: #0b3fa3;
+  --tw-bonus: #1e7a3a;
+  --palco: #3d8bfd;
+  --fonte: Tahoma, "Segoe UI", Arial, sans-serif;
+  --raio: 3px;
+  --raio-card: 6px;
+}
+
+:root[data-tema="pokemon"] {
+  --fundo-body: #bfe3fb;
+  --painel-fundo: #dcecfb;
+  --card: #ffffff;
+  --card-2: #f2f5fa;
+  --entrada: #ffffff;
+  --borda: #c6d2e3;
+  --borda-2: #a9bbd4;
+  --texto: #1b1b1b;
+  --texto-2: #3f3f46;
+  --texto-3: #6b6b76;
+  --texto-4: #55555f;
+  --acento: #ee1515;
+  --ativo-fundo: #ffe0e0;
+  --ativo-texto: #8f1010;
+  --primario: #2a75bb;
+  --primario-borda: #1b4f85;
+  --primario-texto: #ffffff;
+  --perigo: #f0c0c0;
+  --perigo-texto: #9a1f1f;
+  --perigo-hover: #c04040;
+  --ok: #2a9d4a;
+  --ok-texto: #1b7a36;
+  --alerta: #b8860b;
+  --alerta-texto: #8a6500;
+  --erro: #c02020;
+  --erro-texto: #a01a1a;
+  --aviso-fundo: #fff2b3;
+  --aviso-texto: #5b4500;
+  --tw-titulo: #2a75bb;
+  --tw-bonus: #1f7a3e;
+  --palco: #e8f0fb;
+  --fonte: "Trebuchet MS", Verdana, Tahoma, sans-serif;
+  --raio: 10px;
+  --raio-card: 14px;
+}
+
+:root[data-tema="gbc"] {
+  --fundo-body: #9bbc0f;
+  --painel-fundo: #9bbc0f;
+  --card: #8bac0f;
+  --card-2: #8bac0f;
+  --entrada: #9bbc0f;
+  --borda: #306230;
+  --borda-2: #306230;
+  --texto: #0f380f;
+  --texto-2: #0f380f;
+  --texto-3: #306230;
+  --texto-4: #306230;
+  --acento: #306230;
+  --ativo-fundo: #306230;
+  --ativo-texto: #9bbc0f;
+  --primario: #0f380f;
+  --primario-borda: #306230;
+  --primario-texto: #9bbc0f;
+  --perigo: #9bbc0f;
+  --perigo-texto: #0f380f;
+  --perigo-hover: #8bac0f;
+  --ok: #306230;
+  --ok-texto: #0f380f;
+  --alerta: #306230;
+  --alerta-texto: #0f380f;
+  --erro: #0f380f;
+  --erro-texto: #0f380f;
+  --aviso-fundo: #8bac0f;
+  --aviso-texto: #0f380f;
+  --tw-titulo: #0f380f;
+  --tw-bonus: #0f380f;
+  --palco: #0f380f;
+  --fonte: "Courier New", ui-monospace, monospace;
+  --raio: 0;
+  --raio-card: 0;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fundo-body);
+  color: var(--texto);
+  font-family: var(--fonte);
+}
+
+body {
+  display: flex;
+  align-items: stretch;
+}
+
+#painel {
+  width: 380px;
+  flex: 0 0 380px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 14px;
+  background: var(--painel-fundo);
+  border-right: 1px solid var(--borda);
+}
+
+.topo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.topo h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.topo p {
+  margin: 4px 0 0;
+  color: var(--texto-4);
+  font-size: 12px;
+}
+
+.bloco {
+  margin-top: 14px;
+}
+
+.bloco h2 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+}
+
+button,
+select,
+input {
+  font-family: inherit;
+}
+
+button {
+  padding: 7px 10px;
+  border: 1px solid var(--borda-2);
+  border-radius: var(--raio);
+  background: var(--card);
+  color: var(--texto);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--acento);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--primario);
+  border-color: var(--primario-borda);
+  color: var(--primario-texto);
+}
+
+button.danger {
+  border-color: var(--perigo);
+  color: var(--perigo-texto);
+}
+
+button.danger:hover {
+  border-color: var(--perigo-hover);
+}
+
+.idioma {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lista-jogos {
+  display: grid;
+  gap: 6px;
+}
+
+.lista-jogos button {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+
+.lista-jogos button.ativo {
+  border-color: var(--acento);
+  background: var(--ativo-fundo);
+  color: var(--ativo-texto);
+}
+
+.layouts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.layouts button {
+  padding: 7px 4px;
+}
+
+.layouts button.ativo {
+  border-color: var(--acento);
+  background: var(--ativo-fundo);
+  color: var(--ativo-texto);
+}
+
+.layout-extra {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ver-lives {
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 4px;
+}
+
+.ver-lives.ativo {
+  border-color: var(--acento);
+  background: var(--ativo-fundo);
+  color: var(--ativo-texto);
+}
+
+.tema-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--texto-2);
+}
+
+.tema-linha select {
+  padding: 5px 6px;
+  border: 1px solid var(--borda-2);
+  border-radius: var(--raio);
+  background: var(--entrada);
+  color: var(--texto);
+  font-size: 12px;
+}
+
+.alertas-barra {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.alertas-barra label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto-2);
+}
+
+.alertas-barra input,
+.alertas-barra select {
+  padding: 5px 6px;
+  border: 1px solid var(--borda-2);
+  border-radius: var(--raio);
+  background: var(--entrada);
+  color: var(--texto);
+  font-size: 12px;
+}
+
+.alertas-barra input {
+  width: 100%;
+  min-width: 0;
+}
+
+.alertas-barra select {
+  grid-column: 1 / -1;
+}
+
+.contas-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.contas-topo h2 {
+  margin: 0;
+}
+
+#contador {
+  color: var(--texto-2);
+  margin-left: 4px;
+}
+
+.nota {
+  margin: 0 0 6px;
+  color: var(--texto-2);
+  font-size: 12px;
+}
+
+.nota.dim,
+.dim {
+  color: var(--texto-3);
+}
+
+.lista-contas {
+  display: grid;
+  gap: 8px;
+}
+
+.vazio {
+  padding: 10px;
+  border: 1px dashed var(--borda-2);
+  border-radius: calc(var(--raio) + 1px);
+  color: var(--texto-3);
+  font-size: 12px;
+}
+
+.card {
+  padding: 9px 10px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-card);
+  background: var(--card);
+}
+
+.card.ativo {
+  border-color: var(--acento);
+}
+
+.card-topo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #6b7280;
+}
+
+.dot.ok {
+  background: var(--ok);
+}
+
+.dot.login {
+  background: var(--alerta);
+}
+
+.dot.carregando {
+  background: var(--acento);
+}
+
+.dot.offline,
+.dot.travada {
+  background: var(--erro);
+}
+
+.status-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 4px 0 6px;
+  font-size: 11px;
+  color: var(--texto-4);
+}
+
+.status-linha .dim {
+  margin-left: auto;
+}
+
+.status-texto.login {
+  color: var(--alerta-texto);
+}
+
+.status-texto.offline,
+.status-texto.travada {
+  color: var(--erro-texto);
+}
+
+.status-texto.ok {
+  color: var(--ok-texto);
+}
+
+.card-spark {
+  width: 96px;
+  height: 20px;
+  display: block;
+}
+
+.card-spark polyline {
+  stroke: currentColor;
+}
+
+.spark-box {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.75;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+
+.hud dt {
+  color: var(--texto-3);
+}
+
+.hud dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.card-sessao {
+  margin: 0 0 6px;
+  font-size: 11px;
+  color: var(--texto-4);
+}
+
+.card-aviso {
+  margin: 0 0 6px;
+  padding: 4px 6px;
+  border-radius: calc(var(--raio) - 1px);
+  background: var(--aviso-fundo);
+  color: var(--aviso-texto);
+  font-size: 11px;
+}
+
+.tw-box {
+  margin: 0 0 8px;
+  padding: 6px 7px;
+  border: 1px solid var(--borda);
+  border-radius: calc(var(--raio) - 1px);
+  background: var(--card-2);
+}
+
+.tw-titulo {
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tw-titulo);
+}
+
+.tw-linha {
+  margin: 0 0 3px;
+  font-size: 11px;
+  color: var(--texto-2);
+}
+
+.tw-linha.tw-dim {
+  color: var(--texto-3);
+}
+
+.tw-linha.tw-bonus {
+  color: var(--tw-bonus);
+}
+
+.tw-canal {
+  width: 100%;
+  margin: 2px 0 4px;
+  padding: 3px 5px;
+  border: 1px solid var(--borda-2);
+  border-radius: calc(var(--raio) - 2px);
+  background: var(--entrada);
+  color: var(--texto);
+  font-size: 11px;
+}
+
+.tw-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tw-acoes button {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+.tw-aviso {
+  margin-top: 4px;
+  padding: 4px 6px;
+  border-radius: calc(var(--raio) - 2px);
+  background: var(--aviso-fundo);
+  color: var(--aviso-texto);
+  font-size: 11px;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.acoes button {
+  padding: 4px 7px;
+  font-size: 11px;
+}
+
+.dados-grade {
+  display: grid;
+  gap: 6px;
+}
+
+.avisos {
+  max-height: 140px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--borda);
+  border-radius: calc(var(--raio) + 1px);
+  background: var(--card-2);
+  font-size: 12px;
+}
+
+.aviso-item {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--borda);
+  color: var(--aviso-texto);
+  overflow-wrap: anywhere;
+}
+
+.aviso-item:last-child {
+  border-bottom: 0;
+}
+
+.opcoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--texto-2);
+}
+
+/* Posicao do painel: esquerda, direita, superior ou inferior. */
+body[data-painel="direita"] {
+  flex-direction: row-reverse;
+}
+
+body[data-painel="direita"] #painel {
+  border-right: 0;
+  border-left: 1px solid var(--borda);
+}
+
+body[data-painel="superior"],
+body[data-painel="inferior"] {
+  flex-direction: column;
+}
+
+body[data-painel="inferior"] {
+  flex-direction: column-reverse;
+}
+
+body[data-painel="superior"] #painel,
+body[data-painel="inferior"] #painel {
+  width: 100%;
+  flex: 0 0 auto;
+  height: auto;
+  max-height: 240px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 10px 14px;
+  overflow: auto;
+  border-right: 0;
+}
+
+body[data-painel="superior"] #painel {
+  border-bottom: 1px solid var(--borda);
+}
+
+body[data-painel="inferior"] #painel {
+  border-top: 1px solid var(--borda);
+}
+
+body[data-painel="superior"] #painel > *,
+body[data-painel="inferior"] #painel > * {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+body[data-painel="superior"] .topo,
+body[data-painel="inferior"] .topo {
+  width: 160px;
+}
+
+body[data-painel="superior"] .bloco h2,
+body[data-painel="inferior"] .bloco h2 {
+  margin-bottom: 4px;
+}
+
+body[data-painel="superior"] .lista-jogos,
+body[data-painel="inferior"] .lista-jogos {
+  width: 170px;
+}
+
+body[data-painel="superior"] .layouts,
+body[data-painel="inferior"] .layouts {
+  grid-template-columns: repeat(4, minmax(70px, 1fr));
+}
+
+body[data-painel="superior"] .tema-linha,
+body[data-painel="inferior"] .tema-linha {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+body[data-painel="superior"] .alertas-barra,
+body[data-painel="inferior"] .alertas-barra {
+  width: 210px;
+}
+
+body[data-painel="superior"] .layouts,
+body[data-painel="inferior"] .layouts,
+body[data-painel="superior"] .layout-extra,
+body[data-painel="inferior"] .layout-extra {
+  width: 300px;
+}
+
+body[data-painel="superior"] .lista-contas,
+body[data-painel="inferior"] .lista-contas {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+body[data-painel="superior"] .lista-contas .card,
+body[data-painel="inferior"] .lista-contas .card {
+  flex: 0 0 260px;
+  width: 260px;
+}
+
+body[data-painel="superior"] .contas-topo,
+body[data-painel="inferior"] .contas-topo {
+  margin-bottom: 4px;
+}
+
+body[data-painel="superior"] .dados-grade,
+body[data-painel="inferior"] .dados-grade {
+  width: 170px;
+}
+
+body[data-painel="superior"] .avisos,
+body[data-painel="inferior"] .avisos {
+  width: 220px;
+  max-height: 120px;
+}
+
+body[data-painel="superior"] #palco,
+body[data-painel="inferior"] #palco {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+/* Lista compacta: cards menores. */
+body[data-compacto="1"] .lista-contas {
+  gap: 5px;
+}
+
+body[data-compacto="1"] .card {
+  padding: 6px 7px;
+}
+
+body[data-compacto="1"] .card-nome {
+  font-size: 12px;
+}
+
+body[data-compacto="1"] .status-linha {
+  margin: 2px 0 3px;
+  font-size: 10.5px;
+}
+
+body[data-compacto="1"] .hud {
+  gap: 1px 8px;
+  margin-bottom: 4px;
+  font-size: 10.5px;
+}
+
+body[data-compacto="1"] .card-sessao {
+  margin-bottom: 3px;
+  font-size: 10px;
+}
+
+body[data-compacto="1"] .acoes button {
+  padding: 2px 5px;
+  font-size: 10px;
+}
+
+body[data-compacto="1"] .card-spark {
+  width: 72px;
+  height: 16px;
+}
+
+#palco {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  background: var(--palco);
+}
+
+/* Ajustes por tema que nao cabem so nos tokens. */
+:root[data-tema="win95"] button {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: none;
+}
+
+:root[data-tema="win95"] button:hover:not(:disabled) {
+  border-color: #ffffff #404040 #404040 #ffffff;
+}
+
+:root[data-tema="win95"] button:active:not(:disabled) {
+  border-color: #404040 #ffffff #ffffff #404040;
+}
+
+:root[data-tema="win95"] button.primary {
+  border-color: #ffffff #000040 #000040 #ffffff;
+}
+
+:root[data-tema="win95"] button.danger {
+  border-color: #ffffff #404040 #404040 #ffffff;
+}
+
+/* Windows XP (Luna): barra de titulo azul, painel bege, botoes arredondados
+   e tarefa azul no rodape. Texto sempre escuro sobre fundo claro. */
+:root[data-tema="xp"] body {
+  background: linear-gradient(180deg, #2f86e8 0%, #6fb7ff 46%, #62ad3a 47%, #3d7f25 100%);
+}
+
+:root[data-tema="xp"] #painel {
+  background: #ece9d8;
+  border-right: 3px solid #0054e3;
+  box-shadow: inset 1px 0 0 #ffffff;
+}
+
+:root[data-tema="xp"] #palco {
+  background: linear-gradient(180deg, #2f86e8 0%, #7cc0ff 55%, #62ad3a 56%, #3d7f25 100%);
+}
+
+:root[data-tema="xp"] .topo {
+  position: relative;
+  margin: -14px -14px 4px;
+  padding: 8px 12px;
+  background: linear-gradient(
+    180deg,
+    #0997ff 0%,
+    #0053ee 10%,
+    #0050ee 45%,
+    #0066ff 60%,
+    #0066ff 90%,
+    #005bff 95%,
+    #003dd7 96%,
+    #003dd7 100%
+  );
+  border: 1px solid #003dd7;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+:root[data-tema="xp"] .topo h1 {
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 700;
+  text-shadow: 1px 1px 2px #00227a;
+}
+
+:root[data-tema="xp"] .topo p {
+  color: #dcebff;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-tema="xp"] .bloco {
+  padding: 8px 9px;
+  border: 1px solid #7ba2e0;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 52, 150, 0.12);
+}
+
+:root[data-tema="xp"] .bloco h2,
+:root[data-tema="xp"] .contas-topo h2 {
+  color: #0b3fa3;
+}
+
+:root[data-tema="xp"] button {
+  border: 1px solid #003c74;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f0ea 55%, #dcd6c9 100%);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 #ffffff, 1px 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-tema="xp"] button:hover:not(:disabled) {
+  border-color: #e59700;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 4px rgba(255, 170, 0, 0.8);
+}
+
+:root[data-tema="xp"] button:active:not(:disabled) {
+  background: linear-gradient(180deg, #dcd6c9 0%, #f1f0ea 100%);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-tema="xp"] button.primary {
+  background: linear-gradient(180deg, #ffcf70 0%, #f4a935 55%, #e08a12 100%);
+  border-color: #a35c00;
+  color: #3a2200;
+}
+
+:root[data-tema="xp"] select,
+:root[data-tema="xp"] input:not([type="checkbox"]) {
+  border: 1px solid #7f9db9;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #000000;
+}
+
+:root[data-tema="xp"] .card.ativo {
+  border-color: #0054e3;
+  box-shadow: 0 0 0 2px #f8cf6a;
+}
+
+:root[data-tema="xp"] .avisos {
+  background: #ffffe1;
+  border-color: #7f9db9;
+}
+
+/* Rodape estilo barra de tarefas do XP, com botao verde. */
+:root[data-tema="xp"] .bloco.opcoes {
+  padding: 6px 8px;
+  border: 1px solid #003dd7;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3f8cf3 0%, #245edb 8%, #1941a5 95%, #17388e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+:root[data-tema="xp"] .bloco.opcoes .switch {
+  color: #ffffff;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-tema="xp"] #sair {
+  background: linear-gradient(180deg, #8de06b 0%, #3fa32a 45%, #2b7f1c 100%);
+  border-color: #1f5f13;
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* Pokemon: faixa amarela com pokebola, blocos em quadros, botoes em pílula
+   e cartoes com borda azul. */
+:root[data-tema="pokemon"] body {
+  background: linear-gradient(180deg, #8fd0f5 0%, #d9eefc 60%, #f5e9a8 100%);
+}
+
+:root[data-tema="pokemon"] #painel {
+  background:
+    url("pokeball-faint.svg") 0 0 / 92px 92px repeat,
+    linear-gradient(180deg, #eaf4ff 0%, #d3e7fb 100%);
+}
+
+:root[data-tema="pokemon"] .topo {
+  position: relative;
+  margin: -14px -14px 0;
+  padding: 12px 56px 12px 14px;
+  background: linear-gradient(180deg, #ffd93b 0%, #ffcb05 100%);
+  border-bottom: 4px solid #2a75bb;
+  border-radius: 0 0 12px 12px;
+}
+
+:root[data-tema="pokemon"] .topo::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  transform: translateY(-50%);
+  background: url("pokeball.svg") center / contain no-repeat;
+}
+
+:root[data-tema="pokemon"] .topo h1 {
+  font-family: "Arial Black", Impact, "Trebuchet MS", sans-serif;
+  font-size: 21px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #2a75bb;
+  -webkit-text-stroke: 0.5px #1b4f85;
+  text-shadow: 1.5px 1.5px 0 #ffffff, 3px 3px 0 rgba(27, 79, 133, 0.3);
+}
+
+:root[data-tema="pokemon"] .topo p {
+  color: #1b4f85;
+  font-weight: 600;
+}
+
+:root[data-tema="pokemon"] .bloco {
+  padding: 10px;
+  border: 2px solid #d3e2f5;
+  border-top: 3px solid #2a75bb;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+  box-shadow: 0 3px 0 rgba(42, 117, 187, 0.25);
+}
+
+:root[data-tema="pokemon"] .bloco h2,
+:root[data-tema="pokemon"] .contas-topo h2 {
+  color: #1b4f85;
+}
+
+:root[data-tema="pokemon"] .bloco h2::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background: url("pokeball.svg") center / contain no-repeat;
+}
+
+:root[data-tema="pokemon"] .card {
+  border: 2px solid #c6d2e3;
+  border-left: 5px solid #2a75bb;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f8ff 100%);
+}
+
+:root[data-tema="pokemon"] .card.ativo {
+  border-color: #ee1515;
+  box-shadow: 0 0 0 2px rgba(255, 203, 5, 0.8);
+}
+
+:root[data-tema="pokemon"] button {
+  border: 2px solid #1b4f85;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4b9be0 0%, #2a75bb 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 0 rgba(27, 79, 133, 0.45);
+}
+
+:root[data-tema="pokemon"] button:hover:not(:disabled) {
+  border-color: #ffcb05;
+  filter: brightness(1.08);
+}
+
+:root[data-tema="pokemon"] button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+:root[data-tema="pokemon"] button.primary {
+  background: linear-gradient(180deg, #ff5a4f 0%, #ee1515 100%);
+  border-color: #8f1010;
+  color: #ffffff;
+}
+
+:root[data-tema="pokemon"] button.danger {
+  background: linear-gradient(180deg, #ffffff 0%, #ffe6e6 100%);
+  border-color: #ee1515;
+  color: #c02020;
+}
+
+:root[data-tema="pokemon"] .lista-jogos button.ativo,
+:root[data-tema="pokemon"] .layouts button.ativo,
+:root[data-tema="pokemon"] .ver-lives.ativo {
+  background: linear-gradient(180deg, #ffe066 0%, #ffcb05 100%);
+  border-color: #b8860b;
+  color: #3a2a00;
+}
+
+:root[data-tema="pokemon"] select,
+:root[data-tema="pokemon"] input:not([type="checkbox"]) {
+  border: 2px solid #a9bbd4;
+  border-radius: 8px;
+  background: #f7fbff;
+}
+
+:root[data-tema="pokemon"] input[type="checkbox"] {
+  accent-color: #ee1515;
+}
+
+:root[data-tema="pokemon"] .avisos {
+  background: #fffbe6;
+  border-color: #c6d2e3;
+}
+
+/* Cabecalho sem margem negativa quando o painel fica em cima ou embaixo. */
+:root[data-tema="xp"] body[data-painel="superior"] .topo,
+:root[data-tema="xp"] body[data-painel="inferior"] .topo,
+:root[data-tema="pokemon"] body[data-painel="superior"] .topo,
+:root[data-tema="pokemon"] body[data-painel="inferior"] .topo {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+:root[data-tema="pokemon"] body[data-painel="superior"] .topo,
+:root[data-tema="pokemon"] body[data-painel="inferior"] .topo {
+  width: 190px;
+  padding-right: 10px;
+}
+
+:root[data-tema="pokemon"] body[data-painel="superior"] .topo h1,
+:root[data-tema="pokemon"] body[data-painel="inferior"] .topo h1 {
+  font-size: 16px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+:root[data-tema="pokemon"] body[data-painel="superior"] .topo::after,
+:root[data-tema="pokemon"] body[data-painel="inferior"] .topo::after {
+  display: none;
+}
+
+:root[data-tema="gbc"] button {
+  border-width: 2px;
+}
+
+:root[data-tema="gbc"] .bloco h2 {
+  color: #306230;
+}
+
+:root[data-tema="gbc"] .card.ativo {
+  box-shadow: inset 0 0 0 2px #306230;
+}

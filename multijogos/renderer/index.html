@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; script-src 'self'"
+    />
+    <title>Idle Multi</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside id="painel">
+      <header class="topo">
+        <div class="topo-linha">
+          <h1>Idle Multi</h1>
+          <button type="button" id="idioma" class="idioma" title="Mudar para inglês" aria-label="Mudar para inglês">EN</button>
+        </div>
+        <p>Um programa para varios jogos idle.</p>
+      </header>
+
+      <section class="bloco">
+        <h2>Jogos</h2>
+        <div id="jogos" class="lista-jogos"></div>
+      </section>
+
+      <section class="bloco">
+        <h2>Lives automáticas</h2>
+        <label class="switch" title="Abre sozinho as lives oficiais ao vivo com pontos na conta principal">
+          <input type="checkbox" id="auto-lives" />
+          <span>Abrir lives automaticamente</span>
+        </label>
+        <label class="tema-linha" title="A conta principal abre as lives oficiais automaticamente">
+          <span>Conta principal</span>
+          <select id="auto-lives-main" aria-label="Conta principal"></select>
+        </label>
+        <p class="nota" id="auto-lives-nota"></p>
+        <button type="button" id="ver-lives" class="ver-lives" title="Mostra as lives abertas no lugar dos jogos" aria-pressed="false">Ver lives</button>
+      </section>
+
+      <section class="bloco">
+        <h2>Layout</h2>
+        <div class="layouts" role="group" aria-label="Layout">
+          <button type="button" data-layout="grade" title="Grade (Ctrl+Shift+L alterna)">Grade</button>
+          <button type="button" data-layout="destaque" title="Uma conta em destaque">Destaque</button>
+          <button type="button" data-layout="unica" title="Uma conta por vez">Unica</button>
+          <button type="button" id="reload-all" title="Recarregar todas as contas">Recarregar</button>
+        </div>
+        <div class="layout-extra">
+          <label class="tema-linha" title="Posição da lista de contas">
+            <span>Painel</span>
+            <select id="painel-pos" aria-label="Posição da lista de contas">
+              <option value="esquerda">Esquerda</option>
+              <option value="direita">Direita</option>
+              <option value="superior">Superior</option>
+              <option value="inferior">Inferior</option>
+            </select>
+          </label>
+          <label class="switch" title="Cards menores">
+            <input type="checkbox" id="compacto" />
+            <span>Compacto</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="bloco">
+        <h2>Aparência</h2>
+        <label class="tema-linha" title="Escolher o tema visual">
+          <span>Tema</span>
+          <select id="tema" aria-label="Tema">
+            <option value="escuro">Escuro</option>
+            <option value="claro">Claro</option>
+            <option value="win95">Windows 95/98</option>
+            <option value="xp">Windows XP</option>
+            <option value="pokemon">Pokemon</option>
+            <option value="gbc">Game Boy Color</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="bloco">
+        <h2>Alertas</h2>
+        <div class="alertas-barra">
+          <label title="Avisar quando as poções chegarem a este número">
+            <span>Poções</span>
+            <input type="number" id="alerta-pocoes" min="0" step="1" aria-label="Limite de poções" />
+          </label>
+          <label title="Avisar quando as bolas chegarem a este número">
+            <span>Bolas</span>
+            <input type="number" id="alerta-bolas" min="0" step="1" aria-label="Limite de bolas" />
+          </label>
+          <select id="alerta-modo" title="Como o aviso aparece" aria-label="Como o aviso aparece">
+            <option value="ambos">Painel + aviso</option>
+            <option value="painel">Só painel</option>
+            <option value="notificacao">Só aviso</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="bloco">
+        <div class="contas-topo">
+          <h2>Contas <span id="contador">0/4</span></h2>
+          <button type="button" id="add-conta" class="primary" title="Adicionar conta para o jogo escolhido">
+            + Conta
+          </button>
+        </div>
+        <p class="nota" id="limite-nota"></p>
+        <div id="contas" class="lista-contas"></div>
+      </section>
+
+      <section class="bloco">
+        <h2>Dados</h2>
+        <div class="dados-grade">
+          <button type="button" id="export-history" title="Exportar histórico (CSV)">Exportar histórico</button>
+          <button type="button" id="backup-export" title="Exportar configuração (contas e ajustes)">Exportar backup</button>
+          <button type="button" id="backup-import" title="Importar configuração (contas e ajustes)">Importar backup</button>
+        </div>
+      </section>
+
+      <section class="bloco">
+        <h2>Avisos</h2>
+        <div id="avisos" class="avisos"><p class="nota dim">Sem avisos.</p></div>
+      </section>
+
+      <section class="bloco opcoes">
+        <label class="switch" title="Impede o Windows de suspender o app">
+          <input type="checkbox" id="manter-ativo" />
+          <span>Manter ativo</span>
+        </label>
+        <button type="button" id="sair" class="danger" title="Fechar o app por completo">Sair</button>
+      </section>
+    </aside>
+
+    <div id="palco" aria-label="Área do jogo"></div>
+    <script src="i18n.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
