@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - name: Instalar dependencias
         run: npm ci
+      - name: Baixar o binario do Electron
+        run: node node_modules/electron/install.js
       - name: Instalar tela virtual
         run: sudo apt-get update && sudo apt-get install -y xvfb
       - name: Ajustar sandbox do Electron
