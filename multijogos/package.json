@@ -9,6 +9,6 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && electron .",
-    "test": "npm run build && node scripts/test-leitor.js"
+    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-leitor.js"
   }
 }

@@ -32,6 +32,13 @@ import {
   type PontoHistorico,
 } from './historico'
 import {
+  accessTokenDe,
+  lerTokens,
+  refreshTokenDe,
+  renovarTokens,
+  type TokensWorld,
+} from './jogos/pokeidle-world/sessao'
+import {
   conflitosTwitch,
   contaPrincipalAuto,
   escolherCanaisAuto,
@@ -1366,23 +1373,67 @@ async function carregarParceirosSite(): Promise<void> {
   }
 }
 
-function tokenWorld(conta: Conta): string {
-  const arquivo = arquivoTokens(conta.id)
+function lerBrutoTokens(contaId: string): string {
+  const arquivo = arquivoTokens(contaId)
   if (!arquivo) return ''
   try {
-    const raw = JSON.parse(fs.readFileSync(arquivo, 'utf8'))
-    return typeof raw?.accessToken === 'string' ? raw.accessToken : ''
+    return fs.readFileSync(arquivo, 'utf8')
   } catch {
     return ''
   }
 }
 
-async function lerParceirosWorld(conta: Conta): Promise<ParceiroLive[]> {
-  const token = tokenWorld(conta)
-  if (!token) throw new Error('sem sessao do jogo salva')
-  const resposta = await net.fetch('https://poke.idleworld.online/api/live-store/partners', {
+function tokenWorld(conta: Conta): string {
+  return accessTokenDe(lerTokens(lerBrutoTokens(conta.id)))
+}
+
+// Grava os tokens renovados no arquivo da conta e na pagina do jogo, para o
+// jogo e o app usarem sempre a mesma sessao.
+async function gravarTokensRenovados(conta: Conta, tokens: TokensWorld): Promise<void> {
+  const arquivo = arquivoTokens(conta.id)
+  if (arquivo) {
+    try {
+      const bruto = JSON.stringify(tokens)
+      fs.mkdirSync(path.dirname(arquivo), { recursive: true })
+      fs.writeFileSync(arquivo, bruto, 'utf8')
+      const rt = runtimes.get(conta.id)
+      const wc = rt?.view.webContents
+      if (wc && !wc.isDestroyed()) {
+        await wc
+          .executeJavaScript(`sessionStorage.setItem('${TOKENS_KEY}', ${JSON.stringify(bruto)})`)
+          .catch(() => undefined)
+      }
+    } catch {
+      // Sem gravar, a renovacao vale so para esta leitura.
+    }
+  }
+}
+
+function pedirParceirosWorld(token: string): Promise<Response> {
+  return net.fetch('https://poke.idleworld.online/api/live-store/partners', {
     headers: { authorization: 'Bearer ' + token },
   })
+}
+
+async function lerParceirosWorld(conta: Conta): Promise<ParceiroLive[]> {
+  const tokens = lerTokens(lerBrutoTokens(conta.id))
+  let token = accessTokenDe(tokens)
+  if (!token) throw new Error('sem sessao do jogo salva')
+  let resposta = await pedirParceirosWorld(token)
+  // O accessToken dura pouco. Quando expira, o app renova com o refreshToken
+  // como o proprio jogo faz, em vez de pedir login de novo.
+  if (resposta.status === 401) {
+    const novos = await renovarTokens(
+      (url, init) => net.fetch(url, init),
+      refreshTokenDe(tokens),
+    )
+    const novoToken = accessTokenDe(novos)
+    if (novos && novoToken) {
+      token = novoToken
+      await gravarTokensRenovados(conta, novos)
+      resposta = await pedirParceirosWorld(token)
+    }
+  }
   if (!resposta.ok) throw new Error('HTTP ' + resposta.status)
   const data = (await resposta.json()) as { partners?: unknown[] }
   const list = Array.isArray(data?.partners) ? data.partners : []
