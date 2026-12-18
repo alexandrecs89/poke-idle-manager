@@ -586,6 +586,106 @@ button.danger:hover {
   color: var(--texto-4);
 }
 
+.sessao-estado {
+  padding: 1px 5px;
+  border: 1px solid var(--borda-2);
+  border-radius: 999px;
+  color: var(--texto-3);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.sessao-estado.ativa {
+  border-color: var(--ok);
+  color: var(--ok-texto);
+}
+
+.sessao-estado.expirada,
+.sessao-estado.sem-login {
+  border-color: var(--erro);
+  color: var(--erro-texto);
+}
+
+.card-boosts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 6px;
+}
+
+.boost-chip,
+.boost-off {
+  padding: 2px 6px;
+  border: 1px solid var(--borda-2);
+  border-radius: 999px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.boost-chip {
+  border-color: var(--ok);
+  color: var(--ok-texto);
+}
+
+.boost-off {
+  color: var(--texto-3);
+}
+
+.parceiros-lista {
+  display: grid;
+  gap: 6px;
+}
+
+.parceiro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 8px;
+  border: 1px solid var(--borda);
+  border-radius: calc(var(--raio) + 1px);
+  background: var(--card-2);
+}
+
+.parceiro-grupo {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--texto-3);
+}
+
+.parceiro-nome {
+  font-size: 12px;
+  color: var(--texto);
+}
+
+.parceiro-texto {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--texto-2);
+}
+
+.parceiro-link {
+  align-self: flex-start;
+  padding: 4px 9px;
+  border: 1px solid var(--primario-borda);
+  border-radius: calc(var(--raio) - 1px);
+  background: var(--primario);
+  color: var(--primario-texto);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.parceiro-link:hover {
+  filter: brightness(1.12);
+}
+
+@media (max-width: 560px) {
+  .parceiros-lista {
+    grid-template-columns: 1fr;
+  }
+}
+
 .card-aviso {
   margin: 0 0 6px;
   padding: 4px 6px;

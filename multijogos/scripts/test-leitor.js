@@ -108,7 +108,12 @@ conferir('world.equipe', worldHud.equipe, [
   { nome: 'Charizard', nivel: 150, hpPct: 82, ativo: true, shiny: false },
   { nome: 'Pikachu', nivel: 42, hpPct: 100, ativo: false, shiny: false },
 ])
-conferir('world.extras', worldHud.extras, { analisador: 1 })
+conferir('world.extras', worldHud.extras, {
+  analisador: 1,
+  huntAbatesPorHora: 1234,
+  huntSaldo: -12345,
+  huntXpSessao: 9876543,
+})
 
 const worldLogin = lerFixture('pokeidle-world-login.html', 'pokeidle-world')
 conferir('world.login.tela', worldLogin.tela, 'login')

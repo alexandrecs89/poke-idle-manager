@@ -8,6 +8,37 @@ const STATUS_TEXTO = {
   parada: 'Parada',
 }
 
+const SESSAO_TEXTO = {
+  ativa: 'Ativa',
+  expirada: 'Expirada',
+  'sem-login': 'Sem login',
+  desconhecida: 'Desconhecida',
+}
+
+const BOOST_NOMES = {
+  cast: 'Cast',
+  stream: 'Live',
+  xp: 'XP',
+  pokexp: 'XP Pokémon',
+  loot: 'Loot',
+  capture: 'Captura',
+  vip: 'VIP',
+  event: 'Evento',
+  mentor: 'Mentoria',
+}
+
+const BOOST_ICONES = {
+  cast: '📡',
+  stream: '📺',
+  xp: '✨',
+  pokexp: '✨',
+  loot: '💰',
+  capture: '🎯',
+  vip: '💎',
+  event: '🎉',
+  mentor: '🎓',
+}
+
 function T(texto, ...args) {
   if (window.IDLE_I18N) return window.IDLE_I18N.tr(texto, ...args)
   return String(texto == null ? '' : texto).replace(/\{(\d+)\}/g, (tudo, i) => {
@@ -33,6 +64,8 @@ const autoLivesCb = el('auto-lives')
 const autoLivesMain = el('auto-lives-main')
 const autoLivesNota = el('auto-lives-nota')
 const verLivesBtn = el('ver-lives')
+const blocoParceiros = el('bloco-parceiros')
+const listaParceiros = el('parceiros')
 let layoutVisualAtual = ''
 
 let appState = null
@@ -190,6 +223,11 @@ function renderCard(conta, indice, total) {
     histTexto.textContent = T('24h {0} XP/h', compacto(media))
     statusLinha.append(histTexto)
   }
+  const sessaoInfo = conta.sessaoInfo || { estado: 'desconhecida' }
+  const sessaoEl = document.createElement('span')
+  sessaoEl.className = 'sessao-estado ' + sessaoInfo.estado
+  sessaoEl.textContent = T('Sessão: {0}', T(SESSAO_TEXTO[sessaoInfo.estado] || sessaoInfo.estado))
+  statusLinha.append(sessaoEl)
   const atalho = document.createElement('span')
   atalho.textContent = indice < 9 ? 'Ctrl+' + (indice + 1) : ''
   statusLinha.append(atalho)
@@ -226,6 +264,18 @@ function renderCard(conta, indice, total) {
       linhaHud(dl, T('Extras'), moedas.join(' · '))
     }
     card.append(dl)
+
+    const huntPartes = []
+    if (extras.huntAbatesPorHora != null) huntPartes.push(T('{0} abates/h', compacto(extras.huntAbatesPorHora)))
+    if (extras.huntSaldo != null) huntPartes.push(T('{0} de saldo', num(extras.huntSaldo)))
+    if (extras.huntXpSessao != null) huntPartes.push(T('{0} XP na sessão', compacto(extras.huntXpSessao)))
+    if (huntPartes.length) {
+      const hunt = document.createElement('p')
+      hunt.className = 'card-sessao'
+      hunt.textContent = T('Hunt: {0}', huntPartes.join(' · '))
+      hunt.title = T('Lido do Hunt Analyzer do jogo')
+      card.append(hunt)
+    }
 
     if (extras.sessaoFonte) {
       const sessao = document.createElement('p')
@@ -270,6 +320,8 @@ function renderCard(conta, indice, total) {
     card.append(p)
   }
 
+  const boostsBox = blocoBoosts(conta)
+  if (boostsBox) card.append(boostsBox)
   if (conta.jogoId === 'pokeidle-world') card.appendChild(blocoLivesWorld(conta))
 
   const acoes = document.createElement('div')
@@ -287,7 +339,11 @@ function renderCard(conta, indice, total) {
     ),
     botao('▲', T('Mover para cima'), () => api.moverConta(conta.id, -1)),
     botao('▼', T('Mover para baixo'), () => api.moverConta(conta.id, 1)),
-    botao(T('Sessão'), T('Apagar a sessão salva desta conta (faz logout)'), async () => {
+    botao(T('Relogar'), T('Apagar a sessão e abrir o login do jogo nesta conta'), async () => {
+      if (!window.confirm(T('Relogar {0}? A sessão salva será apagada e o jogo vai pedir login.', conta.rotulo))) return
+      await api.relogarConta(conta.id)
+    }),
+    botao(T('Limpar sessão'), T('Apagar a sessão salva desta conta (faz logout)'), async () => {
       if (!window.confirm(T('Apagar a sessão salva de {0}? Você terá que entrar de novo no jogo.', conta.rotulo))) return
       await api.limparSessao(conta.id)
     }),
@@ -521,6 +577,76 @@ function blocoLivesWorld(conta) {
   return box
 }
 
+// Bonus que o jogo manda pelo WebSocket: o cast e os outros bonus ativos.
+function blocoBoosts(conta) {
+  if (!conta.boostsVistos) return null
+  const lista = (Array.isArray(conta.boosts) ? conta.boosts : []).filter(
+    (b) => b && typeof b.key === 'string' && Number(b.pct) > 0,
+  )
+  const box = document.createElement('div')
+  box.className = 'card-boosts'
+  const cast = lista.find((b) => b.key === 'cast')
+  const castEl = document.createElement('span')
+  castEl.className = cast ? 'boost-chip' : 'boost-off'
+  castEl.textContent = cast ? '📡 ' + T('Cast ativo: +{0}%', num(cast.pct)) : '📡 ' + T('Cast desligado')
+  box.append(castEl)
+  for (const b of lista) {
+    if (b.key === 'cast') continue
+    const chip = document.createElement('span')
+    chip.className = 'boost-chip'
+    const nome = T(BOOST_NOMES[b.key] || b.key)
+    chip.textContent = (BOOST_ICONES[b.key] || '✨') + ' ' + nome + ' ' + num(b.pct) + '%'
+    box.append(chip)
+  }
+  return box
+}
+
+let parceirosChave = ''
+function renderParceiros() {
+  if (!blocoParceiros || !listaParceiros) return
+  const lista = Array.isArray(appState.parceiros) ? appState.parceiros : []
+  const idioma = window.IDLE_I18N && window.IDLE_I18N.idioma ? window.IDLE_I18N.idioma() : 'pt'
+  const chave = JSON.stringify(lista) + '|' + idioma
+  if (chave === parceirosChave) return
+  parceirosChave = chave
+  listaParceiros.textContent = ''
+  if (!lista.length) {
+    blocoParceiros.hidden = true
+    return
+  }
+  blocoParceiros.hidden = false
+  for (const p of lista) {
+    if (!p || !p.nome || !p.link) continue
+    const card = document.createElement('div')
+    card.className = 'parceiro-card'
+    if (p.grupo) {
+      const grupo = document.createElement('span')
+      grupo.className = 'parceiro-grupo'
+      grupo.textContent = p.grupo
+      card.append(grupo)
+    }
+    const nome = document.createElement('strong')
+    nome.className = 'parceiro-nome'
+    nome.textContent = p.nome
+    card.append(nome)
+    if (p.texto) {
+      const texto = document.createElement('p')
+      texto.className = 'parceiro-texto'
+      texto.textContent = p.texto
+      card.append(texto)
+    }
+    card.append(
+      botao(
+        T('Visitar'),
+        T('Abrir {0} em uma nova janela do navegador', p.nome),
+        () => api.abrirLink(p.link),
+        'parceiro-link',
+      ),
+    )
+    listaParceiros.append(card)
+  }
+}
+
 const avisoLista = []
 function adicionarAviso(textoAviso, ...args) {
   avisoLista.push({ texto: textoAviso, args })
@@ -567,6 +693,7 @@ function render() {
   }
   if (!appState) return
   jogosHtml()
+  renderParceiros()
 
   for (const b of document.querySelectorAll('.layouts button[data-layout]')) {
     b.classList.toggle('ativo', b.dataset.layout === appState.layout)

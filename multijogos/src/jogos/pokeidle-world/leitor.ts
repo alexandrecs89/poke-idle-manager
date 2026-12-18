@@ -225,6 +225,9 @@ const LEITOR = String.raw`
   };
   let ouroPorHora = null;
   let xpPorHora = null;
+  let abatesPorHora = null;
+  let huntSaldo = null;
+  let huntXpSessao = null;
   const analisador = primeiroVisivel('.ha-window');
   if (analisador) {
     for (const el of analisador.querySelectorAll('.ha-rate')) {
@@ -232,7 +235,15 @@ const LEITOR = String.raw`
       const t = textOf(el);
       if (/\$\s*[−–+-]?\s*\d[\d.,]*\s*\/\s*h/i.test(t)) ouroPorHora = assinado(t);
       else if (/\d[\d.,]*\s*[kmb]?\s*(xp|exp)\s*\/\s*h/i.test(t)) xpPorHora = parseNumber(t);
+      else if (/\/\s*h\b/i.test(t)) {
+        const v = parseNumber(t);
+        if (v !== null) abatesPorHora = v;
+      }
     }
+    const saldoEl = analisador.querySelector('.ha-balance b');
+    if (saldoEl) huntSaldo = assinado(textOf(saldoEl));
+    const xpEl = analisador.querySelector('.ha-card.ha-xp b');
+    if (xpEl) huntXpSessao = parseNumber(textOf(xpEl));
   }
 
   // Itens visiveis no inventario aberto e no painel de captura.
@@ -269,6 +280,9 @@ const LEITOR = String.raw`
 
   const extras = {};
   if (analisador) extras.analisador = 1;
+  if (abatesPorHora !== null) extras.huntAbatesPorHora = abatesPorHora;
+  if (huntSaldo !== null) extras.huntSaldo = huntSaldo;
+  if (huntXpSessao !== null) extras.huntXpSessao = huntXpSessao;
 
   return {
     ok: true,

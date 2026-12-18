@@ -307,6 +307,41 @@
       '⚠ The connected Twitch ({0}) is different from the one linked in the game ({1}).',
       '⚠ La Twitch conectada ({0}) es diferente de la vinculada en el juego ({1}).',
     ],
+    // Sessao, bonus, hunt e parceiros
+    Parceiros: ['Partners', 'Socios'],
+    Visitar: ['Visit', 'Visitar'],
+    'Abrir {0} em uma nova janela do navegador': [
+      'Open {0} in a new browser window',
+      'Abrir {0} en una nueva ventana del navegador',
+    ],
+    'Ativa': ['Active', 'Activa'],
+    Expirada: ['Expired', 'Expirada'],
+    'Sem login': ['Not logged in', 'Sin inicio de sesión'],
+    Desconhecida: ['Unknown', 'Desconocida'],
+    Relogar: ['Log in again', 'Iniciar sesión de nuevo'],
+    'Limpar sessão': ['Clear session', 'Borrar sesión'],
+    'Apagar a sessão e abrir o login do jogo nesta conta': [
+      'Erase the session and open the game login on this account',
+      'Borrar la sesión y abrir el inicio de sesión del juego en esta cuenta',
+    ],
+    'Relogar {0}? A sessão salva será apagada e o jogo vai pedir login.': [
+      'Log in again on {0}? The saved session will be erased and the game will ask for login.',
+      '¿Iniciar sesión de nuevo en {0}? La sesión guardada se borrará y el juego pedirá inicio de sesión.',
+    ],
+    'Cast ativo: +{0}%': ['Cast on: +{0}%', 'Cast activo: +{0}%'],
+    'Cast desligado': ['Cast off', 'Cast apagado'],
+    'XP Pokémon': ['Pokémon XP', 'XP Pokémon'],
+    Loot: ['Loot', 'Botín'],
+    Evento: ['Event', 'Evento'],
+    Mentoria: ['Mentoring', 'Mentoría'],
+    'Hunt: {0}': ['Hunt: {0}', 'Hunt: {0}'],
+    '{0} abates/h': ['{0} kills/h', '{0} derrotas/h'],
+    '{0} de saldo': ['{0} balance', '{0} de saldo'],
+    '{0} XP na sessão': ['{0} XP in the session', '{0} XP en la sesión'],
+    'Lido do Hunt Analyzer do jogo': [
+      'Read from the game Hunt Analyzer',
+      'Leído del Hunt Analyzer del juego',
+    ],
   }
 
   let idioma = 'pt'

@@ -11,6 +11,7 @@ import {
   net,
   powerSaveBlocker,
   session,
+  shell,
 } from 'electron'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
@@ -33,11 +34,20 @@ import {
 } from './historico'
 import {
   accessTokenDe,
-  lerTokens,
+  buscarParceirosWorld,
   refreshTokenDe,
-  renovarTokens,
+  ErroWorld,
+  lerTokens,
+  tokenExpirado,
   type TokensWorld,
 } from './jogos/pokeidle-world/sessao'
+import {
+  normalizarParceiros,
+  PARCEIROS_PADRAO,
+  paisesDoParceiro,
+  type ParceiroSite,
+} from './parceiros'
+import { normalizarBoosts, type BoostInfo } from './boosts'
 import {
   conflitosTwitch,
   contaPrincipalAuto,
@@ -124,6 +134,8 @@ interface Runtime {
   timer: NodeJS.Timeout | null
   lendo: boolean
   sessaoWs: SessaoWs
+  boosts: BoostInfo[]
+  boostsEm: number | null
   alertaPocoes: boolean
   alertaBolas: boolean
   restaurando: boolean
@@ -144,6 +156,7 @@ const MAX_LIVES = 5
 const GAP = 6
 const ARQUIVO_ESTADO = 'estado.json'
 const ARQUIVO_HISTORICO = 'historico.json'
+const DADOS_URL = process.env.PIM_DADOS_URL || 'https://pokeidlemanager.com/dados.json'
 
 const isSmokeLeitor = process.argv.includes('--smoke-leitor')
 // O canal escondido da Twitch so ganha pontos com o video rodando.
@@ -557,16 +570,44 @@ function contasDoJogo(jogoId: string): Conta[] {
   return estado.contas.filter((c) => c.jogoId === jogoId)
 }
 
+function sessaoInfoConta(conta: Conta): {
+  estado: 'ativa' | 'expirada' | 'sem-login' | 'desconhecida'
+} {
+  if (!conta.rodando) return { estado: 'desconhecida' }
+  const hud = estado.huds[conta.id]
+  if (hud?.tela === 'login') {
+    if (conta.jogoId === 'pokeidle-world') {
+      const tokens = lerTokens(lerBrutoTokens(conta.id))
+      if (accessTokenDe(tokens) || refreshTokenDe(tokens)) return { estado: 'expirada' }
+    }
+    return { estado: 'sem-login' }
+  }
+  if (hud?.tela === 'jogo') return { estado: 'ativa' }
+  if (conta.jogoId === 'pokeidle-world') {
+    const tokens = lerTokens(lerBrutoTokens(conta.id))
+    const access = accessTokenDe(tokens)
+    if (!access && !refreshTokenDe(tokens)) return { estado: 'sem-login' }
+    if (access && tokenExpirado(access)) return { estado: 'expirada' }
+  }
+  return { estado: 'desconhecida' }
+}
+
 function snapshot(): Record<string, unknown> {
   const jogos = listarJogos()
   return {
     jogos: [...jogos],
     jogoSelecionado: estado.jogoSelecionado,
-    contas: estado.contas.map((conta) => ({
-      ...conta,
-      status: runtimes.get(conta.id)?.status ?? 'parada',
-      hud: estado.huds[conta.id] ?? null,
-    })),
+    contas: estado.contas.map((conta) => {
+      const rt = runtimes.get(conta.id)
+      return {
+        ...conta,
+        status: rt?.status ?? 'parada',
+        hud: estado.huds[conta.id] ?? null,
+        sessaoInfo: sessaoInfoConta(conta),
+        boosts: rt?.boosts ?? [],
+        boostsVistos: Boolean(rt?.boostsEm),
+      }
+    }),
     layout: estado.layout,
     painelPos: estado.painelPos,
     compacto: estado.compacto,
@@ -580,6 +621,7 @@ function snapshot(): Record<string, unknown> {
     mainWorldId: estado.mainWorldId,
     livesAbertas: twitchViews.size,
     vendoLives: verLives && twitchViews.size > 0,
+    parceiros: parceirosSite,
     max: MAX_CONTAS,
   }
 }
@@ -637,6 +679,13 @@ function processarMensagemWs(rt: Runtime, texto: string): void {
     return
   }
   if (!msg || typeof msg !== 'object') return
+  // O jogo manda os bonus ativos (live, cast, VIP...) neste quadro.
+  if (msg.type === 'boosts') {
+    rt.boosts = normalizarBoosts(msg.boosts)
+    rt.boostsEm = Date.now()
+    publish()
+    return
+  }
   if (msg.t === 'welcome') return
   if (rt.sessaoWs.inicio === null) rt.sessaoWs.inicio = Date.now()
   if (msg.t !== 'batalha' || !Array.isArray(msg.ev)) return
@@ -698,7 +747,7 @@ function registrarWs(rt: Runtime, conta: Conta, wc: Electron.WebContents): void 
     if (!quadro) return
     const recebido = metodo === 'Network.webSocketFrameReceived'
     const dados = String(quadro.payloadData || '')
-    if (recebido && quadro.opcode === 1 && conta.jogoId === 'pokeidle-io') {
+    if (recebido && quadro.opcode === 1) {
       processarMensagemWs(rt, dados)
     }
     if (!saida) return
@@ -789,16 +838,22 @@ function anexarConta(conta: Conta): void {
     timer: null,
     lendo: false,
     sessaoWs: novaSessaoWs(),
+    boosts: [],
+    boostsEm: null,
     alertaPocoes: false,
     alertaBolas: false,
     restaurando: false,
     restauracaoTimer: null,
   }
   runtimes.set(conta.id, rt)
-  // A sessao por WebSocket e so do Pokeidle.io.
-  if (conta.jogoId === 'pokeidle-io') registrarWs(rt, conta, wc)
+  // Le os quadros do WebSocket dos dois jogos (sessao, bonus de cast/live).
+  if (conta.jogoId === 'pokeidle-io' || conta.jogoId === 'pokeidle-world') {
+    registrarWs(rt, conta, wc)
+  }
 
   wc.on('did-start-loading', () => {
+    rt.boosts = []
+    rt.boostsEm = null
     if (!wc.getURL() || wc.getURL().startsWith('about:')) setStatus(rt, conta, 'carregando')
     publish()
   })
@@ -1330,10 +1385,12 @@ let autoLivesTimer: NodeJS.Timeout | null = null
 let autoLivesBusy = false
 let autoLivesAvisou = false
 let autoLivesAvisouLogin = false
-let autoLivesAvisouWorld = false
-let autoLivesAvisouWorldToken = false
+let autoLivesMotivoWorld = ''
 let APP_PARTNERS: string[] = []
+let parceirosSite: ParceiroSite[] = [...PARCEIROS_PADRAO]
 let parceirosSiteEm = 0
+let parceirosRetryTimer: NodeJS.Timeout | null = null
+let paisCache = ''
 
 function pararTimerAutoLives(): void {
   if (autoLivesTimer) clearInterval(autoLivesTimer)
@@ -1351,13 +1408,50 @@ function avisarAutoLives(mensagem: string): void {
   avisar(mensagem)
 }
 
+// Pais do usuario pelo Cloudflare Trace. Se falhar, tenta o api.country.is.
+async function detectarPais(): Promise<string> {
+  if (paisCache) return paisCache
+  const ler = async (url: string): Promise<string> => {
+    try {
+      const resposta = await net.fetch(url, { signal: AbortSignal.timeout(4000) })
+      return resposta.ok ? await resposta.text() : ''
+    } catch {
+      return ''
+    }
+  }
+  const rastreio = await ler('https://www.cloudflare.com/cdn-cgi/trace')
+  const linha = rastreio.split(/\r?\n/).find((item) => item.startsWith('loc='))
+  let pais = linha ? linha.slice(4).trim().toUpperCase() : ''
+  if (!/^[A-Z]{2}$/.test(pais) || pais === 'XX') {
+    try {
+      pais = String(JSON.parse(await ler('https://api.country.is/')).country || '').toUpperCase()
+    } catch {
+      pais = ''
+    }
+  }
+  if (/^[A-Z]{2}$/.test(pais) && pais !== 'XX') paisCache = pais
+  return paisCache
+}
+
+function agendarParceirosRetry(): void {
+  if (parceirosRetryTimer) return
+  parceirosRetryTimer = setTimeout(() => {
+    parceirosRetryTimer = null
+    void carregarParceirosSite()
+  }, 60_000)
+}
+
 async function carregarParceirosSite(): Promise<void> {
   if (Date.now() - parceirosSiteEm < 6 * 60 * 60_000) return
-  parceirosSiteEm = Date.now()
   try {
-    const resposta = await net.fetch('https://pokeidlemanager.com/dados.json')
-    if (!resposta.ok) return
-    const dados = (await resposta.json()) as { streamers?: unknown[] }
+    const url = DADOS_URL + (DADOS_URL.includes('?') ? '&' : '?') + 't=' + Date.now()
+    const resposta = await net.fetch(url)
+    if (!resposta.ok) {
+      agendarParceirosRetry()
+      return
+    }
+    const dados = (await resposta.json()) as { streamers?: unknown[]; parceiros?: unknown[] }
+    parceirosSiteEm = Date.now()
     const streamers = Array.isArray(dados?.streamers) ? dados.streamers : []
     const lista: string[] = []
     for (const item of streamers) {
@@ -1368,8 +1462,15 @@ async function carregarParceirosSite(): Promise<void> {
       if (plataforma && canal) lista.push(plataforma + ':' + canal)
     }
     APP_PARTNERS = lista
+    const brutos = Array.isArray(dados?.parceiros) ? dados.parceiros : []
+    const temPaises = brutos.some((item) => paisesDoParceiro(item).length > 0)
+    const pais = temPaises ? await detectarPais() : ''
+    const listaParceiros = normalizarParceiros(brutos, pais)
+    if (listaParceiros.length) parceirosSite = listaParceiros
+    publish()
   } catch {
-    // Sem rede: fica sem a prioridade dos parceiros.
+    // Sem rede: ficam os parceiros anteriores ou a lista local.
+    agendarParceirosRetry()
   }
 }
 
@@ -1383,60 +1484,35 @@ function lerBrutoTokens(contaId: string): string {
   }
 }
 
-function tokenWorld(conta: Conta): string {
-  return accessTokenDe(lerTokens(lerBrutoTokens(conta.id)))
-}
-
 // Grava os tokens renovados no arquivo da conta e na pagina do jogo, para o
 // jogo e o app usarem sempre a mesma sessao.
 async function gravarTokensRenovados(conta: Conta, tokens: TokensWorld): Promise<void> {
   const arquivo = arquivoTokens(conta.id)
-  if (arquivo) {
-    try {
-      const bruto = JSON.stringify(tokens)
-      fs.mkdirSync(path.dirname(arquivo), { recursive: true })
-      fs.writeFileSync(arquivo, bruto, 'utf8')
-      const rt = runtimes.get(conta.id)
-      const wc = rt?.view.webContents
-      if (wc && !wc.isDestroyed()) {
-        await wc
-          .executeJavaScript(`sessionStorage.setItem('${TOKENS_KEY}', ${JSON.stringify(bruto)})`)
-          .catch(() => undefined)
-      }
-    } catch {
-      // Sem gravar, a renovacao vale so para esta leitura.
+  if (!arquivo) return
+  try {
+    const bruto = JSON.stringify(tokens)
+    fs.mkdirSync(path.dirname(arquivo), { recursive: true })
+    fs.writeFileSync(arquivo, bruto, 'utf8')
+    const rt = runtimes.get(conta.id)
+    const wc = rt?.view.webContents
+    if (wc && !wc.isDestroyed()) {
+      await wc
+        .executeJavaScript(`sessionStorage.setItem('${TOKENS_KEY}', ${JSON.stringify(bruto)})`)
+        .catch(() => undefined)
     }
+    publish()
+  } catch {
+    // Sem gravar, a renovacao vale so para esta leitura.
   }
-}
-
-function pedirParceirosWorld(token: string): Promise<Response> {
-  return net.fetch('https://poke.idleworld.online/api/live-store/partners', {
-    headers: { authorization: 'Bearer ' + token },
-  })
 }
 
 async function lerParceirosWorld(conta: Conta): Promise<ParceiroLive[]> {
   const tokens = lerTokens(lerBrutoTokens(conta.id))
-  let token = accessTokenDe(tokens)
-  if (!token) throw new Error('sem sessao do jogo salva')
-  let resposta = await pedirParceirosWorld(token)
-  // O accessToken dura pouco. Quando expira, o app renova com o refreshToken
-  // como o proprio jogo faz, em vez de pedir login de novo.
-  if (resposta.status === 401) {
-    const novos = await renovarTokens(
-      (url, init) => net.fetch(url, init),
-      refreshTokenDe(tokens),
-    )
-    const novoToken = accessTokenDe(novos)
-    if (novos && novoToken) {
-      token = novoToken
-      await gravarTokensRenovados(conta, novos)
-      resposta = await pedirParceirosWorld(token)
-    }
-  }
-  if (!resposta.ok) throw new Error('HTTP ' + resposta.status)
-  const data = (await resposta.json()) as { partners?: unknown[] }
-  const list = Array.isArray(data?.partners) ? data.partners : []
+  const resposta = await buscarParceirosWorld(tokens, (url, init) =>
+    net.fetch(url, init as RequestInit),
+  )
+  if (resposta.tokensNovos) await gravarTokensRenovados(conta, resposta.tokensNovos)
+  const list = resposta.partners
   // O jogo poe as 2 lives em destaque no topo da lista de cada plataforma.
   let twitchTop = 0
   let kickTop = 0
@@ -1519,13 +1595,19 @@ function aplicarAutoLivesIo(): void {
   }
 }
 
+function avisarAutoLivesWorld(motivo: string, mensagem: string): void {
+  if (autoLivesMotivoWorld === motivo) return
+  autoLivesMotivoWorld = motivo
+  avisar(mensagem)
+}
+
 async function aplicarAutoLivesWorld(): Promise<void> {
   const escolhido = contaPrincipalAuto(estado.contas, estado.mainWorldId, 'pokeidle-world')
   if (!escolhido) {
-    if (!autoLivesAvisouWorld) {
-      autoLivesAvisouWorld = true
-      avisar('Lives automáticas: adicione uma conta do Poke Idle World para abrir as lives.')
-    }
+    avisarAutoLivesWorld(
+      'sem-conta',
+      'Lives automáticas: adicione uma conta do Poke Idle World para abrir as lives.',
+    )
     return
   }
   if (estado.mainWorldId !== escolhido) {
@@ -1540,32 +1622,39 @@ async function aplicarAutoLivesWorld(): Promise<void> {
   }
   const main = contaPorId(escolhido)
   if (!main || main.jogoId !== 'pokeidle-world') return
-  if (!tokenWorld(main)) {
-    if (!autoLivesAvisouWorldToken) {
-      autoLivesAvisouWorldToken = true
-      avisar(
-        `Lives automáticas: entre no jogo na conta ${main.rotulo} do Poke Idle World para o app ler as lives oficiais.`,
-      )
-    }
-    return
-  }
-  autoLivesAvisouWorldToken = false
   await carregarParceirosSite()
   let parceiros: ParceiroLive[]
   try {
     parceiros = await lerParceirosWorld(main)
-  } catch {
-    if (!autoLivesAvisouWorld) {
-      autoLivesAvisouWorld = true
-      avisar(
-        `Lives automáticas: não consegui ler as lives do jogo na conta ${main.rotulo}. Confira o login do Poke Idle World.`,
+  } catch (erro) {
+    const motivo = erro instanceof ErroWorld ? erro.motivo : 'servidor'
+    if (motivo === 'sem-login') {
+      avisarAutoLivesWorld(
+        'sem-login',
+        `Lives automáticas: entre no jogo na conta ${main.rotulo} do Poke Idle World para o app ler as lives oficiais.`,
+      )
+    } else if (motivo === 'sessao-expirada') {
+      avisarAutoLivesWorld(
+        'sessao-expirada',
+        `Lives automáticas: a sessão do Poke Idle World na conta ${main.rotulo} expirou. Entre no jogo de novo.`,
+      )
+    } else if (motivo === 'rede') {
+      avisarAutoLivesWorld(
+        'rede',
+        `Lives automáticas: sem conexão para ler as lives do Poke Idle World na conta ${main.rotulo}. Vou tentar de novo.`,
+      )
+    } else {
+      const status = erro instanceof ErroWorld && erro.status ? ` (HTTP ${erro.status})` : ''
+      avisarAutoLivesWorld(
+        'servidor' + status,
+        `Lives automáticas: o servidor do Poke Idle World não respondeu certo na conta ${main.rotulo}${status}. Vou tentar de novo.`,
       )
     }
     return
   }
   // O estado pode mudar enquanto a leitura acontecia.
   if (!estado.autoLives || estado.mainWorldId !== main.id) return
-  autoLivesAvisouWorld = false
+  autoLivesMotivoWorld = ''
   const pool = rankedPlatform(parceiros, APP_PARTNERS)
   if (!pool.length) {
     // Sem nenhuma live valida agora: mantem o que esta aberto.
@@ -1995,16 +2084,57 @@ function recarregarTudo(): void {
   }
 }
 
-async function limparSessao(id: string): Promise<void> {
+async function encerrarSessao(id: string): Promise<void> {
   const conta = contaPorId(id)
   if (!conta) return
+  apagarTokens(id)
+  const rt = runtimes.get(id)
+  if (rt && !rt.view.webContents.isDestroyed()) {
+    try {
+      await rt.view.webContents.executeJavaScript(
+        `try { sessionStorage.removeItem('${TOKENS_KEY}') } catch (e) {}`,
+      )
+    } catch {
+      // A pagina pode estar em transicao.
+    }
+  }
   try {
     const ses = conta.sessao === 'default' ? session.defaultSession : session.fromPartition(conta.sessao)
     await ses.clearStorageData()
   } catch {
     // Sem permissao para limpar, tenta recarregar mesmo assim.
   }
-  recarregarConta(id)
+  if (rt) {
+    rt.boosts = []
+    rt.boostsEm = null
+    rt.sessaoWs = novaSessaoWs()
+    rt.status = 'carregando'
+  }
+  delete estado.huds[id]
+  salvarEstado()
+  publish()
+}
+
+async function limparSessao(id: string): Promise<void> {
+  const conta = contaPorId(id)
+  if (!conta) return
+  await encerrarSessao(id)
+  if (conta.rodando) recarregarConta(id)
+}
+
+async function relogarConta(id: string): Promise<void> {
+  const conta = contaPorId(id)
+  if (!conta) return
+  await encerrarSessao(id)
+  if (conta.rodando) {
+    recarregarConta(id)
+  } else {
+    conta.rodando = true
+    salvarEstado()
+    anexarConta(conta)
+  }
+  focarConta(id)
+  publish()
 }
 
 function cicloLayout(): void {
@@ -2180,6 +2310,21 @@ function registrarIpc(): void {
     if (typeof id === 'string') await limparSessao(id)
     return snapshot()
   })
+  ipcMain.handle('conta:relogin', async (_event, id: unknown) => {
+    if (typeof id === 'string') await relogarConta(id)
+    return snapshot()
+  })
+  ipcMain.handle('link:abrir', async (_event, url: unknown) => {
+    if (typeof url !== 'string' || url.length > 500) return { ok: false }
+    if (!/^https?:\/\//i.test(url)) return { ok: false }
+    if (!parceirosSite.some((parceiro) => parceiro.link === url)) return { ok: false }
+    try {
+      await shell.openExternal(url)
+      return { ok: true }
+    } catch {
+      return { ok: false }
+    }
+  })
   ipcMain.handle('jogo:selecionar', (_event, id: unknown) => {
     if (typeof id === 'string' && jogoDe(id)) {
       estado.jogoSelecionado = id
@@ -2289,8 +2434,7 @@ function registrarIpc(): void {
       iniciarTimerAutoLives()
       autoLivesAvisou = false
       autoLivesAvisouLogin = false
-      autoLivesAvisouWorld = false
-      autoLivesAvisouWorldToken = false
+      autoLivesMotivoWorld = ''
       void aplicarAutoLives()
     } else {
       pararTimerAutoLives()
@@ -2437,6 +2581,8 @@ if (isSmokeLeitor) {
       if (conta.rodando) anexarConta(conta)
     }
     iniciarLeitura()
+    void carregarParceirosSite()
+    setInterval(() => void carregarParceirosSite(), 6 * 60 * 60_000)
     if (estado.autoLives) {
       iniciarTimerAutoLives()
       void aplicarAutoLives()

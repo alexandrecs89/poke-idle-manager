@@ -12,6 +12,7 @@ const api = {
   recarregarConta: (id: string) => ipcRenderer.invoke('conta:reload', id),
   recarregarTudo: () => ipcRenderer.invoke('conta:reload-all'),
   limparSessao: (id: string) => ipcRenderer.invoke('conta:clear-session', id),
+  relogarConta: (id: string) => ipcRenderer.invoke('conta:relogin', id),
   selecionarJogo: (id: string) => ipcRenderer.invoke('jogo:selecionar', id),
   setLayout: (modo: string) => ipcRenderer.invoke('layout:set', modo),
   setPainelPos: (modo: string) => ipcRenderer.invoke('painel:set', modo),
@@ -32,6 +33,7 @@ const api = {
   exportarHistorico: () => ipcRenderer.invoke('historico:exportar'),
   exportarBackup: () => ipcRenderer.invoke('backup:exportar'),
   importarBackup: () => ipcRenderer.invoke('backup:importar'),
+  abrirLink: (url: string) => ipcRenderer.invoke('link:abrir', url),
   onHistorico: (callback: (pontos: unknown) => void) =>
     ipcRenderer.on('historico:atualizado', (_event, pontos) => callback(pontos)),
   sair: () => ipcRenderer.invoke('app:sair'),
