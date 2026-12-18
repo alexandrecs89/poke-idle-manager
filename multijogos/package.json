@@ -15,6 +15,7 @@
   "build": {
     "appId": "online.idleworld.idlemulti",
     "productName": "Idle Multi",
+    "electronVersion": "45.7.0",
     "directories": {
       "output": "release"
     },
@@ -50,7 +51,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
-    "electron": "^45.7.0",
+    "electron": "45.7.0",
     "electron-builder": "^26.18.0",
     "typescript": "^5.7.2"
   }
