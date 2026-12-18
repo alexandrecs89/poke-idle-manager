@@ -30,7 +30,10 @@ Arquivos comuns a todos os branches: `LICENSE`, `README.md`, `SECURITY.md`,
 
 1. Entre no branch do setor: `git switch website` (ou outro branch).
 2. Faça as mudanças e o commit nesse branch.
-3. Para juntar na `main`: `git switch main` e `git merge website`.
+3. Para juntar na `main`: `git switch main` e siga o passo a passo abaixo.
+
+Use sempre `--no-ff --no-commit` no merge. Sem `--no-ff`, o Git faz avanço
+rápido e a `main` perde os outros setores.
 
 Na primeira vez que um branch de setor entra na `main`, o merge traz a remoção
 dos outros setores. Antes de concluir o commit, restaure os outros setores.
@@ -38,7 +41,7 @@ dos outros setores. Antes de concluir o commit, restaure os outros setores.
 Exemplo com o branch `website`:
 
 ```bash
-git merge --no-commit website
+git merge --no-ff --no-commit website
 git checkout HEAD -- src renderer build multijogos tsconfig.json .env.example \
   docs/discord.md docs/loja-microsoft.md docs/melhorias.md \
   scripts/cdp-click.js scripts/cdp-eval.js scripts/cdp-read.js \
@@ -47,8 +50,9 @@ git checkout HEAD -- src renderer build multijogos tsconfig.json .env.example \
 git commit -m "Junta o setor website na main."
 ```
 
-Use a mesma ideia para os outros branches: depois do `git merge --no-commit`,
-restaure com `git checkout HEAD -- <pastas e arquivos dos outros setores>`.
+Use a mesma ideia para os outros branches: depois do
+`git merge --no-ff --no-commit`, restaure com
+`git checkout HEAD -- <pastas e arquivos dos outros setores>`.
 Depois disso, os próximos merges do mesmo branch entram sem remover nada.
 
 Também dá para levar só um setor sem merge:
