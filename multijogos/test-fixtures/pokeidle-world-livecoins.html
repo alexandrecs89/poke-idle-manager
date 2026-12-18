@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>HUD fake do Poke Idle World sem ouro visivel</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: sans-serif; }
+      .phud, .phud * { display: block; width: 220px; height: 20px; }
+      .lsw-season-chip, .lsw-balance, .lsw-balance-coin, .lsw-coin { display: inline-block; width: 16px; height: 16px; }
+      .lsw-balance-txt { display: inline-block; width: 140px; height: 20px; }
+    </style>
+  </head>
+  <body>
+    <div class="phud game-hud-tl">
+      <div class="phud-head">
+        <div class="phud-trainer">
+          <span class="phud-tname">DonaMaxima</span>
+          <span class="phud-tloc">Nível 515 · Taekwondo Hitmontop</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lsw-season-chip" aria-label="Tudo zera em 01/01 às 10h: Live Coins, horas, Free Rewards e limites da loja">
+      Season 1 termina em 14d 8h
+    </div>
+    <div class="lsw-balance" aria-label="Live Coins da família — as contas dividem o saldo">
+      <span class="lsw-balance-coin"><img class="lsw-coin" alt="Live Coins" /></span>
+      <span class="lsw-fam">Família</span>
+      <div class="lsw-balance-txt"><small>Live Coins</small>15.760</div>
+    </div>
+  </body>
+</html>

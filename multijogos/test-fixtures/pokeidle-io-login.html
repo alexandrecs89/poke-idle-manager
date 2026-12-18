@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tela de login fake do Pokeidle.io</title>
+    <style>
+      .hidden { display: none !important; }
+      #portal, #login { display: block; width: 400px; height: 300px; }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="app hidden"></div>
+    <div id="portal" class="portal">
+      <div id="carregando" class="carga hidden">0%</div>
+      <div id="login" class="login">
+        <form id="form-entrar" class="login-form">
+          <input id="login-id" />
+          <input id="login-senha" type="password" />
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
