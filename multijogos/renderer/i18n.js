@@ -344,6 +344,56 @@
       'Read from the game Hunt Analyzer',
       'Leído del Hunt Analyzer del juego',
     ],
+    // Layout das lives, menu lateral e alertas sonoros
+    'Layout das lives': ['Lives layout', 'Diseño de directos'],
+    Mosaico: ['Mosaic', 'Mosaico'],
+    'Mostra todas as lives juntas': [
+      'Shows all lives together',
+      'Muestra todos los directos juntos',
+    ],
+    'Uma live em destaque': ['One live in the spotlight', 'Un directo en destaque'],
+    'Tela única': ['Single screen', 'Pantalla única'],
+    'Uma live por vez': ['One live at a time', 'Un directo a la vez'],
+    Revives: ['Revives', 'Revives'],
+    'Avisar quando os revives chegarem a este número': [
+      'Warn when revives reach this number',
+      'Avisar cuando los revives lleguen a este número',
+    ],
+    'Limite de revives': ['Revives limit', 'Límite de revives'],
+    'Alerta sonoro': ['Sound alert', 'Alerta sonora'],
+    'Toca um som quando um alerta disparar': [
+      'Plays a sound when an alert triggers',
+      'Reproduce un sonido cuando salta una alerta',
+    ],
+    'Minimizar menu': ['Minimize menu', 'Minimizar menú'],
+    'Mostrar menu': ['Show menu', 'Mostrar menú'],
+    'Lives abertas': ['Open lives', 'Directos abiertos'],
+    'Live anterior': ['Previous live', 'Directo anterior'],
+    'Próxima live': ['Next live', 'Siguiente directo'],
+    'Ir para esta live': ['Go to this live', 'Ir a este directo'],
+    'Nenhuma live aberta.': ['No open lives.', 'Ningún directo abierto.'],
+    'Twitch conectada': ['Twitch connected', 'Twitch conectada'],
+    'Kick conectada': ['Kick connected', 'Kick conectada'],
+    'Sessão da Twitch salva neste computador.': [
+      'Twitch session saved on this computer.',
+      'Sesión de Twitch guardada en este ordenador.',
+    ],
+    'Sessão da Kick salva neste computador.': [
+      'Kick session saved on this computer.',
+      'Sesión de Kick guardada en este ordenador.',
+    ],
+    'Conectado à Twitch e à Kick.': [
+      'Connected to Twitch and Kick.',
+      'Conectado a Twitch y Kick.',
+    ],
+    'Ligue "Abrir lives automaticamente" para assistir às lives oficiais.': [
+      'Turn on "Open lives automatically" to watch the official lives.',
+      'Activa "Abrir directos automáticamente" para ver los directos oficiales.',
+    ],
+    'Lives automáticas ligadas. Abra o jogo desta conta para o app abrir as lives oficiais.': [
+      'Automatic lives on. Open the game on this account so the app opens the official lives.',
+      'Directos automáticos activados. Abre el juego en esta cuenta para que la app abra los directos oficiales.',
+    ],
   }
 
   let idioma = 'pt'

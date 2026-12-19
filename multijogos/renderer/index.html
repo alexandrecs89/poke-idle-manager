@@ -21,10 +21,14 @@
     </header>
     <div id="conteudo">
     <aside id="painel">
+      <button type="button" id="restaurar-menu" class="menu-botao" title="Mostrar menu" aria-label="Mostrar menu">»</button>
       <header class="topo">
         <div class="topo-linha">
           <h1>Idle Multi</h1>
-          <button type="button" id="idioma" class="idioma" title="Mudar para inglês" aria-label="Mudar para inglês">EN</button>
+          <div class="topo-acoes">
+            <button type="button" id="minimizar-menu" class="menu-botao" title="Minimizar menu" aria-label="Minimizar menu">«</button>
+            <button type="button" id="idioma" class="idioma" title="Mudar para inglês" aria-label="Mudar para inglês">EN</button>
+          </div>
         </div>
         <p>Um programa para varios jogos idle.</p>
       </header>
@@ -46,6 +50,14 @@
         </label>
         <p class="nota" id="auto-lives-nota"></p>
         <button type="button" id="ver-lives" class="ver-lives" title="Mostra as lives abertas no lugar dos jogos" aria-pressed="false">Ver lives</button>
+        <div class="layout-lives">
+          <span class="layout-lives-rotulo">Layout das lives</span>
+          <div class="layouts layouts-tres" role="group" aria-label="Layout das lives">
+            <button type="button" data-layout-live="mosaico" title="Mostra todas as lives juntas">Mosaico</button>
+            <button type="button" data-layout-live="destaque" title="Uma live em destaque">Destaque</button>
+            <button type="button" data-layout-live="unica" title="Uma live por vez">Tela única</button>
+          </div>
+        </div>
       </section>
 
       <section class="bloco">
@@ -91,13 +103,30 @@
       <section class="bloco">
         <h2>Alertas</h2>
         <div class="alertas-barra">
-          <label title="Avisar quando as poções chegarem a este número">
-            <span>Poções</span>
-            <input type="number" id="alerta-pocoes" min="0" step="1" aria-label="Limite de poções" />
-          </label>
-          <label title="Avisar quando as bolas chegarem a este número">
-            <span>Bolas</span>
-            <input type="number" id="alerta-bolas" min="0" step="1" aria-label="Limite de bolas" />
+          <div class="alerta-item">
+            <label class="alerta-check" title="Avisar quando as poções chegarem a este número">
+              <input type="checkbox" id="alerta-pocoes-ativo" />
+              <span>Poções</span>
+            </label>
+            <input type="number" id="alerta-pocoes" min="0" step="1" aria-label="Limite de poções" title="Avisar quando as poções chegarem a este número" />
+          </div>
+          <div class="alerta-item">
+            <label class="alerta-check" title="Avisar quando as bolas chegarem a este número">
+              <input type="checkbox" id="alerta-bolas-ativo" />
+              <span>Bolas</span>
+            </label>
+            <input type="number" id="alerta-bolas" min="0" step="1" aria-label="Limite de bolas" title="Avisar quando as bolas chegarem a este número" />
+          </div>
+          <div class="alerta-item">
+            <label class="alerta-check" title="Avisar quando os revives chegarem a este número">
+              <input type="checkbox" id="alerta-revives-ativo" />
+              <span>Revives</span>
+            </label>
+            <input type="number" id="alerta-revives" min="0" step="1" aria-label="Limite de revives" title="Avisar quando os revives chegarem a este número" />
+          </div>
+          <label class="switch alerta-som" title="Toca um som quando um alerta disparar">
+            <input type="checkbox" id="alerta-som" />
+            <span>Alerta sonoro</span>
           </label>
           <select id="alerta-modo" title="Como o aviso aparece" aria-label="Como o aviso aparece">
             <option value="ambos">Painel + aviso</option>
@@ -141,7 +170,22 @@
       </section>
     </aside>
 
-    <div id="palco" aria-label="Área do jogo"></div>
+    <div id="area-jogo">
+      <aside id="menu-lives" class="menu-lives" hidden aria-label="Lives abertas">
+        <div class="menu-lives-topo">
+          <div class="menu-lives-titulo">
+            <strong>Lives abertas</strong>
+            <span id="menu-lives-contador" class="dim"></span>
+          </div>
+          <div class="menu-lives-nav">
+            <button type="button" id="live-anterior" title="Live anterior" aria-label="Live anterior">▲</button>
+            <button type="button" id="live-proxima" title="Próxima live" aria-label="Próxima live">▼</button>
+          </div>
+        </div>
+        <div id="menu-lives-lista" class="menu-lives-lista"></div>
+      </aside>
+      <div id="palco" aria-label="Área do jogo"></div>
+    </div>
     </div>
     <script src="i18n.js"></script>
     <script src="app.js"></script>

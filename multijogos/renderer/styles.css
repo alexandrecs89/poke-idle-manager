@@ -248,6 +248,126 @@ body {
   align-items: stretch;
 }
 
+#area-jogo {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+/* Menu lateral das lives: aparece so quando "Ver lives" esta ativo. */
+.menu-lives {
+  width: 220px;
+  flex: 0 0 220px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  background: var(--painel-fundo);
+  border-right: 1px solid var(--borda);
+}
+
+.menu-lives[hidden] {
+  display: none;
+}
+
+.menu-lives-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.menu-lives-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--texto-2);
+}
+
+.menu-lives-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.menu-lives-nav button {
+  padding: 3px 6px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.menu-lives-lista {
+  display: grid;
+  gap: 6px;
+}
+
+.live-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 8px;
+  text-align: left;
+}
+
+.live-item.ativa {
+  border-color: var(--acento);
+  background: var(--ativo-fundo);
+  color: var(--ativo-texto);
+}
+
+.live-item-topo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.live-plataforma {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1px solid var(--borda-2);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.live-plataforma.twitch {
+  border-color: #9147ff;
+  color: #b98cff;
+}
+
+.live-plataforma.kick {
+  border-color: #53fc18;
+  color: #7be04a;
+}
+
+.live-canal {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.live-conta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--texto-3);
+}
+
+.live-item.ativa .live-conta {
+  color: inherit;
+  opacity: 0.8;
+}
+
 #painel {
   width: 380px;
   flex: 0 0 380px;
@@ -263,6 +383,22 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.menu-botao {
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+#restaurar-menu {
+  display: none;
 }
 
 .topo h1 {
@@ -385,6 +521,21 @@ button.danger:hover {
   color: var(--ativo-texto);
 }
 
+.layout-lives {
+  margin-top: 8px;
+}
+
+.layout-lives-rotulo {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: var(--texto-3);
+}
+
+.layouts.layouts-tres {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .tema-linha {
   display: flex;
   align-items: center;
@@ -405,19 +556,27 @@ button.danger:hover {
 
 .alertas-barra {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 6px;
   font-size: 12px;
 }
 
-.alertas-barra label {
+.alerta-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.alerta-check {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   color: var(--texto-2);
+  cursor: pointer;
 }
 
-.alertas-barra input,
+.alertas-barra input[type="number"],
 .alertas-barra select {
   padding: 5px 6px;
   border: 1px solid var(--borda-2);
@@ -427,13 +586,21 @@ button.danger:hover {
   font-size: 12px;
 }
 
-.alertas-barra input {
-  width: 100%;
+.alertas-barra input[type="number"] {
+  width: 82px;
   min-width: 0;
 }
 
+.alertas-barra input[type="number"]:disabled {
+  opacity: 0.5;
+}
+
 .alertas-barra select {
-  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.alerta-som {
+  margin: 2px 0;
 }
 
 .contas-topo {
@@ -865,6 +1032,30 @@ button.danger:hover {
   color: var(--tw-bonus);
 }
 
+.tw-linha.tw-conectado {
+  color: var(--ok-texto);
+  font-weight: 600;
+}
+
+.tw-redes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 4px;
+}
+
+.tw-conectado-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border: 1px solid var(--ok);
+  border-radius: 999px;
+  color: var(--ok-texto);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .tw-canal {
   width: 100%;
   margin: 2px 0 4px;
@@ -1064,6 +1255,25 @@ body[data-painel="inferior"] .avisos {
   max-height: 120px;
 }
 
+body[data-painel="superior"] #painel.minimizado,
+body[data-painel="inferior"] #painel.minimizado {
+  width: 100%;
+  flex: 0 0 auto;
+  height: 34px;
+  max-height: 34px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 3px;
+  overflow: hidden;
+}
+
+body[data-painel="superior"] #area-jogo,
+body[data-painel="inferior"] #area-jogo {
+  width: 100%;
+}
+
 body[data-painel="superior"] #palco,
 body[data-painel="inferior"] #palco {
   width: 100%;
@@ -1113,8 +1323,31 @@ body[data-compacto="1"] .card-spark {
 #palco {
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
   height: 100%;
   background: var(--palco);
+}
+
+/* Menu lateral minimizado: fica so uma faixa com o botao de restaurar. */
+#painel.minimizado {
+  width: 34px;
+  flex: 0 0 34px;
+  padding: 8px 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+#painel.minimizado > :not(#restaurar-menu) {
+  display: none !important;
+}
+
+#painel.minimizado #restaurar-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Ajustes por tema que nao cabem so nos tokens. */

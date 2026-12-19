@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && electron .",
-    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-boosts.js && node scripts/test-parceiros.js && node scripts/test-leitor.js",
+    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-boosts.js && node scripts/test-parceiros.js && node scripts/test-alertas.js && node scripts/test-lives-layout.js && node scripts/test-leitor.js",
     "icon": "node scripts/make-icon.js",
     "dist": "npm run build && npm run icon && electron-builder --win nsis portable"
   },

@@ -50,6 +50,16 @@ import {
 } from './parceiros'
 import { normalizarBoosts, type BoostInfo } from './boosts'
 import {
+  ALERTAS_PADRAO,
+  avaliarAlertas,
+  estadoAlertasInicial,
+  normalizarAlertas,
+  type AlertasConfig,
+  type ChaveAlerta,
+  type EstadoAlertas,
+} from './alertas'
+import { calcularLives, type LayoutLives } from './livesLayout'
+import {
   conflitosTwitch,
   contaPrincipalAuto,
   escolherCanaisAuto,
@@ -74,7 +84,6 @@ interface Rect {
 
 type LayoutMode = 'grade' | 'destaque' | 'unica'
 type PainelPos = 'esquerda' | 'direita' | 'superior' | 'inferior'
-type ModoAlerta = 'painel' | 'notificacao' | 'ambos'
 type Status = 'carregando' | 'ok' | 'login' | 'offline' | 'travada' | 'parada'
 
 interface Conta {
@@ -98,12 +107,6 @@ interface Conta {
   worldLivesOn: boolean
 }
 
-interface Alertas {
-  pocoes: number
-  bolas: number
-  modo: ModoAlerta
-}
-
 interface JanelaSalva {
   maximizada: boolean
   bounds?: Rect
@@ -113,11 +116,13 @@ interface EstadoSalvo {
   contas: Conta[]
   huds: Record<string, HudJogo>
   layout: LayoutMode
+  layoutLives: LayoutLives
   painelPos: PainelPos
   compacto: boolean
+  menuMinimizado: boolean
   ativoId: string | null
   jogoSelecionado: string | null
-  alertas: Alertas
+  alertas: AlertasConfig
   manterAtivo: boolean
   twitchCanais: Record<string, CanalTwitch[]>
   autoLives: boolean
@@ -143,8 +148,7 @@ interface Runtime {
   sessaoWs: SessaoWs
   boosts: BoostInfo[]
   boostsEm: number | null
-  alertaPocoes: boolean
-  alertaBolas: boolean
+  alertaEstado: EstadoAlertas
   restaurando: boolean
   restauracaoTimer: NodeJS.Timeout | null
 }
@@ -177,10 +181,12 @@ let tray: Tray | null = null
 let palco: Rect = { x: 380, y: 0, width: 1020, height: 700 }
 const runtimes = new Map<string, Runtime>()
 const twitchViews = new Map<string, TwitchRuntime>()
+const loginsWorld = new Map<string, { twitch: boolean; kick: boolean }>()
 const twitchLoginWins = new Set<BrowserWindow>()
 const liveLoginWins = new Set<BrowserWindow>()
 const avisosTwitch = new Set<string>()
 let leituraTimer: NodeJS.Timeout | null = null
+let loginsWorldTimer: NodeJS.Timeout | null = null
 let salvarTimer: NodeJS.Timeout | null = null
 let publishTimer: NodeJS.Timeout | null = null
 let keepAwakeId: number | null = null
@@ -190,6 +196,8 @@ let hudSujo = false
 // As views das lives ficam sempre no fundo: quando os jogos aparecem,
 // eles cobrem as lives e os pontos continuam contando.
 let verLives = false
+// Chave da live escolhida no menu lateral para destaque ou tela unica.
+let liveAtiva = ''
 
 if (isSmokeLeitor && process.env.PIM_TESTE_DIR) {
   app.setPath('userData', path.resolve(process.env.PIM_TESTE_DIR))
@@ -212,11 +220,13 @@ function estadoPadrao(): EstadoSalvo {
     contas: [],
     huds: {},
     layout: 'grade',
+    layoutLives: 'mosaico',
     painelPos: 'esquerda',
     compacto: false,
+    menuMinimizado: false,
     ativoId: null,
     jogoSelecionado: null,
-    alertas: { pocoes: 20, bolas: 10, modo: 'ambos' },
+    alertas: { ...ALERTAS_PADRAO },
     manterAtivo: true,
     twitchCanais: {},
     autoLives: false,
@@ -333,6 +343,11 @@ function carregarEstado(): void {
         ? dados.painelPos
         : 'esquerda'
     const compacto = dados.compacto === true
+    const layoutLives: LayoutLives =
+      dados.layoutLives === 'destaque' || dados.layoutLives === 'unica'
+        ? dados.layoutLives
+        : 'mosaico'
+    const menuMinimizado = dados.menuMinimizado === true
     const janelaDados =
       dados.janela && typeof dados.janela === 'object' ? (dados.janela as Partial<JanelaSalva>) : null
     const janelaBounds = normalizarBoundsJanela(janelaDados?.bounds)
@@ -340,9 +355,7 @@ function carregarEstado(): void {
       maximizada: janelaDados ? janelaDados.maximizada !== false : true,
       ...(janelaBounds ? { bounds: janelaBounds } : {}),
     }
-    const alertas = dados.alertas || ({} as Alertas)
-    const modo: ModoAlerta =
-      alertas.modo === 'painel' || alertas.modo === 'notificacao' ? alertas.modo : 'ambos'
+    const alertas = normalizarAlertas(dados.alertas)
     const jogoSelecionado =
       typeof dados.jogoSelecionado === 'string' && jogos.has(dados.jogoSelecionado)
         ? dados.jogoSelecionado
@@ -370,15 +383,13 @@ function carregarEstado(): void {
       contas,
       huds: dados.huds && typeof dados.huds === 'object' ? dados.huds : {},
       layout,
+      layoutLives,
       painelPos,
       compacto,
+      menuMinimizado,
       ativoId: typeof dados.ativoId === 'string' ? dados.ativoId : null,
       jogoSelecionado,
-      alertas: {
-        pocoes: Number.isFinite(Number(alertas.pocoes)) ? Math.max(0, Math.floor(Number(alertas.pocoes))) : 20,
-        bolas: Number.isFinite(Number(alertas.bolas)) ? Math.max(0, Math.floor(Number(alertas.bolas))) : 10,
-        modo,
-      },
+      alertas,
       manterAtivo: dados.manterAtivo !== false,
       twitchCanais: canaisTwitch,
       autoLives: dados.autoLives === true,
@@ -541,8 +552,10 @@ function exportarBackup(): { ok: boolean; file?: string; erro?: string } {
       versao: 1,
       contas: estado.contas,
       layout: estado.layout,
+      layoutLives: estado.layoutLives,
       painelPos: estado.painelPos,
       compacto: estado.compacto,
+      menuMinimizado: estado.menuMinimizado,
       ativoId: estado.ativoId,
       jogoSelecionado: estado.jogoSelecionado,
       alertas: estado.alertas,
@@ -593,6 +606,7 @@ function importarBackup(): { ok: boolean; erro?: string } {
   }
   liveLoginWins.clear()
   avisosTwitch.clear()
+  loginsWorld.clear()
   carregarEstado()
   limparTokensOrfaos()
   if (!estado.jogoSelecionado) estado.jogoSelecionado = listarJogos()[0]?.id ?? null
@@ -609,6 +623,7 @@ function importarBackup(): { ok: boolean; erro?: string } {
     iniciarTimerAutoLives()
     aplicarAutoLives()
   }
+  void verificarLoginsWorld()
   publish()
   return { ok: true }
 }
@@ -647,6 +662,31 @@ function sessaoInfoConta(conta: Conta): {
   return { estado: 'desconhecida' }
 }
 
+function loginsDaConta(contaId: string): { twitch: boolean; kick: boolean } {
+  return loginsWorld.get(contaId) || { twitch: false, kick: false }
+}
+
+function chaveLiveAtual(): string {
+  const chaves = [...twitchViews.keys()]
+  if (liveAtiva && chaves.includes(liveAtiva)) return liveAtiva
+  return chaves[0] || ''
+}
+
+function listaLivesAbertas(): Array<Record<string, unknown>> {
+  const ativa = chaveLiveAtual()
+  return [...twitchViews.entries()].map(([id, rt]) => {
+    const conta = contaPorId(rt.contaId)
+    return {
+      id,
+      plataforma: rt.plataforma,
+      canal: rt.canal,
+      contaId: rt.contaId,
+      conta: conta?.rotulo || 'Conta',
+      ativa: id === ativa,
+    }
+  })
+}
+
 function snapshot(): Record<string, unknown> {
   const jogos = listarJogos()
   return {
@@ -659,13 +699,16 @@ function snapshot(): Record<string, unknown> {
         status: rt?.status ?? 'parada',
         hud: estado.huds[conta.id] ?? null,
         sessaoInfo: sessaoInfoConta(conta),
+        loginsWorld: loginsDaConta(conta.id),
         boosts: rt?.boosts ?? [],
         boostsVistos: Boolean(rt?.boostsEm),
       }
     }),
     layout: estado.layout,
+    layoutLives: estado.layoutLives,
     painelPos: estado.painelPos,
     compacto: estado.compacto,
+    menuMinimizado: estado.menuMinimizado,
     ativoId: estado.ativoId,
     alertas: estado.alertas,
     manterAtivo: estado.manterAtivo,
@@ -675,6 +718,7 @@ function snapshot(): Record<string, unknown> {
     mainId: estado.mainId,
     mainWorldId: estado.mainWorldId,
     livesAbertas: twitchViews.size,
+    lives: listaLivesAbertas(),
     vendoLives: verLives && twitchViews.size > 0,
     parceiros: parceirosSite,
     max: MAX_CONTAS,
@@ -895,8 +939,7 @@ function anexarConta(conta: Conta): void {
     sessaoWs: novaSessaoWs(),
     boosts: [],
     boostsEm: null,
-    alertaPocoes: false,
-    alertaBolas: false,
+    alertaEstado: estadoAlertasInicial(),
     restaurando: false,
     restauracaoTimer: null,
   }
@@ -1237,6 +1280,55 @@ function particaoLiveWorld(contaId: string, plataforma: LivePlatform): string {
   return 'persist:idle-multi-live-' + (id || 'conta') + '-' + plataforma
 }
 
+// Confere se a sessao separada de lives da conta ja tem login salvo.
+async function verificarLoginLiveWorld(
+  contaId: string,
+  plataforma: LivePlatform,
+): Promise<boolean> {
+  try {
+    const ses = session.fromPartition(particaoLiveWorld(contaId, plataforma))
+    const cookies = await ses.cookies.get({})
+    if (plataforma === 'twitch') {
+      return cookies.some(
+        (c) =>
+          c.name === 'auth-token' &&
+          /(^|\.)twitch\.tv$/i.test(String(c.domain || '')) &&
+          Boolean(c.value),
+      )
+    }
+    return cookies.some(
+      (c) =>
+        c.name === 'kick_session' &&
+        /(^|\.)kick\.com$/i.test(String(c.domain || '')) &&
+        Boolean(c.value),
+    )
+  } catch {
+    return false
+  }
+}
+
+// Atualiza o estado de login das lives do World e avisa a tela quando muda.
+async function verificarLoginsWorld(contaId?: string): Promise<void> {
+  const contas = estado.contas.filter(
+    (c) => c.jogoId === 'pokeidle-world' && (!contaId || c.id === contaId),
+  )
+  if (!contas.length) return
+  let mudou = false
+  for (const conta of contas) {
+    const [twitch, kick] = await Promise.all([
+      verificarLoginLiveWorld(conta.id, 'twitch'),
+      verificarLoginLiveWorld(conta.id, 'kick'),
+    ])
+    if (!contaPorId(conta.id)) continue
+    const antes = loginsDaConta(conta.id)
+    if (antes.twitch !== twitch || antes.kick !== kick) {
+      loginsWorld.set(conta.id, { twitch, kick })
+      mudou = true
+    }
+  }
+  if (mudou) publish()
+}
+
 function chromeUserAgent(): string {
   const chrome = process.versions.chrome ?? '130.0.0.0'
   const platform =
@@ -1322,31 +1414,29 @@ function fecharTodasTwitch(): void {
 // Com "ver lives" ligado, as telas dos jogos ficam escondidas e as lives
 // aparecem. Ao voltar para os jogos, eles cobrem as lives de novo.
 function posicionarTwitch(): void {
-  const views = [...twitchViews.values()].filter((rt) => !rt.view.webContents.isDestroyed())
-  if (!views.length) {
+  const ativas = [...twitchViews.entries()].filter(
+    ([, rt]) => !rt.view.webContents.isDestroyed(),
+  )
+  if (!ativas.length) {
+    liveAtiva = ''
     if (verLives) verLives = false
     return
   }
+  const chaves = ativas.map(([chave]) => chave)
+  const calculo = calcularLives(chaves, liveAtiva, estado.layoutLives, palco, 4)
+  liveAtiva = calculo.ativa
   const janelaVisivel = Boolean(win && !win.isDestroyed() && win.isVisible())
   const temJogo = contasVisiveis().length > 0
   const visivel = Boolean(janelaVisivel && (temJogo || verLives))
-  const n = views.length
-  const cols = n <= 1 ? 1 : n <= 4 ? 2 : 3
-  const rows = Math.ceil(n / cols)
-  const gap = 4
-  const cellW = Math.max(0, Math.round((palco.width - gap * (cols + 1)) / cols))
-  const cellH = Math.max(0, Math.round((palco.height - gap * (rows + 1)) / rows))
-  views.forEach((rt, index) => {
-    const col = index % cols
-    const row = Math.floor(index / cols)
-    rt.view.setBounds({
-      x: Math.round(palco.x + gap + col * (cellW + gap)),
-      y: Math.round(palco.y + gap + row * (cellH + gap)),
-      width: cellW,
-      height: cellH,
-    })
-    rt.view.setVisible(visivel)
-  })
+  for (const [chave, rt] of ativas) {
+    const pos = calculo.posicoes.get(chave)
+    if (!pos) {
+      rt.view.setVisible(false)
+      continue
+    }
+    rt.view.setBounds(pos.rect)
+    rt.view.setVisible(visivel && pos.visivel)
+  }
 }
 
 function anexarTwitchCanal(conta: Conta, desejada: LiveDesejada): void {
@@ -1852,10 +1942,17 @@ function abrirLoginLiveWorld(id: string, plataforma: string): void {
   loginWin.removeMenu()
   loginWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   liveLoginWins.add(loginWin)
+  const timer = setInterval(() => {
+    if (!loginWin.isDestroyed()) void verificarLoginsWorld(conta.id)
+  }, 2500)
   loginWin.on('closed', () => {
+    clearInterval(timer)
     liveLoginWins.delete(loginWin)
-    if (estado.autoLives) void aplicarAutoLives()
+    void verificarLoginsWorld(conta.id).finally(() => {
+      if (estado.autoLives) void aplicarAutoLives()
+    })
   })
+  void verificarLoginsWorld(conta.id)
   void loginWin.loadURL(plat === 'kick' ? 'https://kick.com/' : 'https://www.twitch.tv/login')
 }
 
@@ -1927,24 +2024,28 @@ function statusDoHud(hud: HudJogo): Status | null {
   return null
 }
 
+function tocarAlertaSonoro(): void {
+  if (!estado.alertas.som) return
+  if (win && !win.isDestroyed()) win.webContents.send('alerta:som')
+}
+
+const NOMES_ALERTA: Record<ChaveAlerta, string> = {
+  pocoes: 'poções',
+  bolas: 'bolas',
+  revives: 'revives',
+}
+
 function checarAlertas(conta: Conta, rt: Runtime, hud: HudJogo): void {
   if (hud.tela !== 'jogo') return
-  const itens: Array<{ chave: 'pocoes' | 'bolas'; valor: number | null; limite: number; nome: string; atual: boolean }> = [
-    { chave: 'pocoes', valor: hud.pocoes, limite: estado.alertas.pocoes, nome: 'poções', atual: rt.alertaPocoes },
-    { chave: 'bolas', valor: hud.bolas, limite: estado.alertas.bolas, nome: 'bolas', atual: rt.alertaBolas },
-  ]
-  for (const item of itens) {
-    if (item.limite <= 0 || typeof item.valor !== 'number') continue
-    if (item.valor > item.limite) {
-      if (item.chave === 'pocoes') rt.alertaPocoes = false
-      else rt.alertaBolas = false
-      continue
-    }
-    if (item.atual) continue
-    if (item.chave === 'pocoes') rt.alertaPocoes = true
-    else rt.alertaBolas = true
-    avisar(`${conta.rotulo}: só ${item.valor} ${item.nome} (alerta em ${item.limite}).`)
+  const resultado = avaliarAlertas(hud, estado.alertas, rt.alertaEstado)
+  rt.alertaEstado = resultado.estado
+  if (!resultado.disparados.length) return
+  for (const item of resultado.disparados) {
+    avisar(
+      `${conta.rotulo}: só ${item.valor} ${NOMES_ALERTA[item.chave]} (alerta em ${item.limite}).`,
+    )
   }
+  tocarAlertaSonoro()
 }
 
 async function lerConta(contaId: string): Promise<void> {
@@ -2021,6 +2122,7 @@ function adicionarConta(jogoId: string): { ok: boolean; erro?: string } {
   anexarConta(conta)
   salvarEstado()
   placeViews()
+  if (conta.jogoId === 'pokeidle-world') void verificarLoginsWorld(conta.id)
   publish()
   return { ok: true }
 }
@@ -2029,6 +2131,7 @@ function removerConta(id: string): void {
   const index = estado.contas.findIndex((c) => c.id === id)
   if (index < 0) return
   fecharConta(id)
+  loginsWorld.delete(id)
   delete estado.huds[id]
   delete estado.twitchCanais[id]
   estado.contas.splice(index, 1)
@@ -2286,6 +2389,8 @@ function sairApp(): void {
     if (!janela.isDestroyed()) janela.destroy()
   }
   liveLoginWins.clear()
+  if (loginsWorldTimer) clearInterval(loginsWorldTimer)
+  loginsWorldTimer = null
   tray?.destroy()
   tray = null
   win?.destroy()
@@ -2326,6 +2431,7 @@ function criarJanela(): void {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       sandbox: true,
+      backgroundThrottling: false,
     },
   })
   win.removeMenu()
@@ -2461,19 +2567,47 @@ function registrarIpc(): void {
   })
   ipcMain.handle('alertas:set', (_event, patch: unknown) => {
     if (patch && typeof patch === 'object') {
-      const p = patch as Partial<Alertas>
-      if (p.pocoes !== undefined) {
-        const n = Number(p.pocoes)
-        estado.alertas.pocoes = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0
+      const p = patch as Partial<AlertasConfig>
+      const campos: Array<'pocoes' | 'bolas' | 'revives'> = ['pocoes', 'bolas', 'revives']
+      for (const campo of campos) {
+        if (p[campo] !== undefined) {
+          const n = Number(p[campo])
+          estado.alertas[campo] = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0
+        }
       }
-      if (p.bolas !== undefined) {
-        const n = Number(p.bolas)
-        estado.alertas.bolas = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0
-      }
+      if (typeof p.pocoesAtivo === 'boolean') estado.alertas.pocoesAtivo = p.pocoesAtivo
+      if (typeof p.bolasAtivo === 'boolean') estado.alertas.bolasAtivo = p.bolasAtivo
+      if (typeof p.revivesAtivo === 'boolean') estado.alertas.revivesAtivo = p.revivesAtivo
+      if (typeof p.som === 'boolean') estado.alertas.som = p.som
       if (p.modo === 'painel' || p.modo === 'notificacao' || p.modo === 'ambos') {
         estado.alertas.modo = p.modo
       }
       salvarEstado()
+      publish()
+    }
+    return snapshot()
+  })
+  ipcMain.handle('app:menu-minimizado', (_event, on: unknown) => {
+    estado.menuMinimizado = Boolean(on)
+    salvarEstado()
+    publish()
+    return snapshot()
+  })
+  ipcMain.handle('lives:layout', (_event, modo: unknown) => {
+    if (modo === 'mosaico' || modo === 'destaque' || modo === 'unica') {
+      estado.layoutLives = modo
+      salvarEstado()
+      posicionarTwitch()
+      publish()
+    }
+    return snapshot()
+  })
+  ipcMain.handle('lives:focar', (_event, id: unknown) => {
+    if (typeof id === 'string' && twitchViews.has(id)) {
+      liveAtiva = id
+      posicionarTwitch()
+      const rt = twitchViews.get(id)
+      if (rt && !rt.view.webContents.isDestroyed()) rt.view.webContents.focus()
       publish()
     }
     return snapshot()
@@ -2673,6 +2807,8 @@ if (isSmokeLeitor) {
       if (conta.rodando) anexarConta(conta)
     }
     iniciarLeitura()
+    void verificarLoginsWorld()
+    loginsWorldTimer = setInterval(() => void verificarLoginsWorld(), 15000)
     void carregarParceirosSite()
     setInterval(() => void carregarParceirosSite(), 6 * 60 * 60_000)
     if (estado.autoLives) {

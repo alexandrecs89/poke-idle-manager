@@ -55,8 +55,21 @@ const addConta = el('add-conta')
 const limiteNota = el('limite-nota')
 const alertaPocoes = el('alerta-pocoes')
 const alertaBolas = el('alerta-bolas')
+const alertaRevives = el('alerta-revives')
+const alertaPocoesAtivo = el('alerta-pocoes-ativo')
+const alertaBolasAtivo = el('alerta-bolas-ativo')
+const alertaRevivesAtivo = el('alerta-revives-ativo')
+const alertaSom = el('alerta-som')
 const alertaModo = el('alerta-modo')
 const avisosBox = el('avisos')
+const painelMenu = el('painel')
+const minimizarMenu = el('minimizar-menu')
+const restaurarMenu = el('restaurar-menu')
+const menuLives = el('menu-lives')
+const menuLivesLista = el('menu-lives-lista')
+const menuLivesContador = el('menu-lives-contador')
+const liveAnterior = el('live-anterior')
+const liveProxima = el('live-proxima')
 const seletorTema = el('tema')
 const seletorPainel = el('painel-pos')
 const compactoCb = el('compacto')
@@ -300,11 +313,19 @@ function renderCard(conta, indice, total) {
 
     const limites = appState.alertas || {}
     const baixos = []
-    if (limites.pocoes > 0 && typeof hud.pocoes === 'number' && hud.pocoes <= limites.pocoes) {
+    const abaixoDoLimite = (chave, valor) =>
+      Boolean(limites[chave + 'Ativo']) &&
+      limites[chave] > 0 &&
+      typeof valor === 'number' &&
+      valor <= limites[chave]
+    if (abaixoDoLimite('pocoes', hud.pocoes)) {
       baixos.push(T('{0} poções', num(hud.pocoes)))
     }
-    if (limites.bolas > 0 && typeof hud.bolas === 'number' && hud.bolas <= limites.bolas) {
+    if (abaixoDoLimite('bolas', hud.bolas)) {
       baixos.push(T('{0} bolas', num(hud.bolas)))
+    }
+    if (abaixoDoLimite('revives', hud.revives)) {
+      baixos.push(T('{0} revives', num(hud.revives)))
     }
     if (baixos.length) {
       const aviso = document.createElement('div')
@@ -496,7 +517,7 @@ function blocoTwitch(conta, hud, extras) {
     if (!conta.twitchLogin) assistir.disabled = true
     acoes.appendChild(assistir)
   }
-  acoes.appendChild(entrar)
+  if (!conta.twitchLogin) acoes.appendChild(entrar)
   if (!conta.twitchLogin) {
     const notaLogin = document.createElement('p')
     notaLogin.className = 'tw-linha tw-dim'
@@ -531,6 +552,8 @@ function blocoTwitch(conta, hud, extras) {
 
 // Bloco de lives do Poke Idle World no cartao: entradas na Twitch e na Kick
 // (uma vez por conta) e o estado das lives abertas pelo modo automatico.
+// Os botoes de login ficam so na conta principal e somem quando a sessao ja
+// existe; nesse caso o cartao mostra que a rede esta conectada.
 function blocoLivesWorld(conta) {
   const box = document.createElement('div')
   box.className = 'tw-box'
@@ -539,7 +562,12 @@ function blocoLivesWorld(conta) {
   titulo.textContent = T('Lives (Poke Idle World)')
   box.appendChild(titulo)
 
+  const contasMundo = (appState.contas || []).filter((c) => c.jogoId === 'pokeidle-world')
+  const principalId =
+    appState.mainWorldId || (contasMundo[0] && contasMundo[0].id) || ''
+  const principal = conta.id === principalId
   const autoPrincipal = Boolean(appState.autoLives && appState.mainWorldId === conta.id)
+  const logins = conta.loginsWorld || { twitch: false, kick: false }
   const linha = document.createElement('p')
   if (autoPrincipal) {
     const abertas = Array.isArray(conta.worldLives) ? conta.worldLives : []
@@ -551,9 +579,14 @@ function blocoLivesWorld(conta) {
             .map((r) => (r.platform === 'kick' ? 'Kick' : 'Twitch') + ' ' + r.login)
             .join(', '),
         )
-      : T(
-          'Lives automáticas ligadas. Entre no jogo desta conta e faça login na Twitch ou na Kick para o app abrir as lives oficiais.',
-        )
+      : logins.twitch && logins.kick
+        ? T('Lives automáticas ligadas. Abra o jogo desta conta para o app abrir as lives oficiais.')
+        : T(
+            'Lives automáticas ligadas. Entre no jogo desta conta e faça login na Twitch ou na Kick para o app abrir as lives oficiais.',
+          )
+  } else if (principal) {
+    linha.className = 'tw-linha tw-dim'
+    linha.textContent = T('Ligue "Abrir lives automaticamente" para assistir às lives oficiais.')
   } else {
     linha.className = 'tw-linha tw-dim'
     linha.textContent = T(
@@ -562,22 +595,51 @@ function blocoLivesWorld(conta) {
   }
   box.appendChild(linha)
 
+  if (!principal) return box
+
+  const redes = document.createElement('div')
+  redes.className = 'tw-redes'
   const acoes = document.createElement('div')
   acoes.className = 'tw-acoes'
-  acoes.append(
-    botao(T('Entrar na Twitch'), T('Abrir a Twitch nesta conta para fazer login'), () =>
-      api.loginLiveWorld(conta.id, 'twitch'),
-    ),
-    botao(T('Entrar na Kick'), T('Abrir a Kick nesta conta para fazer login'), () =>
-      api.loginLiveWorld(conta.id, 'kick'),
-    ),
-  )
-  box.appendChild(acoes)
-
-  const nota = document.createElement('p')
-  nota.className = 'tw-linha tw-dim'
-  nota.textContent = T('Entre na Twitch e na Kick uma vez nesta conta. A sessão fica no seu computador.')
-  box.appendChild(nota)
+  const chipConectado = (rotulo, titulo) => {
+    const chip = document.createElement('span')
+    chip.className = 'tw-conectado-chip'
+    chip.textContent = '✓ ' + T(rotulo)
+    chip.title = T(titulo)
+    redes.appendChild(chip)
+  }
+  if (logins.twitch) {
+    chipConectado('Twitch conectada', 'Sessão da Twitch salva neste computador.')
+  } else {
+    acoes.append(
+      botao(T('Entrar na Twitch'), T('Abrir a Twitch nesta conta para fazer login'), () =>
+        api.loginLiveWorld(conta.id, 'twitch'),
+      ),
+    )
+  }
+  if (logins.kick) {
+    chipConectado('Kick conectada', 'Sessão da Kick salva neste computador.')
+  } else {
+    acoes.append(
+      botao(T('Entrar na Kick'), T('Abrir a Kick nesta conta para fazer login'), () =>
+        api.loginLiveWorld(conta.id, 'kick'),
+      ),
+    )
+  }
+  if (logins.twitch && logins.kick) {
+    const conectado = document.createElement('p')
+    conectado.className = 'tw-linha tw-conectado'
+    conectado.textContent = '✓ ' + T('Conectado à Twitch e à Kick.')
+    box.appendChild(conectado)
+  }
+  if (redes.childElementCount) box.appendChild(redes)
+  if (acoes.childElementCount) box.appendChild(acoes)
+  if (!logins.twitch || !logins.kick) {
+    const nota = document.createElement('p')
+    nota.className = 'tw-linha tw-dim'
+    nota.textContent = T('Entre na Twitch e na Kick uma vez nesta conta. A sessão fica no seu computador.')
+    box.appendChild(nota)
+  }
   return box
 }
 
@@ -703,6 +765,91 @@ function renderAvisos() {
   }
 }
 
+let audioAlerta = null
+
+function tocarAlertaSom() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext
+    if (!Ctx) return
+    if (!audioAlerta) audioAlerta = new Ctx()
+    if (audioAlerta.state === 'suspended') audioAlerta.resume().catch(() => {})
+    const inicio = audioAlerta.currentTime + 0.02
+    const notas = [880, 660, 880]
+    notas.forEach((freq, i) => {
+      const osc = audioAlerta.createOscillator()
+      const ganho = audioAlerta.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = freq
+      const t = inicio + i * 0.18
+      ganho.gain.setValueAtTime(0.0001, t)
+      ganho.gain.exponentialRampToValueAtTime(0.22, t + 0.02)
+      ganho.gain.exponentialRampToValueAtTime(0.0001, t + 0.16)
+      osc.connect(ganho)
+      ganho.connect(audioAlerta.destination)
+      osc.start(t)
+      osc.stop(t + 0.18)
+    })
+  } catch {
+    // Sem audio disponivel, o aviso visual continua.
+  }
+}
+
+function livesAtuais() {
+  if (!appState) return []
+  return (Array.isArray(appState.lives) ? appState.lives : []).filter((l) => l && l.id)
+}
+
+function focarLivePorIndice(passo) {
+  const lives = livesAtuais()
+  if (lives.length < 2) return
+  const atual = lives.findIndex((l) => l.ativa)
+  const base = atual >= 0 ? atual : 0
+  const alvo = lives[(base + passo + lives.length) % lives.length]
+  if (alvo) api.focarLive(alvo.id)
+}
+
+function renderMenuLives() {
+  if (!menuLives) return
+  const vendo = Boolean(appState && appState.vendoLives)
+  menuLives.hidden = !vendo
+  if (!vendo) return
+  const lives = livesAtuais()
+  if (menuLivesContador) menuLivesContador.textContent = lives.length ? `(${lives.length})` : ''
+  if (menuLivesLista) {
+    menuLivesLista.textContent = ''
+    if (!lives.length) {
+      const vazio = document.createElement('p')
+      vazio.className = 'nota dim'
+      vazio.textContent = T('Nenhuma live aberta.')
+      menuLivesLista.append(vazio)
+    }
+    for (const live of lives) {
+      const item = document.createElement('button')
+      item.type = 'button'
+      item.className = 'live-item' + (live.ativa ? ' ativa' : '')
+      item.title = T('Ir para esta live')
+      item.setAttribute('aria-pressed', live.ativa ? 'true' : 'false')
+      const topo = document.createElement('span')
+      topo.className = 'live-item-topo'
+      const plataforma = document.createElement('span')
+      plataforma.className = 'live-plataforma ' + (live.plataforma === 'kick' ? 'kick' : 'twitch')
+      plataforma.textContent = live.plataforma === 'kick' ? 'Kick' : 'Twitch'
+      const canal = document.createElement('span')
+      canal.className = 'live-canal'
+      canal.textContent = live.canal || ''
+      topo.append(plataforma, canal)
+      const conta = document.createElement('span')
+      conta.className = 'live-conta'
+      conta.textContent = live.conta || ''
+      item.append(topo, conta)
+      item.addEventListener('click', () => api.focarLive(live.id))
+      menuLivesLista.append(item)
+    }
+  }
+  if (liveAnterior) liveAnterior.disabled = lives.length < 2
+  if (liveProxima) liveProxima.disabled = lives.length < 2
+}
+
 function jogosHtml() {
   listaJogos.textContent = ''
   for (const jogo of appState.jogos || []) {
@@ -728,11 +875,27 @@ function render() {
   for (const b of document.querySelectorAll('.layouts button[data-layout]')) {
     b.classList.toggle('ativo', b.dataset.layout === appState.layout)
   }
+  for (const b of document.querySelectorAll('button[data-layout-live]')) {
+    b.classList.toggle('ativo', b.dataset.layoutLive === (appState.layoutLives || 'mosaico'))
+  }
   const painelPos = ['esquerda', 'direita', 'superior', 'inferior'].includes(appState.painelPos)
     ? appState.painelPos
     : 'esquerda'
   const compacto = Boolean(appState.compacto)
-  const chaveVisual = painelPos + '|' + (compacto ? '1' : '0')
+  const minimizado = Boolean(appState.menuMinimizado)
+  if (painelMenu) painelMenu.classList.toggle('minimizado', minimizado)
+  if (restaurarMenu) {
+    restaurarMenu.textContent = painelPos === 'direita' ? '«' : '»'
+    const rotulo = T('Mostrar menu')
+    restaurarMenu.title = rotulo
+    restaurarMenu.setAttribute('aria-label', rotulo)
+  }
+  if (minimizarMenu) {
+    const rotulo = T('Minimizar menu')
+    minimizarMenu.title = rotulo
+    minimizarMenu.setAttribute('aria-label', rotulo)
+  }
+  const chaveVisual = painelPos + '|' + (compacto ? '1' : '0') + '|' + (minimizado ? '1' : '0')
   if (chaveVisual !== layoutVisualAtual) {
     layoutVisualAtual = chaveVisual
     document.body.dataset.painel = painelPos
@@ -795,9 +958,22 @@ function render() {
   }
 
   const limites = appState.alertas || {}
-  if (document.activeElement !== alertaPocoes) alertaPocoes.value = String(limites.pocoes ?? 0)
-  if (document.activeElement !== alertaBolas) alertaBolas.value = String(limites.bolas ?? 0)
+  const camposAlerta = [
+    { chave: 'pocoes', ativo: alertaPocoesAtivo, input: alertaPocoes },
+    { chave: 'bolas', ativo: alertaBolasAtivo, input: alertaBolas },
+    { chave: 'revives', ativo: alertaRevivesAtivo, input: alertaRevives },
+  ]
+  for (const campo of camposAlerta) {
+    const ativo = Boolean(limites[campo.chave + 'Ativo'])
+    if (campo.ativo && document.activeElement !== campo.ativo) campo.ativo.checked = ativo
+    if (campo.input) {
+      if (document.activeElement !== campo.input) campo.input.value = String(limites[campo.chave] ?? 0)
+      campo.input.disabled = !ativo
+    }
+  }
+  if (alertaSom && document.activeElement !== alertaSom) alertaSom.checked = limites.som !== false
   if (document.activeElement !== alertaModo) alertaModo.value = limites.modo || 'ambos'
+  renderMenuLives()
 
   const doJogo = contasDoJogo(appState.jogoSelecionado)
   contador.textContent = `${doJogo.length}/${appState.max}`
@@ -924,12 +1100,36 @@ async function iniciar() {
   for (const b of document.querySelectorAll('.layouts button[data-layout]')) {
     b.addEventListener('click', () => api.setLayout(b.dataset.layout))
   }
+  for (const b of document.querySelectorAll('button[data-layout-live]')) {
+    b.addEventListener('click', () => api.setLayoutLives(b.dataset.layoutLive))
+  }
+  if (minimizarMenu) minimizarMenu.addEventListener('click', () => api.setMenuMinimizado(true))
+  if (restaurarMenu) restaurarMenu.addEventListener('click', () => api.setMenuMinimizado(false))
+  if (liveAnterior) liveAnterior.addEventListener('click', () => focarLivePorIndice(-1))
+  if (liveProxima) liveProxima.addEventListener('click', () => focarLivePorIndice(1))
   if (seletorPainel) seletorPainel.addEventListener('change', () => api.setPainelPos(seletorPainel.value))
   if (compactoCb) compactoCb.addEventListener('change', () => api.setCompacto(compactoCb.checked))
   addConta.addEventListener('click', aoMudar)
   el('reload-all').addEventListener('click', () => api.recarregarTudo())
-  alertaPocoes.addEventListener('change', () => api.setAlertas({ pocoes: converterLimite(alertaPocoes) }))
-  alertaBolas.addEventListener('change', () => api.setAlertas({ bolas: converterLimite(alertaBolas) }))
+  const ligarAlerta = (chave, input, checkbox, padrao) => {
+    if (input) {
+      input.addEventListener('change', () => api.setAlertas({ [chave]: converterLimite(input) }))
+    }
+    if (checkbox && input) {
+      checkbox.addEventListener('change', () => {
+        const patch = { [chave + 'Ativo']: checkbox.checked }
+        if (checkbox.checked && converterLimite(input) <= 0) {
+          input.value = String(padrao)
+          patch[chave] = padrao
+        }
+        api.setAlertas(patch)
+      })
+    }
+  }
+  ligarAlerta('pocoes', alertaPocoes, alertaPocoesAtivo, 20)
+  ligarAlerta('bolas', alertaBolas, alertaBolasAtivo, 10)
+  ligarAlerta('revives', alertaRevives, alertaRevivesAtivo, 5)
+  if (alertaSom) alertaSom.addEventListener('change', () => api.setAlertas({ som: alertaSom.checked }))
   alertaModo.addEventListener('change', () => api.setAlertas({ modo: alertaModo.value }))
   el('manter-ativo').addEventListener('change', (event) => api.setManterAtivo(event.target.checked))
   if (autoLivesCb) autoLivesCb.addEventListener('change', () => api.setAutoLives(autoLivesCb.checked))
@@ -953,6 +1153,7 @@ async function iniciar() {
     render()
   })
   api.onAviso((mensagem) => adicionarAviso(mensagem))
+  api.onAlertaSom(() => tocarAlertaSom())
   api.onHistorico((pontos) => {
     historico = Array.isArray(pontos) ? pontos : []
     render()

@@ -18,12 +18,15 @@ const api = {
   setPainelPos: (modo: string) => ipcRenderer.invoke('painel:set', modo),
   setCompacto: (on: boolean) => ipcRenderer.invoke('app:compacto', on),
   setAlertas: (patch: Record<string, unknown>) => ipcRenderer.invoke('alertas:set', patch),
+  setMenuMinimizado: (on: boolean) => ipcRenderer.invoke('app:menu-minimizado', on),
   setManterAtivo: (on: boolean) => ipcRenderer.invoke('app:manter-ativo', on),
   setTwitch: (id: string, patch: { on?: boolean; canal?: string }) =>
     ipcRenderer.invoke('twitch:set', { id, ...patch }),
   loginTwitch: (id: string) => ipcRenderer.invoke('twitch:login', id),
   setAutoLives: (on: boolean) => ipcRenderer.invoke('auto-lives:set', on),
   setVerLives: (on: boolean) => ipcRenderer.invoke('lives:view', on),
+  setLayoutLives: (modo: string) => ipcRenderer.invoke('lives:layout', modo),
+  focarLive: (id: string) => ipcRenderer.invoke('lives:focar', id),
   setMainAccount: (id: string) => ipcRenderer.invoke('auto-lives:main', id),
   loginLiveWorld: (id: string, platform: string) =>
     ipcRenderer.invoke('world-lives:login', { id, platform }),
@@ -41,6 +44,8 @@ const api = {
     ipcRenderer.on('estado:atualizado', (_event, estado) => callback(estado)),
   onAviso: (callback: (mensagem: string) => void) =>
     ipcRenderer.on('app:log', (_event, mensagem) => callback(mensagem)),
+  onAlertaSom: (callback: () => void) =>
+    ipcRenderer.on('alerta:som', () => callback()),
 }
 
 contextBridge.exposeInMainWorld('idle', api)
