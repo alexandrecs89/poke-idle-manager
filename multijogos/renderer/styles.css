@@ -509,8 +509,43 @@ body {
   font-size: 12px;
 }
 
+.atualizacao {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--primario-borda);
+  border-radius: calc(var(--raio) + 1px);
+  background: var(--card-2);
+}
+
+.atualizacao[hidden] {
+  display: none;
+}
+
+.atualizacao-texto {
+  margin: 0 0 8px;
+  color: var(--texto);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.atualizacao button {
+  width: 100%;
+}
+
+.atualizacao.pronto {
+  border-color: var(--ok);
+}
+
+.atualizacao.erro {
+  border-color: var(--erro);
+}
+
 .bloco {
   margin-top: 14px;
+}
+
+.bloco[hidden] {
+  display: none;
 }
 
 .bloco h2 {

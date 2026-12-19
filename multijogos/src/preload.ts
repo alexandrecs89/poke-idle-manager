@@ -43,6 +43,12 @@ const api = {
   setOverlay: (open: boolean) => ipcRenderer.invoke('app:overlay', open),
   mellowtelStatus: () => ipcRenderer.invoke('mellowtel:status'),
   toggleSupport: () => ipcRenderer.invoke('mellowtel:toggleSupport'),
+  estadoAtualizacao: () => ipcRenderer.invoke('atualizacao:estado'),
+  verificarAtualizacao: () => ipcRenderer.invoke('atualizacao:verificar'),
+  baixarAtualizacao: () => ipcRenderer.invoke('atualizacao:baixar'),
+  instalarAtualizacao: () => ipcRenderer.invoke('atualizacao:instalar'),
+  onAtualizacao: (callback: (estado: unknown) => void) =>
+    ipcRenderer.on('atualizacao:estado', (_event, estado) => callback(estado)),
   onHistorico: (callback: (pontos: unknown) => void) =>
     ipcRenderer.on('historico:atualizado', (_event, pontos) => callback(pontos)),
   sair: () => ipcRenderer.invoke('app:sair'),

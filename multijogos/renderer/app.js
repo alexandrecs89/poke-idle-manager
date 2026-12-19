@@ -48,6 +48,8 @@ function T(texto, ...args) {
 }
 
 const el = (id) => document.getElementById(id)
+const nomeAppEl = el('app-nome')
+const blocoJogos = el('bloco-jogos')
 const listaJogos = el('jogos')
 const listaContas = el('contas')
 const contador = el('contador')
@@ -100,12 +102,18 @@ const parceiroGrupo = el('parceiro-grupo')
 const parceiroNome = el('parceiro-nome')
 const parceiroTexto = el('parceiro-texto')
 const parceiroVisitar = el('parceiro-visitar')
+const atualizacaoBox = el('atualizacao')
+const atualizacaoTexto = el('atualizacao-texto')
+const atualizacaoAcao = el('atualizacao-acao')
+const verificarAtualizacaoBtn = el('verificar-atualizacao')
 let layoutVisualAtual = ''
 
 let appState = null
 let pointerDown = false
 let pendingRender = false
 let historico = []
+let atualizacaoEstado = null
+const ATUALIZACAO_CHECK_KEY = 'idle:update-check'
 
 const TEMA_CHAVE = 'idle:tema'
 const TEMA_VERSAO_CHAVE = 'idle:tema-versao'
@@ -1031,8 +1039,13 @@ function renderMenuLives() {
 }
 
 function jogosHtml() {
+  const jogos = appState.jogos || []
+  const mostrar = jogos.length > 1
+  // Com um jogo so, a edicao nao mostra o seletor nem cria os botoes.
+  blocoJogos.hidden = !mostrar
   listaJogos.textContent = ''
-  for (const jogo of appState.jogos || []) {
+  if (!mostrar) return
+  for (const jogo of jogos) {
     const b = document.createElement('button')
     b.type = 'button'
     b.textContent = jogo.nome
@@ -1049,6 +1062,10 @@ function render() {
     return
   }
   if (!appState) return
+  if (appState.nomeApp && document.title !== appState.nomeApp) {
+    document.title = appState.nomeApp
+    if (nomeAppEl) nomeAppEl.textContent = appState.nomeApp
+  }
   jogosHtml()
   renderParceiros()
 
@@ -1184,6 +1201,7 @@ function render() {
   doJogo.forEach((conta, indice) => {
     listaContas.append(renderCard(conta, indice, doJogo.length))
   })
+  renderAtualizacao()
   renderAvisos()
 }
 
@@ -1257,6 +1275,105 @@ function trocarTema(tema) {
     // sem armazenamento: vale so nesta sessao
   }
   informarPerfilUso()
+}
+
+// ---------- atualizacao automatica ----------
+
+function renderAtualizacao() {
+  if (!atualizacaoBox) return
+  const st = atualizacaoEstado || { fase: 'ociosa' }
+  atualizacaoBox.hidden = st.fase === 'ociosa'
+  atualizacaoBox.classList.toggle('pronto', st.fase === 'pronto')
+  atualizacaoBox.classList.toggle('erro', st.fase === 'erro')
+  if (atualizacaoBox.hidden) return
+  const versao = st.versao || ''
+  if (st.fase === 'disponivel') {
+    atualizacaoTexto.textContent = T('Versão {0} disponível.', versao)
+    atualizacaoAcao.textContent = T('Atualizar agora')
+    atualizacaoAcao.disabled = false
+  } else if (st.fase === 'baixando') {
+    const pct = Math.max(0, Math.min(100, Number(st.percentual) || 0))
+    atualizacaoTexto.textContent = pct > 0
+      ? T('Baixando atualização... {0}%', pct)
+      : T('Baixando atualização...')
+    atualizacaoAcao.textContent = T('Baixando...')
+    atualizacaoAcao.disabled = true
+  } else if (st.fase === 'pronto') {
+    atualizacaoTexto.textContent = T(
+      'Versão {0} pronta. Reinicie para carregar a nova versão.',
+      versao,
+    )
+    atualizacaoAcao.textContent = T('Reiniciar e atualizar')
+    atualizacaoAcao.disabled = false
+  } else if (st.fase === 'instalando') {
+    atualizacaoTexto.textContent = T('Reiniciando para atualizar...')
+    atualizacaoAcao.textContent = T('Reiniciando...')
+    atualizacaoAcao.disabled = true
+  } else if (st.fase === 'erro') {
+    atualizacaoTexto.textContent = T('Falha na atualização: {0}', st.erro || '')
+    atualizacaoAcao.textContent = T('Tentar novamente')
+    atualizacaoAcao.disabled = false
+  }
+}
+
+function aplicarEstadoAtualizacao(novo) {
+  if (!novo || typeof novo !== 'object') return
+  atualizacaoEstado = novo
+  renderAtualizacao()
+}
+
+async function verificarAtualizacaoApp(manual) {
+  let ultima = 0
+  try {
+    ultima = Number(localStorage.getItem(ATUALIZACAO_CHECK_KEY) || 0)
+  } catch {
+    // Sem armazenamento: verifica sempre.
+  }
+  if (!manual && Date.now() - ultima < 24 * 60 * 60_000) return
+  const r = await api.verificarAtualizacao()
+  try {
+    if (r && r.ok) localStorage.setItem(ATUALIZACAO_CHECK_KEY, String(Date.now()))
+  } catch {
+    // Sem armazenamento: segue sem salvar o horario.
+  }
+  if (!r || !r.ok) {
+    if (manual) {
+      adicionarAviso(
+        T('Não foi possível verificar a atualização: {0}', r && r.erro ? r.erro : ''),
+      )
+    }
+    return
+  }
+  if (manual) {
+    if (r.disponivel) adicionarAviso(T('Versão {0} disponível.', r.versao))
+    else adicionarAviso(T('Você está na versão mais recente.'))
+  }
+}
+
+function ligarAtualizacao() {
+  api.onAtualizacao((novo) => aplicarEstadoAtualizacao(novo))
+  if (atualizacaoAcao) {
+    atualizacaoAcao.addEventListener('click', async () => {
+      const st = atualizacaoEstado || {}
+      if (st.fase === 'disponivel' || st.fase === 'erro') {
+        const r = await api.baixarAtualizacao()
+        if (!r || !r.ok) {
+          adicionarAviso(T('Falha na atualização: {0}', (r && r.erro) || ''))
+        }
+      } else if (st.fase === 'pronto') {
+        atualizacaoAcao.disabled = true
+        const r = await api.instalarAtualizacao()
+        if (!r || !r.ok) {
+          atualizacaoAcao.disabled = false
+          renderAtualizacao()
+          adicionarAviso(T('Não foi possível iniciar a atualização.'))
+        }
+      }
+    })
+  }
+  if (verificarAtualizacaoBtn) {
+    verificarAtualizacaoBtn.addEventListener('click', () => void verificarAtualizacaoApp(true))
+  }
 }
 
 // ---------- dados: CSV e backup ----------
@@ -1427,6 +1544,7 @@ async function iniciar() {
     })
   }
   ligarDados()
+  ligarAtualizacao()
 
   if (window.IDLE_I18N) {
     window.IDLE_I18N.onChange(() => {
@@ -1460,6 +1578,14 @@ async function iniciar() {
   appState = await api.getEstado()
   render()
   informarPerfilUso()
+  try {
+    const st = await api.estadoAtualizacao()
+    if (st) aplicarEstadoAtualizacao(st)
+  } catch {
+    // Sem estado de atualizacao salvo: segue para a verificacao normal.
+  }
+  void verificarAtualizacaoApp(false)
+  setInterval(() => void verificarAtualizacaoApp(false), 60 * 60_000)
 }
 
 void iniciar()

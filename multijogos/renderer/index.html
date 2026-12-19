@@ -6,7 +6,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; style-src 'self'; script-src 'self'"
     />
-    <title>Idle Multi</title>
+    <title>Poke Idle Manager</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -42,7 +42,7 @@
       <button type="button" id="restaurar-menu" class="menu-botao" title="Mostrar menu" aria-label="Mostrar menu">»</button>
       <header class="topo">
         <div class="topo-linha">
-          <h1>Idle Multi</h1>
+          <h1 id="app-nome">Poke Idle Manager</h1>
           <div class="topo-acoes">
             <button type="button" id="minimizar-menu" class="menu-botao" title="Minimizar menu" aria-label="Minimizar menu">«</button>
             <button type="button" id="idioma" class="idioma" title="Mudar para inglês" aria-label="Mudar para inglês">EN</button>
@@ -51,7 +51,12 @@
         <p>Um programa para varios jogos idle.</p>
       </header>
 
-      <section class="bloco">
+      <div class="atualizacao" id="atualizacao" role="status" aria-live="polite" hidden>
+        <p class="atualizacao-texto" id="atualizacao-texto"></p>
+        <button type="button" id="atualizacao-acao" class="primary">Atualizar agora</button>
+      </div>
+
+      <section class="bloco" id="bloco-jogos">
         <h2>Jogos</h2>
         <div id="jogos" class="lista-jogos"></div>
       </section>
@@ -196,6 +201,7 @@
           <button type="button" id="export-history" title="Exportar histórico (CSV)">Exportar histórico</button>
           <button type="button" id="backup-export" title="Exportar configuração (contas e ajustes)">Exportar backup</button>
           <button type="button" id="backup-import" title="Importar configuração (contas e ajustes)">Importar backup</button>
+          <button type="button" id="verificar-atualizacao" title="Verificar atualização">Verificar atualização</button>
         </div>
       </section>
 

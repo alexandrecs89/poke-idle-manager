@@ -1,6 +1,6 @@
 {
   "name": "poke-idle-multijogos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "author": "Poke Idle Manager",
   "license": "GPL-3.0-only",
@@ -9,13 +9,16 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && electron .",
-    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-boosts.js && node scripts/test-parceiros.js && node scripts/test-alertas.js && node scripts/test-lives-layout.js && node scripts/test-leitor.js",
+    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-boosts.js && node scripts/test-parceiros.js && node scripts/test-alertas.js && node scripts/test-lives-layout.js && node scripts/test-leitor.js && node scripts/test-migracao.js && node scripts/test-atualizacao.js",
     "icon": "node scripts/make-icon.js",
-    "dist": "npm run build && npm run icon && electron-builder --win nsis portable"
+    "dist": "npm run dist:principal",
+    "dist:principal": "node scripts/dist-edicao.js principal",
+    "dist:piw": "node scripts/dist-edicao.js piw",
+    "dist:pio": "node scripts/dist-edicao.js pio"
   },
   "build": {
-    "appId": "online.idleworld.idlemulti",
-    "productName": "Idle Multi",
+    "appId": "online.idleworld.pokeidlemanager",
+    "productName": "Poke Idle Manager",
     "electronVersion": "45.7.0",
     "directories": {
       "output": "release"
@@ -50,7 +53,7 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Idle Multi"
+      "shortcutName": "Poke Idle Manager"
     }
   },
   "devDependencies": {

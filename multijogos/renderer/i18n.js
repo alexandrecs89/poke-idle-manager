@@ -444,6 +444,33 @@
     'Apoio ativado.': ['Support enabled.', 'Apoyo activado.'],
     'Apoio desativado.': ['Support disabled.', 'Apoyo desactivado.'],
     'Não consegui mudar o apoio.': ['Could not change support.', 'No pude cambiar el apoyo.'],
+    'Atualizar agora': ['Update now', 'Actualizar ahora'],
+    'Verificar atualização': ['Check for updates', 'Buscar actualización'],
+    'Versão {0} disponível.': ['Version {0} available.', 'Versión {0} disponible.'],
+    'Baixando atualização...': ['Downloading update...', 'Descargando actualización...'],
+    'Baixando atualização... {0}%': ['Downloading update... {0}%', 'Descargando actualización... {0}%'],
+    'Baixando...': ['Downloading...', 'Descargando...'],
+    'Versão {0} pronta. Reinicie para carregar a nova versão.': [
+      'Version {0} is ready. Restart to load the new version.',
+      'Versión {0} lista. Reinicia para cargar la nueva versión.',
+    ],
+    'Reiniciar e atualizar': ['Restart and update', 'Reiniciar y actualizar'],
+    'Reiniciando para atualizar...': ['Restarting to update...', 'Reiniciando para actualizar...'],
+    'Reiniciando...': ['Restarting...', 'Reiniciando...'],
+    'Falha na atualização: {0}': ['Update failed: {0}', 'Error al actualizar: {0}'],
+    'Tentar novamente': ['Try again', 'Intentar de nuevo'],
+    'Não foi possível verificar a atualização: {0}': [
+      'Could not check for updates: {0}',
+      'No se pudo buscar la actualización: {0}',
+    ],
+    'Você está na versão mais recente.': [
+      'You are on the latest version.',
+      'Estás en la última versión.',
+    ],
+    'Não foi possível iniciar a atualização.': [
+      'Could not start the update.',
+      'No se pudo iniciar la actualización.',
+    ],
   }
 
   let idioma = 'pt'
