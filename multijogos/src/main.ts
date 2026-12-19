@@ -2238,6 +2238,21 @@ function sairApp(): void {
   app.quit()
 }
 
+function iconeApp(): string | undefined {
+  const candidatos = [
+    path.join(app.getAppPath(), 'src', 'assets', 'icon.png'),
+    path.join(__dirname, '..', 'src', 'assets', 'icon.png'),
+  ]
+  for (const arquivo of candidatos) {
+    try {
+      if (fs.existsSync(arquivo)) return arquivo
+    } catch {
+      // Tenta o proximo caminho.
+    }
+  }
+  return undefined
+}
+
 function criarJanela(): void {
   win = new BrowserWindow({
     width: 1400,
@@ -2247,6 +2262,7 @@ function criarJanela(): void {
     show: false,
     backgroundColor: '#14161c',
     title: 'Idle Multi',
+    icon: iconeApp(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

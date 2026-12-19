@@ -53,7 +53,7 @@ Os testes rodam sem servidor externo:
 npm --prefix multijogos run dist
 ```
 
-O `electron-builder` gera um instalador NSIS e uma versao portatil em `multijogos/release/`.
+O `electron-builder` gera um instalador NSIS e uma versao portatil em `multijogos/release/`. O icone do app vem de `build/icon.ico` e `src/assets/`. Para gerar os icones de novo, use `npm --prefix multijogos run icon`.
 
 ## Dados e privacidade
 
