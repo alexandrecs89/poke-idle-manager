@@ -25,7 +25,8 @@
       "renderer/**/*",
       "src/assets/tray.png",
       "src/assets/icon.png",
-      "package.json"
+      "package.json",
+      ".env"
     ],
     "win": {
       "icon": "build/icon.ico",
@@ -58,5 +59,8 @@
     "electron-builder": "^26.18.0",
     "sharp": "^0.35.6",
     "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "mellowtel-electron": "^700.0.37"
   }
 }

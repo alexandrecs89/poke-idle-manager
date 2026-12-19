@@ -394,6 +394,48 @@
       'Automatic lives on. Open the game on this account so the app opens the official lives.',
       'Directos automáticos activados. Abre el juego en esta cuenta para que la app abra los directos oficiales.',
     ],
+    'Ligado. A conta principal do Poke Idle World abre até 5 lives oficiais ao vivo com bônus e troca quando a live cair. O cast é iniciado em todas as contas do Poke Idle World.': [
+      'On. The main Poke Idle World account opens up to 5 official live streams with bonus and switches when a live ends. Cast is started on all Poke Idle World accounts.',
+      'Activado. La cuenta principal de Poke Idle World abre hasta 5 directos oficiales en vivo con bono y cambia cuando el directo cae. El cast se inicia en todas las cuentas de Poke Idle World.',
+    ],
+    'Ligado. A conta principal abre até 2 lives oficiais ao vivo com pontos e troca quando a live cair. Abra o painel "Bônus Twitch" no jogo para o app ler os canais.': [
+      'On. The main account opens up to 2 official live streams with points and switches when a live ends. Open the "Twitch Bonus" panel in the game so the app can read the channels.',
+      'Activado. La cuenta principal abre hasta 2 directos oficiales en vivo con puntos y cambia cuando el directo cae. Abre el panel "Bono Twitch" en el juego para que la app lea los canales.',
+    ],
+    // Alertas: tipos, colapsavel, avisos e apoio
+    'Painel, Avisos, Som': ['Panel, Notices, Sound', 'Panel, Avisos, Sonido'],
+    'Escolher os tipos de alerta': ['Choose alert types', 'Elegir los tipos de alerta'],
+    'Tipos de alerta': ['Alert types', 'Tipos de alerta'],
+    Som: ['Sound', 'Sonido'],
+    Nenhum: ['None', 'Ninguno'],
+    'Recolher alertas': ['Collapse alerts', 'Contraer alertas'],
+    'Expandir alertas': ['Expand alerts', 'Expandir alertas'],
+    Limpar: ['Clear', 'Limpiar'],
+    'Limpar avisos': ['Clear notices', 'Limpiar avisos'],
+    'Ativar apoio': ['Enable support', 'Activar apoyo'],
+    'Saiba mais': ['Learn more', 'Saber más'],
+    'Apoio opcional': ['Optional support', 'Apoyo opcional'],
+    'Ativar ou desativar o apoio via compartilhamento de banda': [
+      'Turn bandwidth sharing support on or off',
+      'Activar o desactivar el apoyo mediante compartición de banda',
+    ],
+    'Apoio indisponível neste momento': [
+      'Support unavailable right now',
+      'Apoyo no disponible en este momento',
+    ],
+    'O app usa um pouco da sua internet que está sem uso, com o serviço Mellowtel. Isso gera uma receita pequena para o projeto. Nada é compartilhado sem você ligar. Você desliga quando quiser neste mesmo botão.': [
+      'The app uses a little of your unused internet through the Mellowtel service. This generates a small revenue for the project. Nothing is shared unless you turn it on. You can turn it off anytime with this same switch.',
+      'La app usa un poco de tu internet sin usar mediante el servicio Mellowtel. Esto genera un pequeño ingreso para el proyecto. No se comparte nada si no lo activas. Puedes desactivarlo cuando quieras con este mismo botón.',
+    ],
+    'Termos e privacidade do apoio:': [
+      'Support terms and privacy:',
+      'Términos y privacidad del apoyo:',
+    ],
+    Termos: ['Terms', 'Términos'],
+    Privacidade: ['Privacy', 'Privacidad'],
+    'Apoio ativado.': ['Support enabled.', 'Apoyo activado.'],
+    'Apoio desativado.': ['Support disabled.', 'Apoyo desactivado.'],
+    'Não consegui mudar o apoio.': ['Could not change support.', 'No pude cambiar el apoyo.'],
   }
 
   let idioma = 'pt'

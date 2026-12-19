@@ -12,8 +12,11 @@ export interface AlertasConfig {
   pocoesAtivo: boolean
   bolasAtivo: boolean
   revivesAtivo: boolean
+  // Tipos de aviso escolhidos no menu: cartao do painel, lista de avisos
+  // (e notificacao do sistema) e som.
+  painel: boolean
+  avisos: boolean
   som: boolean
-  modo: ModoAlerta
 }
 
 export interface EstadoAlertas {
@@ -33,6 +36,11 @@ export interface ResultadoAlertas {
   disparados: AlertaDisparado[]
 }
 
+export interface OpcoesAlertas {
+  // Poke Idle World nao tem sistema de revives.
+  revives?: boolean
+}
+
 export const ALERTAS_PADRAO: AlertasConfig = {
   pocoes: 20,
   bolas: 10,
@@ -40,8 +48,9 @@ export const ALERTAS_PADRAO: AlertasConfig = {
   pocoesAtivo: true,
   bolasAtivo: true,
   revivesAtivo: true,
+  painel: true,
+  avisos: true,
   som: true,
-  modo: 'ambos',
 }
 
 export function estadoAlertasInicial(): EstadoAlertas {
@@ -55,6 +64,7 @@ function limite(valor: unknown, padrao: number): number {
 
 // Le o estado salvo e completa os campos novos sem perder os antigos.
 // Nos dados antigos, sem o campo "Ativo", o alerta vale quando o limite > 0.
+// O antigo "modo" (painel/notificacao/ambos) vira os campos painel/avisos.
 export function normalizarAlertas(valor: unknown): AlertasConfig {
   const a = valor && typeof valor === 'object' ? (valor as Record<string, unknown>) : {}
   const pocoes = limite(a.pocoes, ALERTAS_PADRAO.pocoes)
@@ -65,6 +75,10 @@ export function normalizarAlertas(valor: unknown): AlertasConfig {
     if (temValorAntigo) return n > 0
     return padrao
   }
+  const modoAntigo =
+    a.modo === 'painel' || a.modo === 'notificacao' || a.modo === 'ambos' ? a.modo : null
+  const painelPadrao = modoAntigo ? modoAntigo !== 'notificacao' : ALERTAS_PADRAO.painel
+  const avisosPadrao = modoAntigo ? modoAntigo !== 'painel' : ALERTAS_PADRAO.avisos
   return {
     pocoes,
     bolas,
@@ -72,11 +86,9 @@ export function normalizarAlertas(valor: unknown): AlertasConfig {
     pocoesAtivo: ativo('pocoesAtivo', pocoes, a.pocoes !== undefined, ALERTAS_PADRAO.pocoesAtivo),
     bolasAtivo: ativo('bolasAtivo', bolas, a.bolas !== undefined, ALERTAS_PADRAO.bolasAtivo),
     revivesAtivo: ativo('revivesAtivo', revives, a.revives !== undefined, ALERTAS_PADRAO.revivesAtivo),
+    painel: typeof a.painel === 'boolean' ? a.painel : painelPadrao,
+    avisos: typeof a.avisos === 'boolean' ? a.avisos : avisosPadrao,
     som: a.som !== false,
-    modo:
-      a.modo === 'painel' || a.modo === 'notificacao' || a.modo === 'ambos'
-        ? a.modo
-        : ALERTAS_PADRAO.modo,
   }
 }
 
@@ -92,11 +104,14 @@ export function avaliarAlertas(
   hud: Partial<HudJogo> | null | undefined,
   config: AlertasConfig,
   anterior?: EstadoAlertas | null,
+  opcoes?: OpcoesAlertas,
 ): ResultadoAlertas {
   const base = anterior || estadoAlertasInicial()
   const estado: EstadoAlertas = { ...base }
   const disparados: AlertaDisparado[] = []
-  const chaves: ChaveAlerta[] = ['pocoes', 'bolas', 'revives']
+  const chaves: ChaveAlerta[] =
+    opcoes && opcoes.revives === false ? ['pocoes', 'bolas'] : ['pocoes', 'bolas', 'revives']
+  if (opcoes && opcoes.revives === false) estado.revives = false
   for (const chave of chaves) {
     const ativo =
       chave === 'pocoes'

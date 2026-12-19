@@ -59,8 +59,17 @@ const alertaRevives = el('alerta-revives')
 const alertaPocoesAtivo = el('alerta-pocoes-ativo')
 const alertaBolasAtivo = el('alerta-bolas-ativo')
 const alertaRevivesAtivo = el('alerta-revives-ativo')
-const alertaSom = el('alerta-som')
-const alertaModo = el('alerta-modo')
+const alertaRevivesItem = el('alerta-revives-item')
+const alertaTipoPainel = el('alerta-tipo-painel')
+const alertaTipoAvisos = el('alerta-tipo-avisos')
+const alertaTipoSom = el('alerta-tipo-som')
+const alertaTipos = el('alerta-tipos')
+const alertaTiposBtn = el('alerta-tipos-btn')
+const alertaTiposMenu = el('alerta-tipos-menu')
+const alertaTiposResumo = el('alerta-tipos-resumo')
+const alertasToggle = el('alertas-toggle')
+const alertasConteudo = el('alertas-conteudo')
+const limparAvisosBtn = el('limpar-avisos')
 const avisosBox = el('avisos')
 const painelMenu = el('painel')
 const minimizarMenu = el('minimizar-menu')
@@ -78,6 +87,12 @@ const autoLivesMain = el('auto-lives-main')
 const autoLivesNota = el('auto-lives-nota')
 const verLivesBtn = el('ver-lives')
 const barraParceiro = el('barra-parceiro')
+const parceiroArea = el('parceiro-area')
+const apoioToggle = el('apoio-toggle')
+const apoioSwitch = el('apoio-switch')
+const apoioMaisWrap = el('apoio-mais-wrap')
+const apoioMais = el('apoio-mais')
+const apoioPop = el('apoio-pop')
 const parceiroSelo = el('parceiro-selo')
 const parceiroGrupo = el('parceiro-grupo')
 const parceiroNome = el('parceiro-nome')
@@ -312,6 +327,7 @@ function renderCard(conta, indice, total) {
     if (conta.jogoId === 'pokeidle-io') card.appendChild(blocoTwitch(conta, hud, extras))
 
     const limites = appState.alertas || {}
+    const temRevives = conta.jogoId !== 'pokeidle-world'
     const baixos = []
     const abaixoDoLimite = (chave, valor) =>
       Boolean(limites[chave + 'Ativo']) &&
@@ -324,10 +340,10 @@ function renderCard(conta, indice, total) {
     if (abaixoDoLimite('bolas', hud.bolas)) {
       baixos.push(T('{0} bolas', num(hud.bolas)))
     }
-    if (abaixoDoLimite('revives', hud.revives)) {
+    if (temRevives && abaixoDoLimite('revives', hud.revives)) {
       baixos.push(T('{0} revives', num(hud.revives)))
     }
-    if (baixos.length) {
+    if (limites.painel !== false && baixos.length) {
       const aviso = document.createElement('div')
       aviso.className = 'card-aviso'
       aviso.textContent = '⚠ ' + T('Acabando: {0}', baixos.join(' · '))
@@ -689,10 +705,10 @@ function mostrarParceiro(animar) {
   if (!barraParceiro) return
   const p = parceirosAtuais[parceiroIndice]
   if (!p) {
-    barraParceiro.hidden = true
+    if (parceiroArea) parceiroArea.hidden = true
     return
   }
-  barraParceiro.hidden = false
+  if (parceiroArea) parceiroArea.hidden = false
   barraParceiro.setAttribute('aria-label', T('Parceiro') + ': ' + p.nome)
   if (parceiroSelo) parceiroSelo.textContent = T('Parceiro')
   if (parceiroGrupo) {
@@ -730,7 +746,7 @@ function renderParceiros() {
   if (!lista.length) {
     if (parceiroTimer) clearTimeout(parceiroTimer)
     parceiroTimer = null
-    barraParceiro.hidden = true
+    if (parceiroArea) parceiroArea.hidden = true
     return
   }
   const atual = linkAtual ? lista.findIndex((p) => p.link === linkAtual) : 0
@@ -739,15 +755,129 @@ function renderParceiros() {
   agendarTrocaParceiro()
 }
 
+// Apoio via compartilhamento de banda (Mellowtel): switch na barra superior.
+function pintarApoio(info) {
+  const disponivel = Boolean(info && info.available)
+  if (apoioToggle) {
+    apoioToggle.disabled = !disponivel
+    apoioToggle.checked = Boolean(info && info.optIn)
+  }
+  if (apoioSwitch) {
+    apoioSwitch.title = T(
+      disponivel
+        ? 'Ativar ou desativar o apoio via compartilhamento de banda'
+        : 'Apoio indisponível neste momento',
+    )
+  }
+}
+
+function atualizarApoio() {
+  if (!apoioToggle || typeof api.mellowtelStatus !== 'function') return
+  api.mellowtelStatus().then(pintarApoio).catch(() => pintarApoio(null))
+}
+
+let apoioPopFixado = false
+function fecharPopApoio() {
+  apoioPopFixado = false
+  if (apoioPop) apoioPop.hidden = true
+  if (apoioMais) apoioMais.setAttribute('aria-expanded', 'false')
+  if (typeof api.setOverlay === 'function') api.setOverlay(false)
+}
+
+function ligarApoio() {
+  if (apoioToggle) {
+    apoioToggle.addEventListener('change', async () => {
+      apoioToggle.disabled = true
+      const result = await api.toggleSupport().catch(() => null)
+      if (!result || result.ok === false) {
+        adicionarAviso((result && result.error) || 'Não consegui mudar o apoio.')
+        atualizarApoio()
+        return
+      }
+      const optIn = Boolean(result.optIn)
+      apoioToggle.checked = optIn
+      apoioToggle.disabled = false
+      adicionarAviso(optIn ? 'Apoio ativado.' : 'Apoio desativado.')
+    })
+    atualizarApoio()
+  }
+  if (!apoioMaisWrap || !apoioMais || !apoioPop) return
+  const mostrar = () => {
+    apoioPop.hidden = false
+    apoioMais.setAttribute('aria-expanded', 'true')
+    if (typeof api.setOverlay === 'function') api.setOverlay(true)
+  }
+  const esconder = () => {
+    if (apoioPopFixado) return
+    apoioPop.hidden = true
+    apoioMais.setAttribute('aria-expanded', 'false')
+    if (typeof api.setOverlay === 'function') api.setOverlay(false)
+  }
+  apoioMaisWrap.addEventListener('mouseenter', mostrar)
+  apoioMaisWrap.addEventListener('mouseleave', esconder)
+  apoioMaisWrap.addEventListener('focusin', mostrar)
+  apoioMaisWrap.addEventListener('focusout', esconder)
+  apoioMais.addEventListener('click', (evento) => {
+    evento.stopPropagation()
+    if (!apoioPop.hidden && apoioPopFixado) {
+      fecharPopApoio()
+      return
+    }
+    apoioPopFixado = true
+    mostrar()
+  })
+  document.addEventListener('click', (evento) => {
+    if (apoioPopFixado && !apoioMaisWrap.contains(evento.target)) fecharPopApoio()
+  })
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && !apoioPop.hidden) fecharPopApoio()
+  })
+  for (const link of apoioPop.querySelectorAll('.apoio-link')) {
+    link.addEventListener('click', (evento) => {
+      evento.preventDefault()
+      const url = link.dataset.url
+      if (url && typeof api.abrirExterno === 'function') api.abrirExterno(url)
+    })
+  }
+}
+
+const ALERTAS_ABERTO_CHAVE = 'idle:alertas-aberto'
+let alertasAberto = true
+try {
+  alertasAberto = localStorage.getItem(ALERTAS_ABERTO_CHAVE) !== '0'
+} catch {
+  // sem armazenamento: comeca aberto
+}
+
+function aplicarAlertasAberto() {
+  if (alertasConteudo) alertasConteudo.hidden = !alertasAberto
+  if (alertasToggle) {
+    alertasToggle.textContent = alertasAberto ? '−' : '+'
+    alertasToggle.setAttribute('aria-expanded', alertasAberto ? 'true' : 'false')
+    const rotulo = T(alertasAberto ? 'Recolher alertas' : 'Expandir alertas')
+    alertasToggle.title = rotulo
+    alertasToggle.setAttribute('aria-label', rotulo)
+  }
+}
+
+let avisoSeq = 0
 const avisoLista = []
 function adicionarAviso(textoAviso, ...args) {
-  avisoLista.push({ texto: textoAviso, args })
+  avisoSeq += 1
+  avisoLista.push({ id: avisoSeq, texto: textoAviso, args, em: Date.now() })
   while (avisoLista.length > 8) avisoLista.shift()
   renderAvisos()
 }
 
+function horaDoAviso(ms) {
+  const d = new Date(ms)
+  const dois = (n) => String(n).padStart(2, '0')
+  return `${dois(d.getHours())}:${dois(d.getMinutes())}:${dois(d.getSeconds())}`
+}
+
 function renderAvisos() {
   if (!avisosBox) return
+  if (limparAvisosBtn) limparAvisosBtn.disabled = !avisoLista.length
   if (!avisoLista.length) {
     avisosBox.textContent = ''
     const p = document.createElement('p')
@@ -760,7 +890,14 @@ function renderAvisos() {
   for (const item of avisoLista) {
     const div = document.createElement('div')
     div.className = 'aviso-item'
-    div.textContent = T(item.texto, ...(item.args || []))
+    const hora = document.createElement('span')
+    hora.className = 'aviso-hora'
+    hora.textContent = horaDoAviso(item.em)
+    hora.title = new Date(item.em).toLocaleString()
+    const texto = document.createElement('span')
+    texto.className = 'aviso-texto'
+    texto.textContent = T(item.texto, ...(item.args || []))
+    div.append(hora, texto)
     avisosBox.append(div)
   }
 }
@@ -937,11 +1074,11 @@ function render() {
       autoLivesNota.textContent = T('Ligado. Escolha a conta principal.')
     } else if (jogoSel === 'pokeidle-world') {
       autoLivesNota.textContent = T(
-        'Ligado. A conta principal do Poke Idle World abre até 5 lives oficiais ao vivo com bônus e troca quando a live cair.',
+        'Ligado. A conta principal do Poke Idle World abre até 5 lives oficiais ao vivo com bônus e troca quando a live cair. O cast é iniciado em todas as contas do Poke Idle World.',
       )
     } else {
       autoLivesNota.textContent = T(
-        'Ligado. A conta principal abre até 5 lives oficiais ao vivo com pontos e troca quando a live cair. Abra o painel "Bônus Twitch" no jogo para o app ler os canais.',
+        'Ligado. A conta principal abre até 2 lives oficiais ao vivo com pontos e troca quando a live cair. Abra o painel "Bônus Twitch" no jogo para o app ler os canais.',
       )
     }
   }
@@ -957,6 +1094,8 @@ function render() {
     verLivesBtn.disabled = !vendo && !appState.livesAbertas
   }
 
+  const temRevives = appState.jogoSelecionado !== 'pokeidle-world'
+  if (alertaRevivesItem) alertaRevivesItem.hidden = !temRevives
   const limites = appState.alertas || {}
   const camposAlerta = [
     { chave: 'pocoes', ativo: alertaPocoesAtivo, input: alertaPocoes },
@@ -971,8 +1110,18 @@ function render() {
       campo.input.disabled = !ativo
     }
   }
-  if (alertaSom && document.activeElement !== alertaSom) alertaSom.checked = limites.som !== false
-  if (document.activeElement !== alertaModo) alertaModo.value = limites.modo || 'ambos'
+  const painelAtivo = limites.painel !== false
+  const avisosAtivo = limites.avisos !== false
+  const somAtivo = limites.som !== false
+  if (alertaTipoPainel && document.activeElement !== alertaTipoPainel) alertaTipoPainel.checked = painelAtivo
+  if (alertaTipoAvisos && document.activeElement !== alertaTipoAvisos) alertaTipoAvisos.checked = avisosAtivo
+  if (alertaTipoSom && document.activeElement !== alertaTipoSom) alertaTipoSom.checked = somAtivo
+  const escolhidos = []
+  if (painelAtivo) escolhidos.push(T('Painel'))
+  if (avisosAtivo) escolhidos.push(T('Avisos'))
+  if (somAtivo) escolhidos.push(T('Som'))
+  if (alertaTiposResumo) alertaTiposResumo.textContent = escolhidos.length ? escolhidos.join(', ') : T('Nenhum')
+  aplicarAlertasAberto()
   renderMenuLives()
 
   const doJogo = contasDoJogo(appState.jogoSelecionado)
@@ -1129,8 +1278,66 @@ async function iniciar() {
   ligarAlerta('pocoes', alertaPocoes, alertaPocoesAtivo, 20)
   ligarAlerta('bolas', alertaBolas, alertaBolasAtivo, 10)
   ligarAlerta('revives', alertaRevives, alertaRevivesAtivo, 5)
-  if (alertaSom) alertaSom.addEventListener('change', () => api.setAlertas({ som: alertaSom.checked }))
-  alertaModo.addEventListener('change', () => api.setAlertas({ modo: alertaModo.value }))
+  for (const [controle, chave] of [
+    [alertaTipoPainel, 'painel'],
+    [alertaTipoAvisos, 'avisos'],
+    [alertaTipoSom, 'som'],
+  ]) {
+    if (controle) {
+      controle.addEventListener('change', () => api.setAlertas({ [chave]: controle.checked }))
+    }
+  }
+  if (alertasToggle) {
+    alertasToggle.addEventListener('click', () => {
+      alertasAberto = !alertasAberto
+      try {
+        localStorage.setItem(ALERTAS_ABERTO_CHAVE, alertasAberto ? '1' : '0')
+      } catch {
+        // sem armazenamento: vale so nesta sessao
+      }
+      aplicarAlertasAberto()
+    })
+  }
+  if (alertaTiposBtn && alertaTiposMenu) {
+    alertaTiposBtn.addEventListener('click', (evento) => {
+      evento.stopPropagation()
+      const abrir = alertaTiposMenu.hidden
+      alertaTiposMenu.hidden = !abrir
+      alertaTiposBtn.setAttribute('aria-expanded', abrir ? 'true' : 'false')
+      if (abrir) {
+        // Se nao couber abaixo do botao, abre para cima para mostrar as 3 opcoes.
+        alertaTiposMenu.classList.remove('para-cima')
+        const botaoRect = alertaTiposBtn.getBoundingClientRect()
+        const menuAltura = alertaTiposMenu.offsetHeight
+        if (window.innerHeight - botaoRect.bottom < menuAltura + 12) {
+          alertaTiposMenu.classList.add('para-cima')
+        }
+        const primeiro = alertaTiposMenu.querySelector('input')
+        if (primeiro) primeiro.focus()
+      } else {
+        alertaTiposMenu.classList.remove('para-cima')
+      }
+    })
+    document.addEventListener('click', (evento) => {
+      if (alertaTiposMenu.hidden) return
+      if (alertaTiposBtn.contains(evento.target) || alertaTiposMenu.contains(evento.target)) return
+      alertaTiposMenu.hidden = true
+      alertaTiposBtn.setAttribute('aria-expanded', 'false')
+    })
+    document.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Escape' || alertaTiposMenu.hidden) return
+      alertaTiposMenu.hidden = true
+      alertaTiposBtn.setAttribute('aria-expanded', 'false')
+      alertaTiposBtn.focus()
+    })
+  }
+  if (limparAvisosBtn) {
+    limparAvisosBtn.addEventListener('click', () => {
+      avisoLista.length = 0
+      renderAvisos()
+    })
+  }
+  ligarApoio()
   el('manter-ativo').addEventListener('change', (event) => api.setManterAtivo(event.target.checked))
   if (autoLivesCb) autoLivesCb.addEventListener('change', () => api.setAutoLives(autoLivesCb.checked))
   if (autoLivesMain)

@@ -82,6 +82,8 @@ async function main() {
   fs.mkdirSync(path.join(root, 'src', 'assets'), { recursive: true })
   const fonte = sharp(Buffer.from(svg))
   await fonte.clone().resize(512, 512).png().toFile(path.join(root, 'build', 'icon.png'))
+  // Logo em alta resolucao para o canal do Discord e divulgacao.
+  await fonte.clone().resize(1024, 1024).png().toFile(path.join(root, 'build', 'logo-multi-idle.png'))
   await fonte.clone().resize(256, 256).png().toFile(path.join(root, 'src', 'assets', 'icon.png'))
   await fonte.clone().resize(32, 32).png().toFile(path.join(root, 'src', 'assets', 'tray.png'))
   const tamanhos = [16, 24, 32, 48, 64, 128, 256]
@@ -90,7 +92,7 @@ async function main() {
     itens.push({ size, png: await fonte.clone().resize(size, size).png().toBuffer() })
   }
   fs.writeFileSync(path.join(root, 'build', 'icon.ico'), icoFromPngs(itens))
-  console.log('icones gerados em build/icon.png, build/icon.ico, src/assets/icon.png e src/assets/tray.png')
+  console.log('icones gerados em build/icon.png, build/icon.ico, build/logo-multi-idle.png, src/assets/icon.png e src/assets/tray.png')
 }
 
 main().catch((err) => {

@@ -10,14 +10,31 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header id="barra-parceiro" class="barra-parceiro" hidden aria-label="Parceiro">
-      <span id="parceiro-selo" class="parceiro-selo">Parceiro</span>
-      <div class="parceiro-conteudo">
-        <span id="parceiro-grupo" class="parceiro-grupo"></span>
-        <strong id="parceiro-nome" class="parceiro-nome"></strong>
-        <span id="parceiro-texto" class="parceiro-texto"></span>
+    <header id="barra-parceiro" class="barra-parceiro" aria-label="Parceiro">
+      <div id="parceiro-area" class="parceiro-area" hidden>
+        <span id="parceiro-selo" class="parceiro-selo">Parceiro</span>
+        <div class="parceiro-conteudo">
+          <span id="parceiro-grupo" class="parceiro-grupo"></span>
+          <strong id="parceiro-nome" class="parceiro-nome"></strong>
+          <span id="parceiro-texto" class="parceiro-texto"></span>
+        </div>
+        <button type="button" id="parceiro-visitar" class="parceiro-visitar">Conhecer oferta</button>
       </div>
-      <button type="button" id="parceiro-visitar" class="parceiro-visitar">Conhecer oferta</button>
+      <div class="apoio-box" id="apoio-box">
+        <label class="switch apoio-switch" id="apoio-switch" title="Ativar ou desativar o apoio via compartilhamento de banda">
+          <input type="checkbox" id="apoio-toggle" role="switch" aria-label="Ativar apoio" />
+          <span class="apoio-slot" aria-hidden="true"><span class="apoio-knob"></span></span>
+          <span class="apoio-rotulo">Ativar apoio</span>
+        </label>
+        <span class="apoio-mais-wrap" id="apoio-mais-wrap">
+          <button type="button" id="apoio-mais" class="apoio-mais" aria-expanded="false" aria-controls="apoio-pop">Saiba mais</button>
+          <span class="apoio-pop" id="apoio-pop" role="tooltip" hidden>
+            <strong>Apoio opcional</strong>
+            <p>O app usa um pouco da sua internet que está sem uso, com o serviço Mellowtel. Isso gera uma receita pequena para o projeto. Nada é compartilhado sem você ligar. Você desliga quando quiser neste mesmo botão.</p>
+            <p>Termos e privacidade do apoio: <a href="https://www.mellowtel.com/terms-and-conditions" class="apoio-link" data-url="https://www.mellowtel.com/terms-and-conditions">Termos</a> · <a href="https://www.mellowtel.com/privacy-policy" class="apoio-link" data-url="https://www.mellowtel.com/privacy-policy">Privacidade</a></p>
+          </span>
+        </span>
+      </div>
     </header>
     <div id="conteudo">
     <aside id="painel">
@@ -100,39 +117,55 @@
         </label>
       </section>
 
-      <section class="bloco">
-        <h2>Alertas</h2>
-        <div class="alertas-barra">
-          <div class="alerta-item">
-            <label class="alerta-check" title="Avisar quando as poções chegarem a este número">
-              <input type="checkbox" id="alerta-pocoes-ativo" />
-              <span>Poções</span>
-            </label>
-            <input type="number" id="alerta-pocoes" min="0" step="1" aria-label="Limite de poções" title="Avisar quando as poções chegarem a este número" />
+      <section class="bloco alertas-bloco">
+        <div class="bloco-cabecalho">
+          <h2>Alertas</h2>
+          <button type="button" id="alertas-toggle" class="bloco-toggle" aria-expanded="true" aria-controls="alertas-conteudo" title="Recolher alertas">−</button>
+        </div>
+        <div id="alertas-conteudo" class="alertas-conteudo">
+          <div class="alertas-barra">
+            <div class="alerta-item">
+              <label class="alerta-check" title="Avisar quando as poções chegarem a este número">
+                <input type="checkbox" id="alerta-pocoes-ativo" />
+                <span>Poções</span>
+              </label>
+              <input type="number" id="alerta-pocoes" min="0" step="1" aria-label="Limite de poções" title="Avisar quando as poções chegarem a este número" />
+            </div>
+            <div class="alerta-item">
+              <label class="alerta-check" title="Avisar quando as bolas chegarem a este número">
+                <input type="checkbox" id="alerta-bolas-ativo" />
+                <span>Bolas</span>
+              </label>
+              <input type="number" id="alerta-bolas" min="0" step="1" aria-label="Limite de bolas" title="Avisar quando as bolas chegarem a este número" />
+            </div>
+            <div class="alerta-item" id="alerta-revives-item">
+              <label class="alerta-check" title="Avisar quando os revives chegarem a este número">
+                <input type="checkbox" id="alerta-revives-ativo" />
+                <span>Revives</span>
+              </label>
+              <input type="number" id="alerta-revives" min="0" step="1" aria-label="Limite de revives" title="Avisar quando os revives chegarem a este número" />
+            </div>
+            <div class="alerta-tipos" id="alerta-tipos">
+              <button type="button" id="alerta-tipos-btn" class="alerta-tipos-btn" aria-expanded="false" aria-haspopup="true" aria-controls="alerta-tipos-menu" title="Escolher os tipos de alerta">
+                <span id="alerta-tipos-resumo">Painel, Avisos, Som</span>
+                <span class="alerta-seta" aria-hidden="true">▾</span>
+              </button>
+              <div id="alerta-tipos-menu" class="alerta-tipos-menu" role="group" aria-label="Tipos de alerta" hidden>
+                <label class="alerta-tipo">
+                  <input type="checkbox" id="alerta-tipo-painel" />
+                  <span>Painel</span>
+                </label>
+                <label class="alerta-tipo">
+                  <input type="checkbox" id="alerta-tipo-avisos" />
+                  <span>Avisos</span>
+                </label>
+                <label class="alerta-tipo">
+                  <input type="checkbox" id="alerta-tipo-som" />
+                  <span>Som</span>
+                </label>
+              </div>
+            </div>
           </div>
-          <div class="alerta-item">
-            <label class="alerta-check" title="Avisar quando as bolas chegarem a este número">
-              <input type="checkbox" id="alerta-bolas-ativo" />
-              <span>Bolas</span>
-            </label>
-            <input type="number" id="alerta-bolas" min="0" step="1" aria-label="Limite de bolas" title="Avisar quando as bolas chegarem a este número" />
-          </div>
-          <div class="alerta-item">
-            <label class="alerta-check" title="Avisar quando os revives chegarem a este número">
-              <input type="checkbox" id="alerta-revives-ativo" />
-              <span>Revives</span>
-            </label>
-            <input type="number" id="alerta-revives" min="0" step="1" aria-label="Limite de revives" title="Avisar quando os revives chegarem a este número" />
-          </div>
-          <label class="switch alerta-som" title="Toca um som quando um alerta disparar">
-            <input type="checkbox" id="alerta-som" />
-            <span>Alerta sonoro</span>
-          </label>
-          <select id="alerta-modo" title="Como o aviso aparece" aria-label="Como o aviso aparece">
-            <option value="ambos">Painel + aviso</option>
-            <option value="painel">Só painel</option>
-            <option value="notificacao">Só aviso</option>
-          </select>
         </div>
       </section>
 
@@ -156,8 +189,11 @@
         </div>
       </section>
 
-      <section class="bloco">
-        <h2>Avisos</h2>
+      <section class="bloco avisos-bloco">
+        <div class="bloco-cabecalho">
+          <h2>Avisos</h2>
+          <button type="button" id="limpar-avisos" class="limpar-avisos" title="Limpar avisos">Limpar</button>
+        </div>
         <div id="avisos" class="avisos"><p class="nota dim">Sem avisos.</p></div>
       </section>
 

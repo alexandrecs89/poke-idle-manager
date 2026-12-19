@@ -37,6 +37,10 @@ const api = {
   exportarBackup: () => ipcRenderer.invoke('backup:exportar'),
   importarBackup: () => ipcRenderer.invoke('backup:importar'),
   abrirLink: (url: string) => ipcRenderer.invoke('link:abrir', url),
+  abrirExterno: (url: string) => ipcRenderer.invoke('app:abrir-externo', url),
+  setOverlay: (open: boolean) => ipcRenderer.invoke('app:overlay', open),
+  mellowtelStatus: () => ipcRenderer.invoke('mellowtel:status'),
+  toggleSupport: () => ipcRenderer.invoke('mellowtel:toggleSupport'),
   onHistorico: (callback: (pontos: unknown) => void) =>
     ipcRenderer.on('historico:atualizado', (_event, pontos) => callback(pontos)),
   sair: () => ipcRenderer.invoke('app:sair'),
