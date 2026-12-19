@@ -64,8 +64,12 @@ const autoLivesCb = el('auto-lives')
 const autoLivesMain = el('auto-lives-main')
 const autoLivesNota = el('auto-lives-nota')
 const verLivesBtn = el('ver-lives')
-const blocoParceiros = el('bloco-parceiros')
-const listaParceiros = el('parceiros')
+const barraParceiro = el('barra-parceiro')
+const parceiroSelo = el('parceiro-selo')
+const parceiroGrupo = el('parceiro-grupo')
+const parceiroNome = el('parceiro-nome')
+const parceiroTexto = el('parceiro-texto')
+const parceiroVisitar = el('parceiro-visitar')
 let layoutVisualAtual = ''
 
 let appState = null
@@ -601,50 +605,76 @@ function blocoBoosts(conta) {
   return box
 }
 
+const INTERVALO_PARCEIRO_MS = 60_000
 let parceirosChave = ''
+let parceirosAtuais = []
+let parceiroIndice = 0
+let parceiroTimer = null
+
+function agendarTrocaParceiro() {
+  if (parceiroTimer) clearTimeout(parceiroTimer)
+  parceiroTimer = null
+  if (parceirosAtuais.length < 2) return
+  parceiroTimer = setTimeout(() => {
+    parceiroTimer = null
+    parceiroIndice = (parceiroIndice + 1) % parceirosAtuais.length
+    mostrarParceiro(true)
+    agendarTrocaParceiro()
+  }, INTERVALO_PARCEIRO_MS)
+}
+
+function mostrarParceiro(animar) {
+  if (!barraParceiro) return
+  const p = parceirosAtuais[parceiroIndice]
+  if (!p) {
+    barraParceiro.hidden = true
+    return
+  }
+  barraParceiro.hidden = false
+  barraParceiro.setAttribute('aria-label', T('Parceiro') + ': ' + p.nome)
+  if (parceiroSelo) parceiroSelo.textContent = T('Parceiro')
+  if (parceiroGrupo) {
+    parceiroGrupo.textContent = p.grupo || ''
+    parceiroGrupo.hidden = !p.grupo
+  }
+  if (parceiroNome) parceiroNome.textContent = p.nome
+  if (parceiroTexto) {
+    parceiroTexto.textContent = p.texto || ''
+    parceiroTexto.hidden = !p.texto
+  }
+  if (parceiroVisitar) {
+    parceiroVisitar.textContent = T('Conhecer oferta')
+    parceiroVisitar.title = T('Abrir {0} em uma nova janela do navegador', p.nome)
+    parceiroVisitar.dataset.link = p.link
+  }
+  if (animar) {
+    barraParceiro.classList.remove('trocando')
+    void barraParceiro.offsetWidth
+    barraParceiro.classList.add('trocando')
+  }
+}
+
 function renderParceiros() {
-  if (!blocoParceiros || !listaParceiros) return
-  const lista = Array.isArray(appState.parceiros) ? appState.parceiros : []
+  if (!barraParceiro) return
+  const lista = (Array.isArray(appState.parceiros) ? appState.parceiros : []).filter(
+    (p) => p && p.nome && p.link,
+  )
   const idioma = window.IDLE_I18N && window.IDLE_I18N.idioma ? window.IDLE_I18N.idioma() : 'pt'
   const chave = JSON.stringify(lista) + '|' + idioma
   if (chave === parceirosChave) return
   parceirosChave = chave
-  listaParceiros.textContent = ''
+  const linkAtual = parceirosAtuais[parceiroIndice] && parceirosAtuais[parceiroIndice].link
+  parceirosAtuais = lista
   if (!lista.length) {
-    blocoParceiros.hidden = true
+    if (parceiroTimer) clearTimeout(parceiroTimer)
+    parceiroTimer = null
+    barraParceiro.hidden = true
     return
   }
-  blocoParceiros.hidden = false
-  for (const p of lista) {
-    if (!p || !p.nome || !p.link) continue
-    const card = document.createElement('div')
-    card.className = 'parceiro-card'
-    if (p.grupo) {
-      const grupo = document.createElement('span')
-      grupo.className = 'parceiro-grupo'
-      grupo.textContent = p.grupo
-      card.append(grupo)
-    }
-    const nome = document.createElement('strong')
-    nome.className = 'parceiro-nome'
-    nome.textContent = p.nome
-    card.append(nome)
-    if (p.texto) {
-      const texto = document.createElement('p')
-      texto.className = 'parceiro-texto'
-      texto.textContent = p.texto
-      card.append(texto)
-    }
-    card.append(
-      botao(
-        T('Visitar'),
-        T('Abrir {0} em uma nova janela do navegador', p.nome),
-        () => api.abrirLink(p.link),
-        'parceiro-link',
-      ),
-    )
-    listaParceiros.append(card)
-  }
+  const atual = linkAtual ? lista.findIndex((p) => p.link === linkAtual) : 0
+  parceiroIndice = atual >= 0 ? atual : 0
+  mostrarParceiro(false)
+  agendarTrocaParceiro()
 }
 
 const avisoLista = []
@@ -908,6 +938,12 @@ async function iniciar() {
   if (verLivesBtn)
     verLivesBtn.addEventListener('click', () => api.setVerLives(!(appState && appState.vendoLives)))
   el('sair').addEventListener('click', () => api.sair())
+  if (parceiroVisitar) {
+    parceiroVisitar.addEventListener('click', () => {
+      const link = parceiroVisitar.dataset.link
+      if (link) api.abrirLink(link)
+    })
+  }
   ligarDados()
 
   if (window.IDLE_I18N) window.IDLE_I18N.onChange(() => render())

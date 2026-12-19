@@ -10,6 +10,7 @@ import {
   nativeImage,
   net,
   powerSaveBlocker,
+  screen,
   session,
   shell,
 } from 'electron'
@@ -103,6 +104,11 @@ interface Alertas {
   modo: ModoAlerta
 }
 
+interface JanelaSalva {
+  maximizada: boolean
+  bounds?: Rect
+}
+
 interface EstadoSalvo {
   contas: Conta[]
   huds: Record<string, HudJogo>
@@ -117,6 +123,7 @@ interface EstadoSalvo {
   autoLives: boolean
   mainId: string | null
   mainWorldId: string | null
+  janela: JanelaSalva
 }
 
 interface SessaoWs {
@@ -165,6 +172,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 let estadoNovo = false
 let estado: EstadoSalvo = estadoPadrao()
 let win: BrowserWindow | null = null
+let janelaPronta = false
 let tray: Tray | null = null
 let palco: Rect = { x: 380, y: 0, width: 1020, height: 700 }
 const runtimes = new Map<string, Runtime>()
@@ -214,6 +222,7 @@ function estadoPadrao(): EstadoSalvo {
     autoLives: false,
     mainId: null,
     mainWorldId: null,
+    janela: { maximizada: true },
   }
 }
 
@@ -228,6 +237,35 @@ function numeroSeguro(valor: unknown): number {
 
 function textoLimitado(valor: unknown, max: number): string {
   return String(valor == null ? '' : valor).trim().slice(0, max)
+}
+
+function normalizarBoundsJanela(valor: unknown): Rect | undefined {
+  if (!valor || typeof valor !== 'object') return undefined
+  const b = valor as Partial<Rect>
+  const x = Number(b.x)
+  const y = Number(b.y)
+  const width = Number(b.width)
+  const height = Number(b.height)
+  if (![x, y, width, height].every((n) => Number.isFinite(n))) return undefined
+  if (width < 960 || height < 600 || width > 20000 || height > 20000) return undefined
+  return { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }
+}
+
+function boundsDaJanelaVisiveis(bounds: Rect | undefined): Rect | undefined {
+  if (!bounds) return undefined
+  try {
+    const visivel = screen.getAllDisplays().some(({ workArea }) => {
+      return (
+        bounds.x < workArea.x + workArea.width - 80 &&
+        bounds.x + bounds.width > workArea.x + 80 &&
+        bounds.y < workArea.y + workArea.height - 40 &&
+        bounds.y + bounds.height > workArea.y + 40
+      )
+    })
+    return visivel ? bounds : undefined
+  } catch {
+    return bounds
+  }
 }
 
 function carregarEstado(): void {
@@ -295,6 +333,13 @@ function carregarEstado(): void {
         ? dados.painelPos
         : 'esquerda'
     const compacto = dados.compacto === true
+    const janelaDados =
+      dados.janela && typeof dados.janela === 'object' ? (dados.janela as Partial<JanelaSalva>) : null
+    const janelaBounds = normalizarBoundsJanela(janelaDados?.bounds)
+    const janela: JanelaSalva = {
+      maximizada: janelaDados ? janelaDados.maximizada !== false : true,
+      ...(janelaBounds ? { bounds: janelaBounds } : {}),
+    }
     const alertas = dados.alertas || ({} as Alertas)
     const modo: ModoAlerta =
       alertas.modo === 'painel' || alertas.modo === 'notificacao' ? alertas.modo : 'ambos'
@@ -339,6 +384,7 @@ function carregarEstado(): void {
       autoLives: dados.autoLives === true,
       mainId: null,
       mainWorldId: null,
+      janela,
     }
     const mainBruto = dados.mainId
     if (
@@ -393,7 +439,16 @@ function contaInicial(): void {
   estado.jogoSelecionado = jogoId
 }
 
+function atualizarJanelaNoEstado(): void {
+  if (!janelaPronta || !win || win.isDestroyed() || win.isMinimized()) return
+  const normal = normalizarBoundsJanela(win.getNormalBounds())
+  estado.janela = normal
+    ? { maximizada: win.isMaximized(), bounds: normal }
+    : { maximizada: win.isMaximized() }
+}
+
 function salvarEstado(): void {
+  atualizarJanelaNoEstado()
   try {
     fs.writeFileSync(arquivoEstado(), JSON.stringify(estado, null, 2), 'utf8')
     hudSujo = false
@@ -2254,9 +2309,13 @@ function iconeApp(): string | undefined {
 }
 
 function criarJanela(): void {
+  const iniciarMaximizada = estado.janela?.maximizada !== false
+  const bounds = iniciarMaximizada ? undefined : boundsDaJanelaVisiveis(estado.janela?.bounds)
+  janelaPronta = false
   win = new BrowserWindow({
-    width: 1400,
-    height: 900,
+    width: bounds ? bounds.width : 1400,
+    height: bounds ? bounds.height : 900,
+    ...(bounds ? { x: bounds.x, y: bounds.y } : {}),
     minWidth: 960,
     minHeight: 600,
     show: false,
@@ -2272,11 +2331,28 @@ function criarJanela(): void {
   win.removeMenu()
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'))
   win.once('ready-to-show', () => {
-    win?.show()
+    if (!win) return
+    if (iniciarMaximizada) win.maximize()
+    win.show()
+    setImmediate(() => {
+      janelaPronta = true
+    })
   })
-  win.on('resize', placeViews)
-  win.on('maximize', placeViews)
-  win.on('unmaximize', placeViews)
+  win.on('resize', () => {
+    placeViews()
+    if (janelaPronta) agendarSalvar()
+  })
+  win.on('move', () => {
+    if (janelaPronta) agendarSalvar()
+  })
+  win.on('maximize', () => {
+    placeViews()
+    if (janelaPronta) agendarSalvar()
+  })
+  win.on('unmaximize', () => {
+    placeViews()
+    if (janelaPronta) agendarSalvar()
+  })
   win.on('show', placeViews)
   win.on('hide', posicionarTwitch)
   win.on('close', (event) => {

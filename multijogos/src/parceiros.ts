@@ -19,28 +19,75 @@ export interface ParceiroComPaises {
   [chave: string]: unknown
 }
 
+// Descricoes mais claras para os parceiros conhecidos. Explicam o servico
+// e substituem textos genericos como "Link de afiliado para o site oficial".
+const DESCRICOES_PARCEIROS: Record<string, string> = {
+  hostinger:
+    'Hospedagem rápida, domínio próprio e e-mail profissional para colocar seu site no ar com facilidade e pagar menos.',
+  freebuff:
+    'Programe mais rápido: um agente de IA escreve e corrige código direto no seu projeto, no computador, de graça.',
+  nordvpn:
+    'Proteja sua conexão em qualquer Wi-Fi com uma VPN rápida, IP privado e bloqueio de rastreamento.',
+  nordpass:
+    'Guarde todas as suas senhas em um cofre criptografado e entre nos sites com um clique, em qualquer aparelho.',
+  coveron:
+    'Proteção completa contra roubo de identidade e golpes: monitora a dark web e suas contas 24 h e alerta você na hora.',
+}
+
+function chaveParceiro(id: string, nome: string): string {
+  const limpar = (valor: string) =>
+    String(valor || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]/g, '')
+  const porId = limpar(id)
+  if (porId && DESCRICOES_PARCEIROS[porId]) return porId
+  const porNome = limpar(nome)
+  return Object.keys(DESCRICOES_PARCEIROS).find((chave) => porNome.includes(chave)) || ''
+}
+
+function descricaoParceiro(id: string, nome: string, textoOriginal: string): string {
+  const chave = chaveParceiro(id, nome)
+  return chave ? DESCRICOES_PARCEIROS[chave] : textoOriginal
+}
+
 // Lista local usada se o site nao responder. O site e a fonte principal.
 export const PARCEIROS_PADRAO: ParceiroSite[] = [
   {
     id: 'hostinger',
     nome: 'Hostinger',
     grupo: 'Hospedagem de sites',
-    texto: 'Hospedagem, domínio e e-mail para publicar seu site.',
+    texto: DESCRICOES_PARCEIROS.hostinger,
     link: 'https://www.hostinger.com/br?REFERRALCODE=BS8ALEXANWSI',
   },
   {
     id: 'freebuff',
     nome: 'FreeBuff',
     grupo: 'Ferramentas de IA',
-    texto: 'Agente de código que trabalha no seu projeto, direto no computador, de graça!',
+    texto: DESCRICOES_PARCEIROS.freebuff,
     link: 'https://freebuff.com/?ref=ref-26d6608c-1e68-453f-9140-69efc555cded&via=rewards_link',
   },
   {
     id: 'nordvpn',
     nome: 'NordVPN',
     grupo: 'Privacidade',
-    texto: 'Link de afiliado para o site oficial da NordVPN.',
+    texto: DESCRICOES_PARCEIROS.nordvpn,
     link: 'https://go.nordvpn.net/aff_c?offer_id=15&aff_id=163631&url_id=902',
+  },
+  {
+    id: 'nordpass',
+    nome: 'NordPass',
+    grupo: 'Privacidade',
+    texto: DESCRICOES_PARCEIROS.nordpass,
+    link: 'https://go.nordpass.io/aff_c?offer_id=488&aff_id=163631&url_id=9356',
+  },
+  {
+    id: 'coveron',
+    nome: 'Coveron',
+    grupo: 'Privacidade',
+    texto: DESCRICOES_PARCEIROS.coveron,
+    link: 'https://go.coveron.net/aff_c?offer_id=1025&aff_id=163631',
   },
 ]
 
@@ -88,11 +135,13 @@ export function normalizarParceiros(valor: unknown, pais: string): ParceiroSite[
     vistos.add(link)
     const nome = String(item.nome || '').trim().slice(0, 60)
     if (!nome) continue
+    const id = typeof item.id === 'string' ? item.id.slice(0, 60) : ''
+    const textoOriginal = typeof item.texto === 'string' ? item.texto.trim().slice(0, 240) : ''
     lista.push({
-      id: typeof item.id === 'string' ? item.id.slice(0, 60) : '',
+      id,
       nome,
       grupo: typeof item.grupo === 'string' ? item.grupo.trim().slice(0, 60) : '',
-      texto: typeof item.texto === 'string' ? item.texto.trim().slice(0, 240) : '',
+      texto: descricaoParceiro(id, nome, textoOriginal).slice(0, 240),
       link: link.slice(0, 500),
     })
   }

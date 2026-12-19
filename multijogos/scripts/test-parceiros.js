@@ -33,5 +33,21 @@ conferir('pais fora da lista esconde parceiro', normalizarParceiros(dados, 'US')
 conferir('remove repetidos e vazios', normalizarParceiros(dados, 'BR').map((p) => p.nome).join(',') === 'Parceiro A,Parceiro C')
 conferir('lista invalida vira vazia', normalizarParceiros('x', 'BR').length === 0)
 conferir('lista local tem parceiros', PARCEIROS_PADRAO.length >= 3 && PARCEIROS_PADRAO.every((p) => /^https?:\/\//.test(p.link)))
+const conhecidos = normalizarParceiros(
+  [
+    { id: 'nordvpn', nome: 'NordVPN', grupo: 'Privacidade', texto: 'Link de afiliado para o site oficial da NordVPN.', link: 'https://vpn.test/', visivel: true },
+    { id: 'p-5ac82ede', nome: 'NordPass', grupo: 'Privacidade', texto: 'Link de afiliado para o site oficial da NordPass.', link: 'https://pass.test/', visivel: true },
+    { id: 'outro', nome: 'Outro', grupo: 'Teste', texto: 'Texto do site.', link: 'https://outro.test/', visivel: true },
+  ],
+  'BR',
+)
+conferir(
+  'descricao conhecida explica o servico',
+  conhecidos[0].texto.includes('VPN') &&
+    !conhecidos[0].texto.includes('Link de afiliado') &&
+    conhecidos[1].texto.includes('senhas') &&
+    !conhecidos[1].texto.includes('Link de afiliado'),
+)
+conferir('descricao desconhecida mantem texto do site', conhecidos[2].texto === 'Texto do site.')
 console.log(falhas ? '\n' + falhas + ' falha(s).' : '\nTudo certo.')
 process.exitCode = falhas ? 1 : 0

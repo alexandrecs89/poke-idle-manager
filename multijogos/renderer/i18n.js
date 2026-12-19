@@ -309,6 +309,8 @@
     ],
     // Sessao, bonus, hunt e parceiros
     Parceiros: ['Partners', 'Socios'],
+    Parceiro: ['Partner', 'Socio'],
+    'Conhecer oferta': ['See offer', 'Ver oferta'],
     Visitar: ['Visit', 'Visitar'],
     'Abrir {0} em uma nova janela do navegador': [
       'Open {0} in a new browser window',

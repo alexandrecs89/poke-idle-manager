@@ -10,6 +10,16 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <header id="barra-parceiro" class="barra-parceiro" hidden aria-label="Parceiro">
+      <span id="parceiro-selo" class="parceiro-selo">Parceiro</span>
+      <div class="parceiro-conteudo">
+        <span id="parceiro-grupo" class="parceiro-grupo"></span>
+        <strong id="parceiro-nome" class="parceiro-nome"></strong>
+        <span id="parceiro-texto" class="parceiro-texto"></span>
+      </div>
+      <button type="button" id="parceiro-visitar" class="parceiro-visitar">Conhecer oferta</button>
+    </header>
+    <div id="conteudo">
     <aside id="painel">
       <header class="topo">
         <div class="topo-linha">
@@ -36,11 +46,6 @@
         </label>
         <p class="nota" id="auto-lives-nota"></p>
         <button type="button" id="ver-lives" class="ver-lives" title="Mostra as lives abertas no lugar dos jogos" aria-pressed="false">Ver lives</button>
-      </section>
-
-      <section class="bloco" id="bloco-parceiros" hidden>
-        <h2>Parceiros</h2>
-        <div id="parceiros" class="parceiros-lista"></div>
       </section>
 
       <section class="bloco">
@@ -137,6 +142,7 @@
     </aside>
 
     <div id="palco" aria-label="Área do jogo"></div>
+    </div>
     <script src="i18n.js"></script>
     <script src="app.js"></script>
   </body>
