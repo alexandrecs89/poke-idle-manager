@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Guia: instalar o Poke Idle Manager e conferir o arquivo</title>
-    <meta name="description" content="Como instalar o Poke Idle Manager no Windows 10 ou 11, usar a versão portátil, passar pelo aviso do SmartScreen e conferir o SHA-256." />
+    <meta name="description" content="Como instalar o Poke Idle Manager no Windows 10 ou 11, passar pelo aviso do SmartScreen e conferir o SHA-256." />
     <link rel="canonical" href="https://pokeidlemanager.com/guia-instalacao.html" />
     <link rel="alternate" hreflang="pt-BR" href="https://pokeidlemanager.com/guia-instalacao.html" />
     <link rel="alternate" hreflang="en" href="https://pokeidlemanager.com/en/guide/install" />
@@ -18,7 +18,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Poke Idle Manager" />
     <meta property="og:title" content="Guia: instalar o Poke Idle Manager e conferir o arquivo" />
-    <meta property="og:description" content="Como instalar o Poke Idle Manager no Windows 10 ou 11, usar a versão portátil, passar pelo aviso do SmartScreen e conferir o SHA-256." />
+    <meta property="og:description" content="Como instalar o Poke Idle Manager no Windows 10 ou 11, passar pelo aviso do SmartScreen e conferir o SHA-256." />
     <meta property="og:url" content="https://pokeidlemanager.com/guia-instalacao.html" />
     <meta property="og:image" content="https://pokeidlemanager.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -31,7 +31,7 @@
   "@type": "HowTo",
   "@id": "https://pokeidlemanager.com/guia-instalacao.html#passos",
   "name": "Instalação e conferência",
-  "description": "Como instalar o Poke Idle Manager no Windows 10 ou 11, usar a versão portátil, passar pelo aviso do SmartScreen e conferir o SHA-256.",
+  "description": "Como instalar o Poke Idle Manager no Windows 10 ou 11, passar pelo aviso do SmartScreen e conferir o SHA-256.",
   "inLanguage": "pt-BR",
   "totalTime": "PT5M",
   "step": [
@@ -39,13 +39,13 @@
       "@type": "HowToStep",
       "position": 1,
       "name": "Escolha o arquivo",
-      "text": "Instalador para uso fixo no computador. Portátil para rodar de uma pasta ou de um pendrive."
+      "text": "Multi é a edição principal e atende PokeIdle.io e Poke Idle World. PIW e PI.IO atendem um jogo só."
     },
     {
       "@type": "HowToStep",
       "position": 2,
       "name": "Baixe pelo site",
-      "text": "Baixe em pokeidlemanager.com. O instalador tem 122,7 MB e o portátil tem 111,6 MB."
+      "text": "Baixe em pokeidlemanager.com. O instalador tem 125,3 MB."
     },
     {
       "@type": "HowToStep",
@@ -56,14 +56,14 @@
     {
       "@type": "HowToStep",
       "position": 4,
-      "name": "Instale ou abra",
-      "text": "O instalador cria o atalho na área de trabalho. A versão portátil só abre."
+      "name": "Instale",
+      "text": "O instalador cria o atalho na área de trabalho."
     },
     {
       "@type": "HowToStep",
       "position": 5,
       "name": "Confira o SHA-256",
-      "text": "No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.13.exe -Algorithm SHA256 e compare com o valor do site."
+      "text": "No PowerShell, rode Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256 e compare com o valor do site."
     }
   ]
 }
@@ -132,19 +132,18 @@
     <main class="wrap">
       <p class="kicker">Guia</p>
       <h1>Instalação e conferência</h1>
-      <p class="date">Última atualização: 17 de dezembro de 2026</p>
+      <p class="date">Última atualização: 19 de dezembro de 2026</p>
 
       <p>
-        O app é um arquivo .exe: o instalador tem 122,7 MB e a versão portátil tem 111,6 MB. Não há instalador de terceiro, não há anúncio e não
-        há cadastro.
+        O app instala a partir de um arquivo .exe de 125,3 MB. Não há instalador de terceiro, não há anúncio e não há cadastro.
       </p>
 
         <ol class="steps">
-          <li><b>Escolha o arquivo</b>Instalador para uso fixo no computador. Portátil para rodar de uma pasta ou de um pendrive.</li>
-          <li><b>Baixe pelo site</b>Baixe em pokeidlemanager.com. O instalador tem 122,7 MB e o portátil tem 111,6 MB.</li>
+          <li><b>Escolha o arquivo</b>Multi é a edição principal e atende PokeIdle.io e Poke Idle World. PIW e PI.IO atendem um jogo só.</li>
+          <li><b>Baixe pelo site</b>Baixe em pokeidlemanager.com. O instalador tem 125,3 MB.</li>
           <li><b>Passe pelo aviso do Windows</b>Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.</li>
-          <li><b>Instale ou abra</b>O instalador cria o atalho na área de trabalho. A versão portátil só abre.</li>
-          <li><b>Confira o SHA-256</b>No PowerShell, rode Get-FileHash .\PokeIdleManager-Setup-0.1.13.exe -Algorithm SHA256 e compare com o valor do site.</li>
+          <li><b>Instale</b>O instalador cria o atalho na área de trabalho.</li>
+          <li><b>Confira o SHA-256</b>No PowerShell, rode Get-FileHash .\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256 e compare com o valor do site.</li>
         </ol>
 
       <h2>O aviso azul do Windows</h2>
@@ -157,10 +156,13 @@
       <h2>SHA-256 dos arquivos</h2>
       <div class="box">
         <p>
-          Instalador:<br /><code>c84f54e62cb4e653c227027e4a8af8b7ca3506a4b7038f9320286216843e26b1</code>
+          Multi (principal):<br /><code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code>
         </p>
         <p style="margin-top:8px">
-          Portátil:<br /><code>d6065c77a6bdb9bdc7f2b52c1bbfd26d8c75cbb7e05a8e0164e7ba628672c30b</code>
+          PIW:<br /><code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code>
+        </p>
+        <p style="margin-top:8px">
+          PI.IO:<br /><code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code>
         </p>
       </div>
       <p>
@@ -170,13 +172,11 @@
 
       <h2>Como remover</h2>
       <p>
-        O instalador pode ser removido pelo painel do Windows, em Aplicativos. A versão
-        portátil não instala nada: basta apagar o arquivo.
+        O instalador pode ser removido pelo painel do Windows, em Aplicativos.
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.13.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
       </p>
 
     </main>
