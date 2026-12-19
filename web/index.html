@@ -78,12 +78,12 @@
             "applicationCategory": "GameApplication",
             "applicationSubCategory": "Painel de contas",
             "operatingSystem": "Windows 10, Windows 11",
-            "softwareVersion": "0.1.13",
+            "softwareVersion": "0.2.0",
             "datePublished": "2026-12-14",
-            "fileSize": "128665347",
+            "fileSize": "131363583",
             "inLanguage": "pt-BR",
             "url": "https://pokeidlemanager.com/",
-            "downloadUrl": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.13.exe",
+            "downloadUrl": "https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe",
             "installUrl": "https://pokeidlemanager.com/#download",
             "description": "Programa grátis para Windows que mostra até 4 contas do Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de live. Só lê o jogo; toda ação é do usuário.",
             "featureList": [
@@ -389,7 +389,7 @@
 
       .download {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 12px;
       }
       .dl {
@@ -495,11 +495,11 @@
             Ele só lê o que o jogo mostra. Quem joga e clica é você.
           </p>
           <div class="actions">
-            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Baixar instalador</a>
-            <a class="btn ghost" href="/downloads/PokeIdleManager-Portable-0.1.13.exe" download>Versão portátil</a>
+            <a class="btn primary" href="/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe" download>Baixar para Poke Idle World</a>
+            <a class="btn ghost" href="#download">Ver as três edições</a>
             <a class="btn ghost" href="https://poke.idleworld.online/?ref=QS84C9H" target="_blank" rel="noopener">Criar conta no jogo</a>
           </div>
-          <p class="meta">Instalador de 122,7 MB e versão portátil de 111,6 MB. Não pede cartão, não tem anúncio e não tem aposta.</p>
+          <p class="meta">Instalador de 125,3 MB. Três edições: Multi, PIW e PI.IO. Não pede cartão, não tem anúncio e não tem aposta.</p>
         </div>
 
         <div>
@@ -637,19 +637,25 @@
 
       <section id="download">
         <h2>Baixar</h2>
-        <p class="lead">Versão 0.1.13 para Windows 10 e 11, 64 bits. Escolha uma das duas.</p>
+        <p class="lead">Versão 0.2.0 para Windows 10 e 11, 64 bits. Escolha a edição do jogo que você usa.</p>
         <div class="download">
           <div class="dl strong">
-            <b>Instalador</b>
-            <span>Instala no computador, cria o atalho na área de trabalho e pode ser removido pelo painel do Windows.</span>
-            <a class="btn primary" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Baixar instalador (.exe)</a>
-            <small>Poke Idle Manager Setup 0.1.13 · 122,7 MB</small>
+            <b>Multi (PokeIdle.io + Poke Idle World)</b>
+            <span>Para quem joga os dois jogos: PokeIdle.io e Poke Idle World, em um app só.</span>
+            <a class="btn primary" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar Multi (.exe)</a>
+            <small>Poke Idle Manager Multi Setup 0.2.0 · 125,3 MB</small>
           </div>
           <div class="dl">
-            <b>Versão portátil</b>
-            <span>Um arquivo só. Roda sem instalar, direto de uma pasta ou de um pendrive.</span>
-            <a class="btn" href="/downloads/PokeIdleManager-Portable-0.1.13.exe" download>Baixar portátil (.exe)</a>
-            <small>Poke Idle Manager 0.1.13 · 111,6 MB</small>
+            <b>PIW (Poke Idle World)</b>
+            <span>Para quem joga só o Poke Idle World. Usa a mesma pasta de dados da versão antiga e mantém suas contas.</span>
+            <a class="btn" href="/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe" download>Baixar PIW (.exe)</a>
+            <small>Poke Idle Manager PIW Setup 0.2.0 · 125,3 MB</small>
+          </div>
+          <div class="dl">
+            <b>PI.IO (PokeIdle.io)</b>
+            <span>Para quem joga só o PokeIdle.io.</span>
+            <a class="btn" href="/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe" download>Baixar PI.IO (.exe)</a>
+            <small>Poke Idle Manager PI.IO Setup 0.2.0 · 125,3 MB</small>
           </div>
         </div>
         <form
@@ -657,21 +663,28 @@
           class="box"
           style="margin-top: 12px"
           method="get"
-          action="/downloads/PokeIdleManager-Setup-0.1.13.exe"
+          action="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe"
           toolname="baixar_poke_idle_manager"
-          tooldescription="Escolhe e baixa o Poke Idle Manager para Windows 10 ou 11. Duas opções: instalador ou versão portátil. Sempre a versão 0.1.13, grátis."
+          tooldescription="Escolhe e baixa uma das três edições 0.2.0 do Poke Idle Manager para Windows 10 ou 11: Multi (PokeIdle.io e Poke Idle World), PIW (Poke Idle World) ou PI.IO (PokeIdle.io). Grátis."
         >
           <h3>Escolher e baixar</h3>
-          <p>Mesmo app, dois formatos. O botão baixa o arquivo na hora.</p>
+          <p>Três edições, mesma versão 0.2.0. O botão baixa o instalador na hora.</p>
           <p style="display: flex; gap: 8px; flex-wrap: wrap; margin: 0">
-            <button class="btn primary" type="submit" name="versao" value="instalador">Baixar instalador (.exe)</button>
+            <button class="btn primary" type="submit" name="versao" value="multi">Baixar Multi (.exe)</button>
             <button
               class="btn"
               type="submit"
               name="versao"
-              value="portatil"
-              formaction="/downloads/PokeIdleManager-Portable-0.1.13.exe"
-            >Baixar portátil (.exe)</button>
+              value="piw"
+              formaction="/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe"
+            >Baixar PIW (.exe)</button>
+            <button
+              class="btn"
+              type="submit"
+              name="versao"
+              value="pio"
+              formaction="/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe"
+            >Baixar PI.IO (.exe)</button>
           </p>
         </form>
 
@@ -684,12 +697,13 @@
           </p>
           <p class="note">Confira o arquivo baixado (SHA-256):</p>
           <p class="note" style="overflow-wrap: anywhere">
-            Instalador: <code>c84f54e62cb4e653c227027e4a8af8b7ca3506a4b7038f9320286216843e26b1</code><br />
-            Portátil: <code>d6065c77a6bdb9bdc7f2b52c1bbfd26d8c75cbb7e05a8e0164e7ba628672c30b</code>
+            Multi: <code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code><br />
+            PIW: <code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code><br />
+            PI.IO: <code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code>
           </p>
           <p class="note">
             No Windows, abra o PowerShell na pasta do arquivo e rode
-            <code>Get-FileHash .\PokeIdleManager-Setup-0.1.13.exe -Algorithm SHA256</code>.
+            <code>Get-FileHash .\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code>.
           </p>
           <p class="note">
             O app tem um apoio opcional por compartilhamento de banda, desligado por padrão.
@@ -988,16 +1002,18 @@
           },
           {
             name: 'pim_links_de_download',
-            description: 'Retorna os links de download do app (instalador e versão portátil) e os códigos SHA-256 para conferir os arquivos.',
+            description: 'Retorna os links dos três instaladores 0.2.0 do app (Multi, PIW e PI.IO) e os códigos SHA-256 para conferir os arquivos.',
             inputSchema: { type: 'object', properties: {}, additionalProperties: false },
             execute: async () => ({
               content: [{
                 type: 'text',
                 text: [
-                  'Instalador: https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.13.exe',
-                  'SHA-256: c84f54e62cb4e653c227027e4a8af8b7ca3506a4b7038f9320286216843e26b1',
-                  'Portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.13.exe',
-                  'SHA-256: d6065c77a6bdb9bdc7f2b52c1bbfd26d8c75cbb7e05a8e0164e7ba628672c30b',
+                  'Multi (PokeIdle.io + Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe',
+                  'SHA-256: 9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0',
+                  'PIW (Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe',
+                  'SHA-256: 4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f',
+                  'PI.IO (PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe',
+                  'SHA-256: 44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422',
                 ].join('\n'),
               }],
             }),
