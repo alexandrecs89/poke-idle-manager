@@ -1,8 +1,8 @@
-name: CI website
+name: CI
 
 on:
   push:
-    branches: [website]
+    branches: [website, multi-idle]
   workflow_dispatch:
 
 permissions:
@@ -29,3 +29,26 @@ jobs:
           cat /tmp/serve-web.log
       - name: Conferir o site
         run: node scripts/check-web.js
+
+  test-leitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Baixar o binario do Electron
+        run: node node_modules/electron/install.js
+      - name: Instalar tela virtual
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Ajustar sandbox do Electron
+        run: |
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - name: Teste do leitor
+        run: xvfb-run -a npm --prefix multijogos test
+        env:
+          ELECTRON_DISABLE_SANDBOX: "1"

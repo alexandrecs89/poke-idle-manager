@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bonus Twitch fake do Pokeidle.io</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: sans-serif; }
+      .hidden { display: none !important; }
+      #app { display: flex; align-items: flex-start; gap: 12px; padding: 10px; }
+      #p-treinador { display: block; width: 240px; }
+      #p-treinador > * { display: block; }
+      #tr-ativos, .tr-ativo { display: flex; width: 280px; height: 30px; }
+      #tw-corpo { display: block; width: 640px; }
+      .kk-rec, .kk-conta, .tw-canal, .tw-premio-qtd { display: flex; width: 600px; height: 24px; }
+      .tw-canal.hidden { display: none; }
+      #caidos, .caidos { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="app">
+      <div class="painel treinador" id="p-treinador">
+        <span class="tr-nick" id="tr-nick">TreinadorTeste</span>
+        <b id="tr-level">42</b>
+        <span id="tr-xp-txt">37,50%</span>
+        <b id="tr-gold">1.234.567</b>
+        <b id="tr-diamantes">12</b>
+        <b id="tr-gemas">3</b>
+        <b id="tr-online">456</b>
+        <div id="time"></div>
+        <div id="tr-ativos">
+          <button
+            type="button"
+            class="tr-ativo twitch tw-ativo"
+            data-tw-fim="1893456000000"
+            title="Bônus Twitch valendo: +15% XP · +15% Capture Boost"
+          >
+            <span class="tr-ativo-nome">Bônus Twitch</span>
+          </button>
+        </div>
+      </div>
+      <div class="vt-modal tw-modal" id="tw-corpo">
+        <div class="vt-premio tw-premio">
+          <div class="tw-premio-linha">
+            <span class="vt-premio-qtd tw-premio-qtd">+15%</span>
+            <span class="vt-premio-txt">Assista às lives oficiais.</span>
+          </div>
+          <div class="kk-recs">
+            <div class="kk-rec ativo">
+              <b class="kk-rec-nome">+15% XP</b>
+              <span class="kk-rec-custo">300 <small>pontos</small></span>
+              <span class="kk-rec-estado"><span class="tw-tempo" data-ate="1893456000000">1h</span></span>
+            </div>
+            <div class="kk-rec ativo">
+              <b class="kk-rec-nome">+15% Capture Boost</b>
+              <span class="kk-rec-custo">500 <small>pontos</small></span>
+              <span class="kk-rec-estado"><span class="tw-tempo" data-ate="1893459600000">2h</span></span>
+            </div>
+            <div class="kk-rec">
+              <b class="kk-rec-nome">+15% Shiny Boost</b>
+              <span class="kk-rec-custo">1.000 <small>pontos</small></span>
+              <span class="kk-rec-estado">1h por resgate</span>
+            </div>
+          </div>
+        </div>
+        <div class="kk-conta"><span>Conta Twitch vinculada: <b>Bossinha</b> · para sempre</span></div>
+        <div class="tw-canais">
+          <a class="tw-canal ao-vivo com-pontos" href="https://www.twitch.tv/CanalOficial1" target="_blank">
+            <span class="tw-canal-nome">Canal Oficial 1</span>
+            <span class="kk-canal-pontos">pontos ativos</span>
+            <span class="tw-canal-selo">ao vivo</span>
+          </a>
+          <a class="tw-canal" href="https://www.twitch.tv/canal_oficial_2" target="_blank">
+            <span class="tw-canal-nome">Canal Oficial 2</span>
+            <span class="kk-canal-falta">em breve</span>
+            <span class="tw-canal-selo">offline</span>
+          </a>
+          <a class="tw-canal hidden" href="https://www.twitch.tv/escondido" target="_blank">
+            <span class="tw-canal-nome">Canal Escondido</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

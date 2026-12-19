@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" shape-rendering="crispEdges">
+  <g fill="#1f3a12">
+    <rect x="0" y="0" width="30" height="2"/>
+    <rect x="0" y="4" width="30" height="2"/>
+    <rect x="0" y="24" width="30" height="2"/>
+    <rect x="0" y="28" width="30" height="2"/>
+    <rect x="0" y="0" width="2" height="30"/>
+    <rect x="4" y="0" width="2" height="30"/>
+    <rect x="24" y="0" width="2" height="30"/>
+    <rect x="28" y="0" width="2" height="30"/>
+    <polygon points="5,0 10,5 5,10 0,5"/>
+    <polygon points="25,0 30,5 25,10 20,5"/>
+    <polygon points="5,20 10,25 5,30 0,25"/>
+    <polygon points="25,20 30,25 25,30 20,25"/>
+  </g>
+  <g fill="#dbe8b1">
+    <polygon points="5,3 7,5 5,7 3,5"/>
+    <polygon points="25,3 27,5 25,7 23,5"/>
+    <polygon points="5,23 7,25 5,27 3,25"/>
+    <polygon points="25,23 27,25 25,27 23,25"/>
+  </g>
+</svg>

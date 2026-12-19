@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>HUD fake do Pokeidle.io</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: sans-serif; }
+      .hidden { display: none !important; }
+      #app { display: flex; align-items: flex-start; gap: 12px; padding: 10px; }
+      #p-treinador, #p-equipe { width: 240px; display: block; }
+      #p-treinador > *, #p-equipe > * { display: block; }
+      .barra { width: 180px; height: 12px; }
+      .pl-info { display: block; width: 220px; }
+      .pl-nome { display: block; }
+      .mini-hp, .mini-xp { display: block; width: 160px; height: 6px; }
+      .mini-hp i, .mini-xp i { display: block; height: 6px; }
+      #hud-hunt, #hud-log { display: block; width: 260px; }
+      .auto-opcoes { display: flex; gap: 4px; }
+      .auto-chip { display: inline-flex; width: 48px; height: 24px; }
+      #sessao-painel { display: block; width: 240px; }
+    </style>
+  </head>
+  <body>
+    <div id="portal" class="portal hidden">
+      <div id="login" class="login hidden">
+        <form id="form-entrar" class="login-form"></form>
+      </div>
+    </div>
+
+    <div id="app" class="app">
+      <div class="painel treinador" id="p-treinador">
+        <div class="tr-topo"><span class="tr-nick" id="tr-nick">TreinadorTeste</span></div>
+        <div class="tr-xp-linha">
+          <span class="tr-lv"><span>Nv</span> <b id="tr-level">42</b></span>
+          <div class="barra xp">
+            <div class="fill" id="tr-xp-fill" style="width: 37.5%"></div>
+            <span id="tr-xp-txt">37,50%</span>
+          </div>
+        </div>
+        <div class="tr-moedas">
+          <span class="tr-moeda" id="tr-gold-box"><b id="tr-gold">1.234.567</b></span>
+          <span class="tr-moeda" id="tr-diamantes-box"><b id="tr-diamantes">12</b></span>
+          <span class="tr-moeda" id="tr-gemas-box"><b id="tr-gemas">3</b></span>
+        </div>
+        <div class="tr-info" id="tr-online-box"><b id="tr-online">456</b> <span>online</span></div>
+      </div>
+
+      <div class="painel" id="p-equipe">
+        <span id="time-cnt">2/6</span>
+        <div id="time" class="lista-poke">
+          <div class="poke-linha ativo">
+            <div class="pl-info">
+              <div class="pl-nome">✨ Shiny Charizard <span class="pl-lv">Nv50</span></div>
+              <div class="mini-hp"><i style="width: 82%"></i></div>
+              <div class="mini-xp"><i style="width: 45%"></i></div>
+            </div>
+          </div>
+          <div class="poke-linha">
+            <div class="pl-info">
+              <div class="pl-nome">Pikachu <span class="pl-lv">Nv42</span></div>
+              <div class="mini-hp"><i style="width: 100%"></i></div>
+              <div class="mini-xp"><i style="width: 10%"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hud-hunt" data-poke-id="6">Rota 3 — Nv 12</div>
+      <div id="hud-log"><div>Selvagem derrotado</div></div>
+
+      <div class="caidos hidden" id="caidos">
+        <div class="caidos-bolas" id="caidos-bolas">
+          <button class="caidos-bola" title="Poke Ball — você tem 99"></button>
+        </div>
+        <div class="caidos-lista" id="caidos-lista"></div>
+      </div>
+
+      <div class="auto-opcoes" id="auto-ball-opts">
+        <button class="auto-chip"><span class="q">10</span></button>
+        <button class="auto-chip"><span class="q">25</span></button>
+      </div>
+      <div class="auto-opcoes" id="auto-potion-opts">
+        <button class="auto-chip"><span class="q">5</span></button>
+        <button class="auto-chip"><span class="q">7</span></button>
+      </div>
+      <div class="auto-opcoes" id="auto-revive-opts">
+        <button class="auto-chip"><span class="q">2</span></button>
+      </div>
+
+      <div class="sessao-painel" id="sessao-painel">
+        <ul>
+          <li><b data-k="gold">12.345</b><em><span id="sessao-gold-h">12.345</span>/h</em></li>
+          <li><b data-k="xpTreinador">98.765</b><em><span id="sessao-xp-treinador-h">98.765</span>/h</em></li>
+          <li><b data-k="abates">321</b><em><span id="sessao-abates-h">120</span>/h</em></li>
+          <li><b data-k="capturas">4</b></li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>

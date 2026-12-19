@@ -8,6 +8,37 @@ const STATUS_TEXTO = {
   parada: 'Parada',
 }
 
+const SESSAO_TEXTO = {
+  ativa: 'Ativa',
+  expirada: 'Expirada',
+  'sem-login': 'Sem login',
+  desconhecida: 'Desconhecida',
+}
+
+const BOOST_NOMES = {
+  cast: 'Cast',
+  stream: 'Live',
+  xp: 'XP',
+  pokexp: 'XP Pokémon',
+  loot: 'Loot',
+  capture: 'Captura',
+  vip: 'VIP',
+  event: 'Evento',
+  mentor: 'Mentoria',
+}
+
+const BOOST_ICONES = {
+  cast: '📡',
+  stream: '📺',
+  xp: '✨',
+  pokexp: '✨',
+  loot: '💰',
+  capture: '🎯',
+  vip: '💎',
+  event: '🎉',
+  mentor: '🎓',
+}
+
 function T(texto, ...args) {
   if (window.IDLE_I18N) return window.IDLE_I18N.tr(texto, ...args)
   return String(texto == null ? '' : texto).replace(/\{(\d+)\}/g, (tudo, i) => {
@@ -17,6 +48,8 @@ function T(texto, ...args) {
 }
 
 const el = (id) => document.getElementById(id)
+const nomeAppEl = el('app-nome')
+const blocoJogos = el('bloco-jogos')
 const listaJogos = el('jogos')
 const listaContas = el('contas')
 const contador = el('contador')
@@ -24,24 +57,67 @@ const addConta = el('add-conta')
 const limiteNota = el('limite-nota')
 const alertaPocoes = el('alerta-pocoes')
 const alertaBolas = el('alerta-bolas')
-const alertaModo = el('alerta-modo')
+const alertaRevives = el('alerta-revives')
+const alertaPocoesAtivo = el('alerta-pocoes-ativo')
+const alertaBolasAtivo = el('alerta-bolas-ativo')
+const alertaRevivesAtivo = el('alerta-revives-ativo')
+const alertaRevivesItem = el('alerta-revives-item')
+const alertaTipoPainel = el('alerta-tipo-painel')
+const alertaTipoAvisos = el('alerta-tipo-avisos')
+const alertaTipoSom = el('alerta-tipo-som')
+const alertaTipos = el('alerta-tipos')
+const alertaTiposBtn = el('alerta-tipos-btn')
+const alertaTiposMenu = el('alerta-tipos-menu')
+const alertaTiposResumo = el('alerta-tipos-resumo')
+const alertasToggle = el('alertas-toggle')
+const alertasConteudo = el('alertas-conteudo')
+const limparAvisosBtn = el('limpar-avisos')
 const avisosBox = el('avisos')
+const painelMenu = el('painel')
+const minimizarMenu = el('minimizar-menu')
+const restaurarMenu = el('restaurar-menu')
+const menuLives = el('menu-lives')
+const menuLivesLista = el('menu-lives-lista')
+const menuLivesContador = el('menu-lives-contador')
+const liveAnterior = el('live-anterior')
+const liveProxima = el('live-proxima')
 const seletorTema = el('tema')
 const seletorPainel = el('painel-pos')
 const compactoCb = el('compacto')
 const autoLivesCb = el('auto-lives')
 const autoLivesMain = el('auto-lives-main')
 const autoLivesNota = el('auto-lives-nota')
+const autoLivesToggle = el('auto-lives-toggle')
+const autoLivesConteudo = el('auto-lives-conteudo')
 const verLivesBtn = el('ver-lives')
+const barraParceiro = el('barra-parceiro')
+const parceiroArea = el('parceiro-area')
+const apoioToggle = el('apoio-toggle')
+const apoioSwitch = el('apoio-switch')
+const apoioMaisWrap = el('apoio-mais-wrap')
+const apoioMais = el('apoio-mais')
+const apoioPop = el('apoio-pop')
+const parceiroSelo = el('parceiro-selo')
+const parceiroGrupo = el('parceiro-grupo')
+const parceiroNome = el('parceiro-nome')
+const parceiroTexto = el('parceiro-texto')
+const parceiroVisitar = el('parceiro-visitar')
+const atualizacaoBox = el('atualizacao')
+const atualizacaoTexto = el('atualizacao-texto')
+const atualizacaoAcao = el('atualizacao-acao')
+const verificarAtualizacaoBtn = el('verificar-atualizacao')
 let layoutVisualAtual = ''
 
 let appState = null
 let pointerDown = false
 let pendingRender = false
 let historico = []
+let atualizacaoEstado = null
+const ATUALIZACAO_CHECK_KEY = 'idle:update-check'
 
 const TEMA_CHAVE = 'idle:tema'
-const TEMAS = ['escuro', 'claro', 'win95', 'xp', 'pokemon', 'gbc']
+const TEMA_VERSAO_CHAVE = 'idle:tema-versao'
+const TEMAS = ['escuro', 'claro', 'papel-claro', 'papel-escuro', 'win95', 'xp', 'pokemon', 'prompt', 'gbc', 'gbclassic']
 
 const BACKUP_ERROS = {
   json: 'Arquivo JSON inválido.',
@@ -155,8 +231,12 @@ function sparkline(serie) {
 }
 
 function renderCard(conta, indice, total) {
+  const minimizado = cardsMinimizados.has(conta.id)
   const card = document.createElement('div')
-  card.className = 'card' + (conta.id === appState.ativoId ? ' ativo' : '')
+  card.className = 'card' + (conta.id === appState.ativoId ? ' ativo' : '') + (minimizado ? ' minimizado' : '')
+  const corpo = document.createElement('div')
+  corpo.className = 'card-corpo'
+  corpo.hidden = minimizado
 
   const topo = document.createElement('div')
   topo.className = 'card-topo'
@@ -166,9 +246,24 @@ function renderCard(conta, indice, total) {
   nome.className = 'card-nome'
   nome.textContent = conta.rotulo
   nome.title = conta.rotulo
+  const minimizar = botao(minimizado ? '▸' : '▾', T(minimizado ? 'Expandir conta' : 'Minimizar conta'), () => {
+    const fechar = !cardsMinimizados.has(conta.id)
+    alternarCardMinimizado(conta.id)
+    corpo.hidden = fechar
+    card.classList.toggle('minimizado', fechar)
+    minimizar.textContent = fechar ? '▸' : '▾'
+    const rotulo = T(fechar ? 'Expandir conta' : 'Minimizar conta')
+    minimizar.title = rotulo
+    minimizar.setAttribute('aria-label', rotulo)
+    minimizar.setAttribute('aria-expanded', fechar ? 'false' : 'true')
+    informarPerfilUso()
+  })
+  minimizar.className = 'card-minimizar'
+  minimizar.setAttribute('aria-expanded', minimizado ? 'false' : 'true')
   topo.append(
     dot,
     nome,
+    minimizar,
     botao('✎', T('Renomear conta'), () => {
       const novo = window.prompt(T('Nome da conta'), conta.rotulo)
       if (novo && novo.trim()) api.updateConta(conta.id, { rotulo: novo.trim() })
@@ -190,12 +285,17 @@ function renderCard(conta, indice, total) {
     histTexto.textContent = T('24h {0} XP/h', compacto(media))
     statusLinha.append(histTexto)
   }
+  const sessaoInfo = conta.sessaoInfo || { estado: 'desconhecida' }
+  const sessaoEl = document.createElement('span')
+  sessaoEl.className = 'sessao-estado ' + sessaoInfo.estado
+  sessaoEl.textContent = T('Sessão: {0}', T(SESSAO_TEXTO[sessaoInfo.estado] || sessaoInfo.estado))
+  statusLinha.append(sessaoEl)
   const atalho = document.createElement('span')
   atalho.textContent = indice < 9 ? 'Ctrl+' + (indice + 1) : ''
   statusLinha.append(atalho)
   const spark = sparkline(serie)
   if (spark) statusLinha.append(spark)
-  card.append(statusLinha)
+  corpo.append(statusLinha)
 
   const hud = conta.hud || null
   if (hud && hud.tela === 'jogo') {
@@ -225,7 +325,19 @@ function renderCard(conta, indice, total) {
       if (extras.gemas != null) moedas.push(T('{0} gemas', num(extras.gemas)))
       linhaHud(dl, T('Extras'), moedas.join(' · '))
     }
-    card.append(dl)
+    corpo.append(dl)
+
+    const huntPartes = []
+    if (extras.huntAbatesPorHora != null) huntPartes.push(T('{0} abates/h', compacto(extras.huntAbatesPorHora)))
+    if (extras.huntSaldo != null) huntPartes.push(T('{0} de saldo', num(extras.huntSaldo)))
+    if (extras.huntXpSessao != null) huntPartes.push(T('{0} XP na sessão', compacto(extras.huntXpSessao)))
+    if (huntPartes.length) {
+      const hunt = document.createElement('p')
+      hunt.className = 'card-sessao'
+      hunt.textContent = T('Hunt: {0}', huntPartes.join(' · '))
+      hunt.title = T('Lido do Hunt Analyzer do jogo')
+      corpo.append(hunt)
+    }
 
     if (extras.sessaoFonte) {
       const sessao = document.createElement('p')
@@ -239,38 +351,52 @@ function renderCard(conta, indice, total) {
       sessao.textContent = T('Sessão: {0}', partes.length ? partes.join(' · ') : T('sem dados'))
       sessao.title =
         extras.sessaoFonte === 'sessao-salva' ? T('Lida da sessão salva do jogo') : T('Lida do WebSocket')
-      card.append(sessao)
+      corpo.append(sessao)
     }
 
-    if (conta.jogoId === 'pokeidle-io') card.appendChild(blocoTwitch(conta, hud, extras))
+    if (conta.jogoId === 'pokeidle-io') corpo.append(blocoTwitch(conta, hud, extras))
 
     const limites = appState.alertas || {}
+    const temRevives = conta.jogoId !== 'pokeidle-world'
     const baixos = []
-    if (limites.pocoes > 0 && typeof hud.pocoes === 'number' && hud.pocoes <= limites.pocoes) {
+    const abaixoDoLimite = (chave, valor) =>
+      Boolean(limites[chave + 'Ativo']) &&
+      limites[chave] > 0 &&
+      typeof valor === 'number' &&
+      valor <= limites[chave]
+    if (abaixoDoLimite('pocoes', hud.pocoes)) {
       baixos.push(T('{0} poções', num(hud.pocoes)))
     }
-    if (limites.bolas > 0 && typeof hud.bolas === 'number' && hud.bolas <= limites.bolas) {
+    if (abaixoDoLimite('bolas', hud.bolas)) {
       baixos.push(T('{0} bolas', num(hud.bolas)))
     }
-    if (baixos.length) {
+    if (temRevives && abaixoDoLimite('revives', hud.revives)) {
+      baixos.push(T('{0} revives', num(hud.revives)))
+    }
+    if (limites.painel !== false && baixos.length) {
       const aviso = document.createElement('div')
       aviso.className = 'card-aviso'
       aviso.textContent = '⚠ ' + T('Acabando: {0}', baixos.join(' · '))
-      card.append(aviso)
+      corpo.append(aviso)
     }
   } else if (hud && hud.tela === 'login') {
     const p = document.createElement('p')
     p.className = 'card-sessao'
     p.textContent = T('Faça login no jogo desta conta.')
-    card.append(p)
+    corpo.append(p)
   } else if (hud && hud.tela === 'carregando') {
     const p = document.createElement('p')
     p.className = 'card-sessao'
     p.textContent = T('Carregando o jogo...')
-    card.append(p)
+    corpo.append(p)
   }
 
-  if (conta.jogoId === 'pokeidle-world') card.appendChild(blocoLivesWorld(conta))
+  const boostsBox = blocoBoosts(conta)
+  if (boostsBox) corpo.append(boostsBox)
+  if (conta.jogoId === 'pokeidle-world') {
+    const livesBox = blocoLivesWorld(conta)
+    if (livesBox) corpo.append(livesBox)
+  }
 
   const acoes = document.createElement('div')
   acoes.className = 'acoes'
@@ -287,7 +413,11 @@ function renderCard(conta, indice, total) {
     ),
     botao('▲', T('Mover para cima'), () => api.moverConta(conta.id, -1)),
     botao('▼', T('Mover para baixo'), () => api.moverConta(conta.id, 1)),
-    botao(T('Sessão'), T('Apagar a sessão salva desta conta (faz logout)'), async () => {
+    botao(T('Relogar'), T('Apagar a sessão e abrir o login do jogo nesta conta'), async () => {
+      if (!window.confirm(T('Relogar {0}? A sessão salva será apagada e o jogo vai pedir login.', conta.rotulo))) return
+      await api.relogarConta(conta.id)
+    }),
+    botao(T('Limpar sessão'), T('Apagar a sessão salva desta conta (faz logout)'), async () => {
       if (!window.confirm(T('Apagar a sessão salva de {0}? Você terá que entrar de novo no jogo.', conta.rotulo))) return
       await api.limparSessao(conta.id)
     }),
@@ -296,7 +426,8 @@ function renderCard(conta, indice, total) {
       await api.removeConta(conta.id)
     }),
   )
-  card.append(acoes)
+  corpo.append(acoes)
+  card.append(corpo)
   card.title = T('Clique para ver esta conta')
   card.addEventListener('click', (event) => {
     if (!event.target.closest('button') && conta.id !== appState.ativoId) api.focarConta(conta.id)
@@ -436,7 +567,7 @@ function blocoTwitch(conta, hud, extras) {
     if (!conta.twitchLogin) assistir.disabled = true
     acoes.appendChild(assistir)
   }
-  acoes.appendChild(entrar)
+  if (!conta.twitchLogin) acoes.appendChild(entrar)
   if (!conta.twitchLogin) {
     const notaLogin = document.createElement('p')
     notaLogin.className = 'tw-linha tw-dim'
@@ -471,65 +602,333 @@ function blocoTwitch(conta, hud, extras) {
 
 // Bloco de lives do Poke Idle World no cartao: entradas na Twitch e na Kick
 // (uma vez por conta) e o estado das lives abertas pelo modo automatico.
+// Os botoes de login ficam so na conta principal e somem quando a sessao ja
+// existe; nesse caso o cartao mostra que a rede esta conectada.
 function blocoLivesWorld(conta) {
+  // O aviso de lives so aparece nas contas principais, e sem texto de aviso:
+  // ficam apenas os botoes de login e os selos de sessao conectada.
+  const contasMundo = (appState.contas || []).filter((c) => c.jogoId === 'pokeidle-world')
+  const principalId =
+    appState.mainWorldId || (contasMundo[0] && contasMundo[0].id) || ''
+  if (conta.id !== principalId) return null
+
   const box = document.createElement('div')
   box.className = 'tw-box'
-  const titulo = document.createElement('div')
-  titulo.className = 'tw-titulo'
-  titulo.textContent = T('Lives (Poke Idle World)')
-  box.appendChild(titulo)
+  const logins = conta.loginsWorld || { twitch: false, kick: false }
 
-  const autoPrincipal = Boolean(appState.autoLives && appState.mainWorldId === conta.id)
-  const linha = document.createElement('p')
-  if (autoPrincipal) {
-    const abertas = Array.isArray(conta.worldLives) ? conta.worldLives : []
-    linha.className = 'tw-linha ' + (abertas.length ? 'tw-bonus' : 'tw-dim')
-    linha.textContent = abertas.length
-      ? T(
-          'Lives automáticas abertas: {0}',
-          abertas
-            .map((r) => (r.platform === 'kick' ? 'Kick' : 'Twitch') + ' ' + r.login)
-            .join(', '),
-        )
-      : T(
-          'Lives automáticas ligadas. Entre no jogo desta conta e faça login na Twitch ou na Kick para o app abrir as lives oficiais.',
-        )
-  } else {
-    linha.className = 'tw-linha tw-dim'
-    linha.textContent = T(
-      'Ligue "Abrir lives automaticamente" e escolha esta conta como principal para assistir às lives oficiais.',
-    )
-  }
-  box.appendChild(linha)
-
+  const redes = document.createElement('div')
+  redes.className = 'tw-redes'
   const acoes = document.createElement('div')
   acoes.className = 'tw-acoes'
-  acoes.append(
-    botao(T('Entrar na Twitch'), T('Abrir a Twitch nesta conta para fazer login'), () =>
-      api.loginLiveWorld(conta.id, 'twitch'),
-    ),
-    botao(T('Entrar na Kick'), T('Abrir a Kick nesta conta para fazer login'), () =>
-      api.loginLiveWorld(conta.id, 'kick'),
-    ),
-  )
-  box.appendChild(acoes)
-
-  const nota = document.createElement('p')
-  nota.className = 'tw-linha tw-dim'
-  nota.textContent = T('Entre na Twitch e na Kick uma vez nesta conta. A sessão fica no seu computador.')
-  box.appendChild(nota)
+  const chipConectado = (rotulo, titulo) => {
+    const chip = document.createElement('span')
+    chip.className = 'tw-conectado-chip'
+    chip.textContent = '✓ ' + T(rotulo)
+    chip.title = T(titulo)
+    redes.appendChild(chip)
+  }
+  if (logins.twitch) {
+    chipConectado('Twitch conectada', 'Sessão da Twitch salva neste computador.')
+  } else {
+    acoes.append(
+      botao(T('Entrar na Twitch'), T('Abrir a Twitch nesta conta para fazer login'), () =>
+        api.loginLiveWorld(conta.id, 'twitch'),
+      ),
+    )
+  }
+  if (logins.kick) {
+    chipConectado('Kick conectada', 'Sessão da Kick salva neste computador.')
+  } else {
+    acoes.append(
+      botao(T('Entrar na Kick'), T('Abrir a Kick nesta conta para fazer login'), () =>
+        api.loginLiveWorld(conta.id, 'kick'),
+      ),
+    )
+  }
+  if (redes.childElementCount) box.appendChild(redes)
+  if (acoes.childElementCount) box.appendChild(acoes)
+  if (!box.childElementCount) return null
   return box
 }
 
+// Bonus que o jogo manda pelo WebSocket: o cast e os outros bonus ativos.
+function blocoBoosts(conta) {
+  if (!conta.boostsVistos) return null
+  const lista = (Array.isArray(conta.boosts) ? conta.boosts : []).filter(
+    (b) => b && typeof b.key === 'string' && Number(b.pct) > 0,
+  )
+  const box = document.createElement('div')
+  box.className = 'card-boosts'
+  const cast = lista.find((b) => b.key === 'cast')
+  const castEl = document.createElement('span')
+  castEl.className = cast ? 'boost-chip' : 'boost-off'
+  castEl.textContent = cast ? '📡 ' + T('Cast ativo: +{0}%', num(cast.pct)) : '📡 ' + T('Cast desligado')
+  box.append(castEl)
+  for (const b of lista) {
+    if (b.key === 'cast') continue
+    const chip = document.createElement('span')
+    chip.className = 'boost-chip boost-' + b.key
+    const nome = T(BOOST_NOMES[b.key] || b.key)
+    chip.textContent = (BOOST_ICONES[b.key] || '✨') + ' ' + nome + ' ' + num(b.pct) + '%'
+    box.append(chip)
+  }
+  return box
+}
+
+const INTERVALO_PARCEIRO_MS = 60_000
+let parceirosChave = ''
+let parceirosAtuais = []
+let parceiroIndice = 0
+let parceiroTimer = null
+
+function agendarTrocaParceiro() {
+  if (parceiroTimer) clearTimeout(parceiroTimer)
+  parceiroTimer = null
+  if (parceirosAtuais.length < 2) return
+  parceiroTimer = setTimeout(() => {
+    parceiroTimer = null
+    parceiroIndice = (parceiroIndice + 1) % parceirosAtuais.length
+    mostrarParceiro(true)
+    agendarTrocaParceiro()
+  }, INTERVALO_PARCEIRO_MS)
+}
+
+function mostrarParceiro(animar) {
+  if (!barraParceiro) return
+  const p = parceirosAtuais[parceiroIndice]
+  if (!p) {
+    if (parceiroArea) parceiroArea.hidden = true
+    return
+  }
+  if (parceiroArea) parceiroArea.hidden = false
+  barraParceiro.setAttribute('aria-label', T('Parceiro') + ': ' + p.nome)
+  if (parceiroSelo) parceiroSelo.textContent = T('Parceiro')
+  if (parceiroGrupo) {
+    parceiroGrupo.textContent = p.grupo || ''
+    parceiroGrupo.hidden = !p.grupo
+  }
+  if (parceiroNome) parceiroNome.textContent = p.nome
+  if (parceiroTexto) {
+    parceiroTexto.textContent = p.texto || ''
+    parceiroTexto.hidden = !p.texto
+    parceiroTexto.title = T('Abrir {0} em uma nova janela do navegador', p.nome)
+    parceiroTexto.dataset.link = p.link
+  }
+  if (parceiroVisitar) {
+    parceiroVisitar.textContent = T('Conhecer oferta')
+    parceiroVisitar.title = T('Abrir {0} em uma nova janela do navegador', p.nome)
+    parceiroVisitar.dataset.link = p.link
+  }
+  if (animar) {
+    barraParceiro.classList.remove('trocando')
+    void barraParceiro.offsetWidth
+    barraParceiro.classList.add('trocando')
+  }
+}
+
+function renderParceiros() {
+  if (!barraParceiro) return
+  const lista = (Array.isArray(appState.parceiros) ? appState.parceiros : []).filter(
+    (p) => p && p.nome && p.link,
+  )
+  const idioma = window.IDLE_I18N && window.IDLE_I18N.idioma ? window.IDLE_I18N.idioma() : 'pt'
+  const chave = JSON.stringify(lista) + '|' + idioma
+  if (chave === parceirosChave) return
+  parceirosChave = chave
+  const linkAtual = parceirosAtuais[parceiroIndice] && parceirosAtuais[parceiroIndice].link
+  parceirosAtuais = lista
+  if (!lista.length) {
+    if (parceiroTimer) clearTimeout(parceiroTimer)
+    parceiroTimer = null
+    if (parceiroArea) parceiroArea.hidden = true
+    return
+  }
+  const atual = linkAtual ? lista.findIndex((p) => p.link === linkAtual) : 0
+  parceiroIndice = atual >= 0 ? atual : 0
+  mostrarParceiro(false)
+  agendarTrocaParceiro()
+}
+
+// Apoio via compartilhamento de banda (Mellowtel): switch na barra superior.
+function pintarApoio(info) {
+  const disponivel = Boolean(info && info.available)
+  if (apoioToggle) {
+    apoioToggle.disabled = !disponivel
+    apoioToggle.checked = Boolean(info && info.optIn)
+  }
+  if (apoioSwitch) {
+    apoioSwitch.title = T(
+      disponivel
+        ? 'Ativar ou desativar o apoio via compartilhamento de banda'
+        : 'Apoio indisponível neste momento',
+    )
+  }
+}
+
+function atualizarApoio() {
+  if (!apoioToggle || typeof api.mellowtelStatus !== 'function') return
+  api.mellowtelStatus().then(pintarApoio).catch(() => pintarApoio(null))
+}
+
+let apoioPopFixado = false
+function fecharPopApoio() {
+  apoioPopFixado = false
+  if (apoioPop) apoioPop.hidden = true
+  if (apoioMais) apoioMais.setAttribute('aria-expanded', 'false')
+  if (typeof api.setOverlay === 'function') api.setOverlay(false)
+}
+
+function ligarApoio() {
+  if (apoioToggle) {
+    apoioToggle.addEventListener('change', async () => {
+      apoioToggle.disabled = true
+      const result = await api.toggleSupport().catch(() => null)
+      if (!result || result.ok === false) {
+        adicionarAviso((result && result.error) || 'Não consegui mudar o apoio.')
+        atualizarApoio()
+        return
+      }
+      const optIn = Boolean(result.optIn)
+      apoioToggle.checked = optIn
+      apoioToggle.disabled = false
+      adicionarAviso(optIn ? 'Apoio ativado.' : 'Apoio desativado.')
+    })
+    atualizarApoio()
+  }
+  if (!apoioMaisWrap || !apoioMais || !apoioPop) return
+  const mostrar = () => {
+    apoioPop.hidden = false
+    apoioMais.setAttribute('aria-expanded', 'true')
+    if (typeof api.setOverlay === 'function') api.setOverlay(true)
+  }
+  const esconder = () => {
+    if (apoioPopFixado) return
+    apoioPop.hidden = true
+    apoioMais.setAttribute('aria-expanded', 'false')
+    if (typeof api.setOverlay === 'function') api.setOverlay(false)
+  }
+  apoioMaisWrap.addEventListener('mouseenter', mostrar)
+  apoioMaisWrap.addEventListener('mouseleave', esconder)
+  apoioMaisWrap.addEventListener('focusin', mostrar)
+  apoioMaisWrap.addEventListener('focusout', esconder)
+  apoioMais.addEventListener('click', (evento) => {
+    evento.stopPropagation()
+    if (!apoioPop.hidden && apoioPopFixado) {
+      fecharPopApoio()
+      return
+    }
+    apoioPopFixado = true
+    mostrar()
+  })
+  document.addEventListener('click', (evento) => {
+    if (apoioPopFixado && !apoioMaisWrap.contains(evento.target)) fecharPopApoio()
+  })
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && !apoioPop.hidden) fecharPopApoio()
+  })
+  for (const link of apoioPop.querySelectorAll('.apoio-link')) {
+    link.addEventListener('click', (evento) => {
+      evento.preventDefault()
+      const url = link.dataset.url
+      if (url && typeof api.abrirExterno === 'function') api.abrirExterno(url)
+    })
+  }
+}
+
+const ALERTAS_ABERTO_CHAVE = 'idle:alertas-aberto'
+let alertasAberto = true
+try {
+  alertasAberto = localStorage.getItem(ALERTAS_ABERTO_CHAVE) !== '0'
+} catch {
+  // sem armazenamento: comeca aberto
+}
+
+const CARDS_MIN_CHAVE = 'idle:cards-minimizados'
+const cardsMinimizados = (() => {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CARDS_MIN_CHAVE) || '[]')
+    return new Set(Array.isArray(lista) ? lista.filter((id) => typeof id === 'string') : [])
+  } catch {
+    return new Set()
+  }
+})()
+
+function alternarCardMinimizado(id) {
+  if (cardsMinimizados.has(id)) cardsMinimizados.delete(id)
+  else cardsMinimizados.add(id)
+  try {
+    localStorage.setItem(CARDS_MIN_CHAVE, JSON.stringify([...cardsMinimizados]))
+  } catch {
+    // sem armazenamento: vale so nesta sessao
+  }
+}
+
+// Perfil anonimo para as metricas: so tema, idioma e quantidade de cards
+// minimizados. O app principal junta os outros campos e envia uma vez ao dia.
+function informarPerfilUso() {
+  if (!api.enviarPerfil) return
+  const idioma = window.IDLE_I18N && window.IDLE_I18N.idioma ? window.IDLE_I18N.idioma() : 'pt'
+  try {
+    void api
+      .enviarPerfil({
+        tema: document.documentElement.dataset.tema || '',
+        idioma,
+        minimizados: cardsMinimizados.size,
+      })
+      .catch(() => undefined)
+  } catch {
+    // sem perfil: nao atrapalha o app
+  }
+}
+
+const AUTO_LIVES_ABERTO_CHAVE = 'idle:auto-lives-aberto'
+let autoLivesAberto = true
+try {
+  autoLivesAberto = localStorage.getItem(AUTO_LIVES_ABERTO_CHAVE) !== '0'
+} catch {
+  // sem armazenamento: comeca aberto
+}
+
+function aplicarAutoLivesAberto() {
+  if (autoLivesConteudo) autoLivesConteudo.hidden = !autoLivesAberto
+  if (autoLivesToggle) {
+    autoLivesToggle.textContent = autoLivesAberto ? '−' : '+'
+    autoLivesToggle.setAttribute('aria-expanded', autoLivesAberto ? 'true' : 'false')
+    const rotulo = T(autoLivesAberto ? 'Recolher lives automáticas' : 'Expandir lives automáticas')
+    autoLivesToggle.title = rotulo
+    autoLivesToggle.setAttribute('aria-label', rotulo)
+  }
+}
+
+function aplicarAlertasAberto() {
+  if (alertasConteudo) alertasConteudo.hidden = !alertasAberto
+  if (alertasToggle) {
+    alertasToggle.textContent = alertasAberto ? '−' : '+'
+    alertasToggle.setAttribute('aria-expanded', alertasAberto ? 'true' : 'false')
+    const rotulo = T(alertasAberto ? 'Recolher alertas' : 'Expandir alertas')
+    alertasToggle.title = rotulo
+    alertasToggle.setAttribute('aria-label', rotulo)
+  }
+}
+
+let avisoSeq = 0
 const avisoLista = []
 function adicionarAviso(textoAviso, ...args) {
-  avisoLista.push({ texto: textoAviso, args })
+  avisoSeq += 1
+  avisoLista.push({ id: avisoSeq, texto: textoAviso, args, em: Date.now() })
   while (avisoLista.length > 8) avisoLista.shift()
   renderAvisos()
 }
 
+function horaDoAviso(ms) {
+  const d = new Date(ms)
+  const dois = (n) => String(n).padStart(2, '0')
+  return `${dois(d.getHours())}:${dois(d.getMinutes())}:${dois(d.getSeconds())}`
+}
+
 function renderAvisos() {
   if (!avisosBox) return
+  if (limparAvisosBtn) limparAvisosBtn.disabled = !avisoLista.length
   if (!avisoLista.length) {
     avisosBox.textContent = ''
     const p = document.createElement('p')
@@ -542,14 +941,111 @@ function renderAvisos() {
   for (const item of avisoLista) {
     const div = document.createElement('div')
     div.className = 'aviso-item'
-    div.textContent = T(item.texto, ...(item.args || []))
+    const hora = document.createElement('span')
+    hora.className = 'aviso-hora'
+    hora.textContent = horaDoAviso(item.em)
+    hora.title = new Date(item.em).toLocaleString()
+    const texto = document.createElement('span')
+    texto.className = 'aviso-texto'
+    texto.textContent = T(item.texto, ...(item.args || []))
+    div.append(hora, texto)
     avisosBox.append(div)
   }
 }
 
+let audioAlerta = null
+
+function tocarAlertaSom() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext
+    if (!Ctx) return
+    if (!audioAlerta) audioAlerta = new Ctx()
+    if (audioAlerta.state === 'suspended') audioAlerta.resume().catch(() => {})
+    const inicio = audioAlerta.currentTime + 0.02
+    const notas = [880, 660, 880]
+    notas.forEach((freq, i) => {
+      const osc = audioAlerta.createOscillator()
+      const ganho = audioAlerta.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = freq
+      const t = inicio + i * 0.18
+      ganho.gain.setValueAtTime(0.0001, t)
+      ganho.gain.exponentialRampToValueAtTime(0.22, t + 0.02)
+      ganho.gain.exponentialRampToValueAtTime(0.0001, t + 0.16)
+      osc.connect(ganho)
+      ganho.connect(audioAlerta.destination)
+      osc.start(t)
+      osc.stop(t + 0.18)
+    })
+  } catch {
+    // Sem audio disponivel, o aviso visual continua.
+  }
+}
+
+function livesAtuais() {
+  if (!appState) return []
+  return (Array.isArray(appState.lives) ? appState.lives : []).filter((l) => l && l.id)
+}
+
+function focarLivePorIndice(passo) {
+  const lives = livesAtuais()
+  if (lives.length < 2) return
+  const atual = lives.findIndex((l) => l.ativa)
+  const base = atual >= 0 ? atual : 0
+  const alvo = lives[(base + passo + lives.length) % lives.length]
+  if (alvo) api.focarLive(alvo.id)
+}
+
+function renderMenuLives() {
+  if (!menuLives) return
+  const vendo = Boolean(appState && appState.vendoLives)
+  menuLives.hidden = !vendo
+  if (!vendo) return
+  const lives = livesAtuais()
+  if (menuLivesContador) menuLivesContador.textContent = lives.length ? `(${lives.length})` : ''
+  if (menuLivesLista) {
+    menuLivesLista.textContent = ''
+    if (!lives.length) {
+      const vazio = document.createElement('p')
+      vazio.className = 'nota dim'
+      vazio.textContent = T('Nenhuma live aberta.')
+      menuLivesLista.append(vazio)
+    }
+    for (const live of lives) {
+      const item = document.createElement('button')
+      item.type = 'button'
+      item.className = 'live-item' + (live.ativa ? ' ativa' : '')
+      item.title = T('Ir para esta live')
+      item.setAttribute('aria-pressed', live.ativa ? 'true' : 'false')
+      const topo = document.createElement('span')
+      topo.className = 'live-item-topo'
+      const plataforma = document.createElement('span')
+      plataforma.className = 'live-plataforma ' + (live.plataforma === 'kick' ? 'kick' : 'twitch')
+      plataforma.textContent = live.plataforma === 'kick' ? 'Kick' : 'Twitch'
+      const canal = document.createElement('span')
+      canal.className = 'live-canal'
+      canal.textContent = live.canal || ''
+      topo.append(plataforma, canal)
+      const conta = document.createElement('span')
+      conta.className = 'live-conta'
+      conta.textContent = live.conta || ''
+      item.append(topo, conta)
+      item.addEventListener('click', () => api.focarLive(live.id))
+      menuLivesLista.append(item)
+    }
+  }
+  if (liveAnterior) liveAnterior.disabled = lives.length < 2
+  if (liveProxima) liveProxima.disabled = lives.length < 2
+}
+
 function jogosHtml() {
+  const jogos = appState.jogos || []
+  const mostrar = jogos.length > 1
+  // Com um jogo so, a edicao nao mostra o seletor nem cria os botoes.
+  blocoJogos.hidden = !mostrar
   listaJogos.textContent = ''
-  for (const jogo of appState.jogos || []) {
+  if (!mostrar) return
+  for (const jogo of jogos) {
     const b = document.createElement('button')
     b.type = 'button'
     b.textContent = jogo.nome
@@ -566,16 +1062,37 @@ function render() {
     return
   }
   if (!appState) return
+  if (appState.nomeApp && document.title !== appState.nomeApp) {
+    document.title = appState.nomeApp
+    if (nomeAppEl) nomeAppEl.textContent = appState.nomeApp
+  }
   jogosHtml()
+  renderParceiros()
 
   for (const b of document.querySelectorAll('.layouts button[data-layout]')) {
     b.classList.toggle('ativo', b.dataset.layout === appState.layout)
+  }
+  for (const b of document.querySelectorAll('button[data-layout-live]')) {
+    b.classList.toggle('ativo', b.dataset.layoutLive === (appState.layoutLives || 'mosaico'))
   }
   const painelPos = ['esquerda', 'direita', 'superior', 'inferior'].includes(appState.painelPos)
     ? appState.painelPos
     : 'esquerda'
   const compacto = Boolean(appState.compacto)
-  const chaveVisual = painelPos + '|' + (compacto ? '1' : '0')
+  const minimizado = Boolean(appState.menuMinimizado)
+  if (painelMenu) painelMenu.classList.toggle('minimizado', minimizado)
+  if (restaurarMenu) {
+    restaurarMenu.textContent = painelPos === 'direita' ? '«' : '»'
+    const rotulo = T('Mostrar menu')
+    restaurarMenu.title = rotulo
+    restaurarMenu.setAttribute('aria-label', rotulo)
+  }
+  if (minimizarMenu) {
+    const rotulo = T('Minimizar menu')
+    minimizarMenu.title = rotulo
+    minimizarMenu.setAttribute('aria-label', rotulo)
+  }
+  const chaveVisual = painelPos + '|' + (compacto ? '1' : '0') + '|' + (minimizado ? '1' : '0')
   if (chaveVisual !== layoutVisualAtual) {
     layoutVisualAtual = chaveVisual
     document.body.dataset.painel = painelPos
@@ -617,11 +1134,11 @@ function render() {
       autoLivesNota.textContent = T('Ligado. Escolha a conta principal.')
     } else if (jogoSel === 'pokeidle-world') {
       autoLivesNota.textContent = T(
-        'Ligado. A conta principal do Poke Idle World abre até 5 lives oficiais ao vivo com bônus e troca quando a live cair.',
+        'Ligado. A conta principal do Poke Idle World abre até 5 lives oficiais ao vivo com bônus e troca quando a live cair. O cast é iniciado em todas as contas do Poke Idle World.',
       )
     } else {
       autoLivesNota.textContent = T(
-        'Ligado. A conta principal abre até 5 lives oficiais ao vivo com pontos e troca quando a live cair. Abra o painel "Bônus Twitch" no jogo para o app ler os canais.',
+        'Ligado. A conta principal abre até 2 lives oficiais ao vivo com pontos e troca quando a live cair. Abra o painel "Bônus Twitch" no jogo para o app ler os canais.',
       )
     }
   }
@@ -637,10 +1154,36 @@ function render() {
     verLivesBtn.disabled = !vendo && !appState.livesAbertas
   }
 
+  const temRevives = appState.jogoSelecionado !== 'pokeidle-world'
+  if (alertaRevivesItem) alertaRevivesItem.hidden = !temRevives
   const limites = appState.alertas || {}
-  if (document.activeElement !== alertaPocoes) alertaPocoes.value = String(limites.pocoes ?? 0)
-  if (document.activeElement !== alertaBolas) alertaBolas.value = String(limites.bolas ?? 0)
-  if (document.activeElement !== alertaModo) alertaModo.value = limites.modo || 'ambos'
+  const camposAlerta = [
+    { chave: 'pocoes', ativo: alertaPocoesAtivo, input: alertaPocoes },
+    { chave: 'bolas', ativo: alertaBolasAtivo, input: alertaBolas },
+    { chave: 'revives', ativo: alertaRevivesAtivo, input: alertaRevives },
+  ]
+  for (const campo of camposAlerta) {
+    const ativo = Boolean(limites[campo.chave + 'Ativo'])
+    if (campo.ativo && document.activeElement !== campo.ativo) campo.ativo.checked = ativo
+    if (campo.input) {
+      if (document.activeElement !== campo.input) campo.input.value = String(limites[campo.chave] ?? 0)
+      campo.input.disabled = !ativo
+    }
+  }
+  const painelAtivo = limites.painel !== false
+  const avisosAtivo = limites.avisos !== false
+  const somAtivo = limites.som !== false
+  if (alertaTipoPainel && document.activeElement !== alertaTipoPainel) alertaTipoPainel.checked = painelAtivo
+  if (alertaTipoAvisos && document.activeElement !== alertaTipoAvisos) alertaTipoAvisos.checked = avisosAtivo
+  if (alertaTipoSom && document.activeElement !== alertaTipoSom) alertaTipoSom.checked = somAtivo
+  const escolhidos = []
+  if (painelAtivo) escolhidos.push(T('Painel'))
+  if (avisosAtivo) escolhidos.push(T('Avisos'))
+  if (somAtivo) escolhidos.push(T('Som'))
+  if (alertaTiposResumo) alertaTiposResumo.textContent = escolhidos.length ? escolhidos.join(', ') : T('Nenhum')
+  aplicarAlertasAberto()
+  aplicarAutoLivesAberto()
+  renderMenuLives()
 
   const doJogo = contasDoJogo(appState.jogoSelecionado)
   contador.textContent = `${doJogo.length}/${appState.max}`
@@ -658,6 +1201,7 @@ function render() {
   doJogo.forEach((conta, indice) => {
     listaContas.append(renderCard(conta, indice, doJogo.length))
   })
+  renderAtualizacao()
   renderAvisos()
 }
 
@@ -704,6 +1248,12 @@ function converterLimite(input) {
 function temaSalvo() {
   try {
     const salvo = localStorage.getItem(TEMA_CHAVE)
+    // O antigo Game Boy Color virou Prompt; o novo Game Boy Color usa outra chave.
+    if (salvo === 'gbc' && localStorage.getItem(TEMA_VERSAO_CHAVE) !== '2') {
+      localStorage.setItem(TEMA_CHAVE, 'prompt')
+      localStorage.setItem(TEMA_VERSAO_CHAVE, '2')
+      return 'prompt'
+    }
     return TEMAS.includes(salvo) ? salvo : 'escuro'
   } catch {
     return 'escuro'
@@ -720,8 +1270,109 @@ function trocarTema(tema) {
   aplicarTema(tema)
   try {
     localStorage.setItem(TEMA_CHAVE, document.documentElement.dataset.tema)
+    localStorage.setItem(TEMA_VERSAO_CHAVE, '2')
   } catch {
     // sem armazenamento: vale so nesta sessao
+  }
+  informarPerfilUso()
+}
+
+// ---------- atualizacao automatica ----------
+
+function renderAtualizacao() {
+  if (!atualizacaoBox) return
+  const st = atualizacaoEstado || { fase: 'ociosa' }
+  atualizacaoBox.hidden = st.fase === 'ociosa'
+  atualizacaoBox.classList.toggle('pronto', st.fase === 'pronto')
+  atualizacaoBox.classList.toggle('erro', st.fase === 'erro')
+  if (atualizacaoBox.hidden) return
+  const versao = st.versao || ''
+  if (st.fase === 'disponivel') {
+    atualizacaoTexto.textContent = T('Versão {0} disponível.', versao)
+    atualizacaoAcao.textContent = T('Atualizar agora')
+    atualizacaoAcao.disabled = false
+  } else if (st.fase === 'baixando') {
+    const pct = Math.max(0, Math.min(100, Number(st.percentual) || 0))
+    atualizacaoTexto.textContent = pct > 0
+      ? T('Baixando atualização... {0}%', pct)
+      : T('Baixando atualização...')
+    atualizacaoAcao.textContent = T('Baixando...')
+    atualizacaoAcao.disabled = true
+  } else if (st.fase === 'pronto') {
+    atualizacaoTexto.textContent = T(
+      'Versão {0} pronta. Reinicie para carregar a nova versão.',
+      versao,
+    )
+    atualizacaoAcao.textContent = T('Reiniciar e atualizar')
+    atualizacaoAcao.disabled = false
+  } else if (st.fase === 'instalando') {
+    atualizacaoTexto.textContent = T('Reiniciando para atualizar...')
+    atualizacaoAcao.textContent = T('Reiniciando...')
+    atualizacaoAcao.disabled = true
+  } else if (st.fase === 'erro') {
+    atualizacaoTexto.textContent = T('Falha na atualização: {0}', st.erro || '')
+    atualizacaoAcao.textContent = T('Tentar novamente')
+    atualizacaoAcao.disabled = false
+  }
+}
+
+function aplicarEstadoAtualizacao(novo) {
+  if (!novo || typeof novo !== 'object') return
+  atualizacaoEstado = novo
+  renderAtualizacao()
+}
+
+async function verificarAtualizacaoApp(manual) {
+  let ultima = 0
+  try {
+    ultima = Number(localStorage.getItem(ATUALIZACAO_CHECK_KEY) || 0)
+  } catch {
+    // Sem armazenamento: verifica sempre.
+  }
+  if (!manual && Date.now() - ultima < 24 * 60 * 60_000) return
+  const r = await api.verificarAtualizacao()
+  try {
+    if (r && r.ok) localStorage.setItem(ATUALIZACAO_CHECK_KEY, String(Date.now()))
+  } catch {
+    // Sem armazenamento: segue sem salvar o horario.
+  }
+  if (!r || !r.ok) {
+    if (manual) {
+      adicionarAviso(
+        T('Não foi possível verificar a atualização: {0}', r && r.erro ? r.erro : ''),
+      )
+    }
+    return
+  }
+  if (manual) {
+    if (r.disponivel) adicionarAviso(T('Versão {0} disponível.', r.versao))
+    else adicionarAviso(T('Você está na versão mais recente.'))
+  }
+}
+
+function ligarAtualizacao() {
+  api.onAtualizacao((novo) => aplicarEstadoAtualizacao(novo))
+  if (atualizacaoAcao) {
+    atualizacaoAcao.addEventListener('click', async () => {
+      const st = atualizacaoEstado || {}
+      if (st.fase === 'disponivel' || st.fase === 'erro') {
+        const r = await api.baixarAtualizacao()
+        if (!r || !r.ok) {
+          adicionarAviso(T('Falha na atualização: {0}', (r && r.erro) || ''))
+        }
+      } else if (st.fase === 'pronto') {
+        atualizacaoAcao.disabled = true
+        const r = await api.instalarAtualizacao()
+        if (!r || !r.ok) {
+          atualizacaoAcao.disabled = false
+          renderAtualizacao()
+          adicionarAviso(T('Não foi possível iniciar a atualização.'))
+        }
+      }
+    })
+  }
+  if (verificarAtualizacaoBtn) {
+    verificarAtualizacaoBtn.addEventListener('click', () => void verificarAtualizacaoApp(true))
   }
 }
 
@@ -767,13 +1418,106 @@ async function iniciar() {
   for (const b of document.querySelectorAll('.layouts button[data-layout]')) {
     b.addEventListener('click', () => api.setLayout(b.dataset.layout))
   }
+  for (const b of document.querySelectorAll('button[data-layout-live]')) {
+    b.addEventListener('click', () => api.setLayoutLives(b.dataset.layoutLive))
+  }
+  if (minimizarMenu) minimizarMenu.addEventListener('click', () => api.setMenuMinimizado(true))
+  if (restaurarMenu) restaurarMenu.addEventListener('click', () => api.setMenuMinimizado(false))
+  if (liveAnterior) liveAnterior.addEventListener('click', () => focarLivePorIndice(-1))
+  if (liveProxima) liveProxima.addEventListener('click', () => focarLivePorIndice(1))
   if (seletorPainel) seletorPainel.addEventListener('change', () => api.setPainelPos(seletorPainel.value))
   if (compactoCb) compactoCb.addEventListener('change', () => api.setCompacto(compactoCb.checked))
   addConta.addEventListener('click', aoMudar)
   el('reload-all').addEventListener('click', () => api.recarregarTudo())
-  alertaPocoes.addEventListener('change', () => api.setAlertas({ pocoes: converterLimite(alertaPocoes) }))
-  alertaBolas.addEventListener('change', () => api.setAlertas({ bolas: converterLimite(alertaBolas) }))
-  alertaModo.addEventListener('change', () => api.setAlertas({ modo: alertaModo.value }))
+  const ligarAlerta = (chave, input, checkbox, padrao) => {
+    if (input) {
+      input.addEventListener('change', () => api.setAlertas({ [chave]: converterLimite(input) }))
+    }
+    if (checkbox && input) {
+      checkbox.addEventListener('change', () => {
+        const patch = { [chave + 'Ativo']: checkbox.checked }
+        if (checkbox.checked && converterLimite(input) <= 0) {
+          input.value = String(padrao)
+          patch[chave] = padrao
+        }
+        api.setAlertas(patch)
+      })
+    }
+  }
+  ligarAlerta('pocoes', alertaPocoes, alertaPocoesAtivo, 20)
+  ligarAlerta('bolas', alertaBolas, alertaBolasAtivo, 10)
+  ligarAlerta('revives', alertaRevives, alertaRevivesAtivo, 5)
+  for (const [controle, chave] of [
+    [alertaTipoPainel, 'painel'],
+    [alertaTipoAvisos, 'avisos'],
+    [alertaTipoSom, 'som'],
+  ]) {
+    if (controle) {
+      controle.addEventListener('change', () => api.setAlertas({ [chave]: controle.checked }))
+    }
+  }
+  if (autoLivesToggle) {
+    autoLivesToggle.addEventListener('click', () => {
+      autoLivesAberto = !autoLivesAberto
+      try {
+        localStorage.setItem(AUTO_LIVES_ABERTO_CHAVE, autoLivesAberto ? '1' : '0')
+      } catch {
+        // sem armazenamento: vale so nesta sessao
+      }
+      aplicarAutoLivesAberto()
+    })
+  }
+  if (alertasToggle) {
+    alertasToggle.addEventListener('click', () => {
+      alertasAberto = !alertasAberto
+      try {
+        localStorage.setItem(ALERTAS_ABERTO_CHAVE, alertasAberto ? '1' : '0')
+      } catch {
+        // sem armazenamento: vale so nesta sessao
+      }
+      aplicarAlertasAberto()
+    })
+  }
+  if (alertaTiposBtn && alertaTiposMenu) {
+    alertaTiposBtn.addEventListener('click', (evento) => {
+      evento.stopPropagation()
+      const abrir = alertaTiposMenu.hidden
+      alertaTiposMenu.hidden = !abrir
+      alertaTiposBtn.setAttribute('aria-expanded', abrir ? 'true' : 'false')
+      if (abrir) {
+        // Se nao couber abaixo do botao, abre para cima para mostrar as 3 opcoes.
+        alertaTiposMenu.classList.remove('para-cima')
+        const botaoRect = alertaTiposBtn.getBoundingClientRect()
+        const menuAltura = alertaTiposMenu.offsetHeight
+        if (window.innerHeight - botaoRect.bottom < menuAltura + 12) {
+          alertaTiposMenu.classList.add('para-cima')
+        }
+        const primeiro = alertaTiposMenu.querySelector('input')
+        if (primeiro) primeiro.focus()
+      } else {
+        alertaTiposMenu.classList.remove('para-cima')
+      }
+    })
+    document.addEventListener('click', (evento) => {
+      if (alertaTiposMenu.hidden) return
+      if (alertaTiposBtn.contains(evento.target) || alertaTiposMenu.contains(evento.target)) return
+      alertaTiposMenu.hidden = true
+      alertaTiposBtn.setAttribute('aria-expanded', 'false')
+    })
+    document.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Escape' || alertaTiposMenu.hidden) return
+      alertaTiposMenu.hidden = true
+      alertaTiposBtn.setAttribute('aria-expanded', 'false')
+      alertaTiposBtn.focus()
+    })
+  }
+  if (limparAvisosBtn) {
+    limparAvisosBtn.addEventListener('click', () => {
+      avisoLista.length = 0
+      renderAvisos()
+    })
+  }
+  ligarApoio()
   el('manter-ativo').addEventListener('change', (event) => api.setManterAtivo(event.target.checked))
   if (autoLivesCb) autoLivesCb.addEventListener('change', () => api.setAutoLives(autoLivesCb.checked))
   if (autoLivesMain)
@@ -781,15 +1525,40 @@ async function iniciar() {
   if (verLivesBtn)
     verLivesBtn.addEventListener('click', () => api.setVerLives(!(appState && appState.vendoLives)))
   el('sair').addEventListener('click', () => api.sair())
+  if (parceiroVisitar) {
+    parceiroVisitar.addEventListener('click', () => {
+      const link = parceiroVisitar.dataset.link
+      if (link) api.abrirLink(link)
+    })
+  }
+  if (parceiroTexto) {
+    const abrirAnuncio = () => {
+      const link = parceiroTexto.dataset.link
+      if (link) api.abrirLink(link)
+    }
+    parceiroTexto.addEventListener('click', abrirAnuncio)
+    parceiroTexto.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Enter' && evento.key !== ' ') return
+      evento.preventDefault()
+      abrirAnuncio()
+    })
+  }
   ligarDados()
+  ligarAtualizacao()
 
-  if (window.IDLE_I18N) window.IDLE_I18N.onChange(() => render())
+  if (window.IDLE_I18N) {
+    window.IDLE_I18N.onChange(() => {
+      render()
+      informarPerfilUso()
+    })
+  }
 
   api.onEstado((novo) => {
     appState = novo
     render()
   })
   api.onAviso((mensagem) => adicionarAviso(mensagem))
+  api.onAlertaSom(() => tocarAlertaSom())
   api.onHistorico((pontos) => {
     historico = Array.isArray(pontos) ? pontos : []
     render()
@@ -808,6 +1577,15 @@ async function iniciar() {
   }
   appState = await api.getEstado()
   render()
+  informarPerfilUso()
+  try {
+    const st = await api.estadoAtualizacao()
+    if (st) aplicarEstadoAtualizacao(st)
+  } catch {
+    // Sem estado de atualizacao salvo: segue para a verificacao normal.
+  }
+  void verificarAtualizacaoApp(false)
+  setInterval(() => void verificarAtualizacaoApp(false), 60 * 60_000)
 }
 
 void iniciar()

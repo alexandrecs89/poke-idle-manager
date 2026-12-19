@@ -1,6 +1,6 @@
 {
   "name": "poke-idle-multijogos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "author": "Poke Idle Manager",
   "license": "GPL-3.0-only",
@@ -9,6 +9,61 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && electron .",
-    "test": "npm run build && node scripts/test-leitor.js"
+    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-boosts.js && node scripts/test-parceiros.js && node scripts/test-alertas.js && node scripts/test-lives-layout.js && node scripts/test-leitor.js && node scripts/test-migracao.js && node scripts/test-atualizacao.js",
+    "icon": "node scripts/make-icon.js",
+    "dist": "npm run dist:principal",
+    "dist:principal": "node scripts/dist-edicao.js principal",
+    "dist:piw": "node scripts/dist-edicao.js piw",
+    "dist:pio": "node scripts/dist-edicao.js pio"
+  },
+  "build": {
+    "appId": "online.idleworld.pokeidlemanager",
+    "productName": "Poke Idle Manager",
+    "electronVersion": "45.7.0",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "renderer/**/*",
+      "src/assets/tray.png",
+      "src/assets/icon.png",
+      "package.json",
+      ".env"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Poke Idle Manager"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "electron": "45.7.0",
+    "electron-builder": "^26.18.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "mellowtel-electron": "^700.0.37"
   }
 }

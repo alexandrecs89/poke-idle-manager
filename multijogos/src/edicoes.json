@@ -1,0 +1,29 @@
+{
+  "principal": {
+    "nome": "Poke Idle Manager",
+    "appId": "online.idleworld.pokeidlemanager",
+    "pastaDados": "poke-idle-multijogos",
+    "artefato": "PokeIdleManager-Multi",
+    "executavel": "Poke Idle Manager Multi",
+    "atualizacaoUrl": "https://pokeidlemanager.com/latest-principal.json",
+    "jogos": ["pokeidle-io", "pokeidle-world"]
+  },
+  "piw": {
+    "nome": "Poke Idle Manager (PIW)",
+    "appId": "online.idleworld.pokemanager",
+    "pastaDados": "poke-idle-manager",
+    "artefato": "PokeIdleManager-PIW",
+    "executavel": "Poke Idle Manager PIW",
+    "atualizacaoUrl": "https://pokeidlemanager.com/latest.json",
+    "jogos": ["pokeidle-world"]
+  },
+  "pio": {
+    "nome": "Poke Idle Manager (PI.IO)",
+    "appId": "online.idleworld.pokeidlemanager.pio",
+    "pastaDados": "poke-idle-manager-pio",
+    "artefato": "PokeIdleManager-PIO",
+    "executavel": "Poke Idle Manager PIO",
+    "atualizacaoUrl": "https://pokeidlemanager.com/latest-pio.json",
+    "jogos": ["pokeidle-io"]
+  }
+}

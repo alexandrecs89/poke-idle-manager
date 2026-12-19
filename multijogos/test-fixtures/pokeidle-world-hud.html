@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>HUD fake do Poke Idle World</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: sans-serif; }
+      .hidden { display: none !important; }
+      .phud, .phud *, .ha-window, .ha-window *, .inv-slot, .inv-slot *,
+      .cap-balls, .cap-balls * { display: block; width: 220px; height: 20px; }
+      .sbar-hp .sbar-fill, .sbar-exp .sbar-fill { height: 8px; }
+      .nsh-gold { display: inline-block; width: 160px; height: 20px; }
+    </style>
+  </head>
+  <body>
+    <div class="phud game-hud-tl">
+      <div class="phud-head">
+        <div class="phud-trainer">
+          <span class="phud-tname">TreinadorWorld</span>
+          <span class="phud-tloc">Nível 120 · Cerulean</span>
+        </div>
+      </div>
+      <div class="phud-party">
+        <button type="button" class="phud-mon active">
+          <div class="phud-info">
+            <div class="phud-line">
+              <span class="phud-name">Charizard</span>
+              <span class="phud-lv">Lv.150</span>
+            </div>
+            <div class="sbar sbar-hp">
+              <div class="sbar-fill" style="width: 82%"></div>
+              <span class="sbar-txt">820/1000</span>
+            </div>
+            <div class="sbar sbar-exp">
+              <div class="sbar-fill" style="width: 45%"></div>
+              <span class="sbar-txt">EXP 45%</span>
+            </div>
+          </div>
+        </button>
+        <button type="button" class="phud-mon">
+          <div class="phud-info">
+            <div class="phud-line">
+              <span class="phud-name">Pikachu</span>
+              <span class="phud-lv">Lv.42</span>
+            </div>
+            <div class="sbar sbar-hp">
+              <div class="sbar-fill" style="width: 100%"></div>
+              <span class="sbar-txt">500/500</span>
+            </div>
+            <div class="sbar sbar-exp">
+              <div class="sbar-fill" style="width: 10%"></div>
+              <span class="sbar-txt">EXP 10%</span>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <span class="nsh-gold">💲 2.500.000</span>
+
+    <div class="ha-window">
+      <div class="ha-rates">
+        <span class="ha-rate pos">📈 +$66.058,25/h</span>
+        <span class="ha-rate xp">✨ 6.716.426 XP/h</span>
+        <span class="ha-rate">⚔️ 1.234/h</span>
+      </div>
+      <div class="ha-balance"><b>−$ 12.345</b></div>
+      <div class="ha-card ha-xp"><b>9.876.543</b></div>
+    </div>
+
+    <div class="inv-grid">
+      <div class="inv-slot">
+        <img class="inv-ico" alt="Small Potion" src="x.png" />
+        <span class="inv-qty">100</span>
+      </div>
+      <div class="inv-slot">
+        <img class="inv-ico" alt="Ultimate Potion" src="x.png" />
+        <span class="inv-qty">20</span>
+      </div>
+      <div class="inv-slot">
+        <img class="inv-ico" alt="Potion" src="x.png" />
+      </div>
+      <div class="inv-slot">
+        <img class="inv-ico" alt="Potion" src="x.png" />
+        <span class="inv-qty inv-inf">∞</span>
+      </div>
+      <div class="inv-slot">
+        <img class="inv-ico" alt="Poké Ball" src="x.png" />
+        <span class="inv-qty">50</span>
+      </div>
+      <div class="inv-slot">
+        <img class="inv-ico" alt="Revive" src="x.png" />
+        <span class="inv-qty">3</span>
+      </div>
+      <div class="inv-slot">
+        <img class="inv-ico" alt="Berry" src="x.png" />
+        <span class="inv-qty">7</span>
+      </div>
+    </div>
+
+    <div class="cap-balls">
+      <button class="cap-chip" type="button" title="Poké Ball">
+        <span class="cap-chip-n">41</span>
+      </button>
+      <button class="cap-chip" type="button" title="Ultra Ball">
+        <span class="cap-chip-n">326</span>
+      </button>
+    </div>
+  </body>
+</html>
