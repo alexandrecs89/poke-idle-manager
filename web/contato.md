@@ -16,7 +16,7 @@ presencial. Todo contato é por e-mail.
 Para agilizar, escreva:
 
 - a versão do Windows;
-- a versão do app (instalador ou portátil);
+- a versão do app (Multi, PIW ou PI.IO) e o número da versão;
 - o que você esperava e o que aconteceu;
 - uma cópia da mensagem de erro, se houver.
 

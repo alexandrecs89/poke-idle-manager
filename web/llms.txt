@@ -1,20 +1,22 @@
 # Poke Idle Manager
 
-> Poke Idle Manager é um programa grátis para Windows que mostra até 4 contas do
-> jogo Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de live.
-> O app só lê o que já aparece na tela do jogo. Ele não clica, não automatiza e
-> não joga por ninguém. Toda ação no jogo é do usuário. O projeto é independente
-> e não tem vínculo com os criadores do Poke Idle World.
+> Poke Idle Manager é um programa grátis para Windows que mostra até 4 contas por
+> jogo de PokeIdle.io e Poke Idle World em uma janela: XP por hora, ouro, itens e
+> bônus de live. O app só lê o que já aparece na tela do jogo. Ele não clica, não
+> automatiza e não joga por ninguém. Toda ação no jogo é do usuário. O projeto é
+> independente e não tem vínculo com os criadores dos jogos.
 
 ## Fatos principais
 
 - Tipo: software desktop gratuito para Windows 10 e 11 (arquivo .exe).
-- Limite: 4 contas, o mesmo limite das regras do jogo.
+- Limite: 4 contas por jogo.
 - Dados: o app não guarda e-mail nem senha do jogo. Ele guarda só a sessão que o
   jogo cria, no próprio computador do usuário.
 - Leitura: os números vêm da conexão do jogo (WebSocket), sem clicar na tela.
-- Bônus de live: o app calcula XP com 5 lives da Twitch. Com 2 destaques o bônus
-  é 35%; sem destaques, 25%.
+- Edições: Multi (principal, PokeIdle.io e Poke Idle World), PIW (só Poke Idle
+  World, mantém os dados da versão antiga) e PI.IO (só PokeIdle.io).
+- Bônus de live: no Poke Idle World, o app calcula XP com 5 lives da Twitch. Com
+  2 destaques o bônus é 35%; sem destaques, 25%.
 - Preço: zero. O projeto se mantém com links de afiliado e apoio opcional.
 - Apoio opcional: o app tem um apoio por compartilhamento de banda, desligado
   por padrão, feito com o serviço Mellowtel. O usuário liga e desliga no próprio
@@ -32,7 +34,7 @@
 - [Início](https://pokeidlemanager.com/): o que é o app, como funciona e download.
 - [Guias](https://pokeidlemanager.com/guias.html): cinco guias curtos do app.
 - [Requisitos](https://pokeidlemanager.com/requisitos.html): Windows, espaço, conexão e conta.
-- [Comparação](https://pokeidlemanager.com/comparacao.html): app contra quatro abas; instalador contra portátil.
+- [Comparação](https://pokeidlemanager.com/comparacao.html): app contra quatro abas e as três edições (Multi, PIW e PI.IO).
 - [Changelog](https://pokeidlemanager.com/changelog.html): versões publicadas, com data.
 - [Autor](https://pokeidlemanager.com/autor.html): quem faz o projeto.
 - [O que o app lê](https://pokeidlemanager.com/o-que-o-app-le.html): lista exata dos dados lidos do jogo.
@@ -55,10 +57,14 @@
 
 ## Download
 
-- Instalador (NSIS): https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.13.exe
-- Versão portátil: https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.13.exe
-- SHA-256 do instalador: c84f54e62cb4e653c227027e4a8af8b7ca3506a4b7038f9320286216843e26b1
-- SHA-256 do portátil: d6065c77a6bdb9bdc7f2b52c1bbfd26d8c75cbb7e05a8e0164e7ba628672c30b
+Versão 0.2.0 para Windows 10 e 11, 64 bits.
+
+- Poke Idle Manager (Multi, principal — PokeIdle.io e Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe
+- SHA-256 do Multi: 9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0
+- PIW (só Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe
+- SHA-256 do PIW: 4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f
+- PI.IO (só PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe
+- SHA-256 do PI.IO: 44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422
 - Dados dos arquivos em JSON (versão, tamanho, data e SHA-256): https://pokeidlemanager.com/downloads.json
 
 ## Para agentes de IA

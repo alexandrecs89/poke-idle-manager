@@ -20,7 +20,7 @@ const path = require('node:path');
 
 const webDir = path.resolve(__dirname, '..', 'web');
 const SITE = 'https://pokeidlemanager.com';
-const HOJE = '2026-12-17';
+const HOJE = '2026-12-19';
 
 // Data longa a partir de HOJE, para o aviso "Última atualização" de cada idioma.
 const MESES = {
@@ -280,18 +280,17 @@ PAGINAS.push({
         <a class="card" href="/guide/four-accounts"><b>Até 4 contas em uma janela</b><span>Como abrir, nomear e alternar entre as contas.</span></a>
         <a class="card" href="/guide/xp-per-hour"><b>XP por hora e ouro</b><span>O que cada número do cartão mostra e o que é o histórico de 24 h.</span></a>
         <a class="card" href="/guide/live-bonus"><b>Bônus de live</b><span>As 5 lives, os 2 destaques e os 35% ou 25%.</span></a>
-        <a class="card" href="/guide/install"><b>Instalação e conferência</b><span>Instalador, versão portátil, aviso do Windows e SHA-256.</span></a>
+        <a class="card" href="/guide/install"><b>Instalação e conferência</b><span>Instalador 0.2.0, aviso do Windows e SHA-256.</span></a>
         <a class="card" href="/guide/read-only"><b>O que o app lê</b><span>Leitura só, sem clique, sem senha guardada e sem aposta.</span></a>
       </div>
 
       <h2>Antes de começar</h2>
       <p>
-        Você precisa de uma conta no Poke Idle World e de um Windows 10 ou 11 de 64 bits.
+        Você precisa de uma conta em PokeIdle.io ou no Poke Idle World e de um Windows 10 ou 11 de 64 bits.
         Veja a <a href="/requirements">página de requisitos</a>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.13.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
       </p>
 `,
 });
@@ -301,7 +300,7 @@ PAGINAS.push({
   arquivo: 'requisitos.html',
   titulo: 'Requisitos — Poke Idle Manager',
   descricao:
-    'O que o Poke Idle Manager precisa para rodar: Windows 10 ou 11 de 64 bits, conexão com a internet, uma conta no jogo e 122,7 MB de arquivo.',
+    'O que o Poke Idle Manager precisa para rodar: Windows 10 ou 11 de 64 bits, conexão com a internet, uma conta no jogo e 125,3 MB de arquivo.',
   kicker: 'Requisitos',
   h1: 'Requisitos para rodar o app',
   jsonld: {
@@ -327,8 +326,8 @@ PAGINAS.push({
         <tbody>
           <tr><td><b>Windows 10 ou 11</b></td><td class="sim">Sim</td><td>Versão de 64 bits.</td></tr>
           <tr><td><b>Conexão com a internet</b></td><td class="sim">Sim</td><td>O jogo roda no navegador. Sem internet, a conta não carrega.</td></tr>
-          <tr><td><b>Conta no Poke Idle World</b></td><td class="sim">Sim</td><td>O app não cria conta. A conta é criada no site do jogo.</td></tr>
-          <tr><td><b>122,7 MB livres</b></td><td class="sim">Sim</td><td>É o tamanho do instalador. A versão portátil tem 111,6 MB.</td></tr>
+          <tr><td><b>Conta em PokeIdle.io ou Poke Idle World</b></td><td class="sim">Sim</td><td>O app não cria conta. A conta é criada no site do jogo.</td></tr>
+          <tr><td><b>125,3 MB livres</b></td><td class="sim">Sim</td><td>É o tamanho do instalador.</td></tr>
           <tr><td><b>Cadastro no site do app</b></td><td class="sim">Opcional</td><td>O cadastro é opcional, no app. Pede e-mail e senha; o site guarda o hash da senha.</td></tr>
           <tr><td><b>Pagamento ou cartão</b></td><td class="nao">Não</td><td>O app é grátis.</td></tr>
           <tr><td><b>macOS, Linux, Android ou iPhone</b></td><td class="nao">Não</td><td>Esta versão é só para Windows.</td></tr>
@@ -338,14 +337,12 @@ PAGINAS.push({
 
       <h2>Contas</h2>
       <p>
-        O app mostra até 4 contas. Esse é o limite das regras do Poke Idle World. Cada conta
-        tem a sua sessão do jogo separada.
+        O app mostra até 4 contas por jogo. Cada conta tem a sua sessão do jogo separada.
       </p>
 
       <h2>Espaço em disco</h2>
       <p>
-        O instalador tem 122,7 MB. A versão portátil tem 111,6 MB e roda de uma pasta ou
-        de um pendrive, sem instalar.
+        O instalador tem 125,3 MB. As três edições (Multi, PIW e PI.IO) têm o mesmo tamanho.
       </p>
 
       <h2>Primeira vez</h2>
@@ -356,8 +353,7 @@ PAGINAS.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.13.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
       </p>
 `,
 });
@@ -366,8 +362,7 @@ PAGINAS.push({
 PAGINAS.push({
   arquivo: 'comparacao.html',
   titulo: 'Comparação — app contra quatro abas do navegador',
-  descricao:
-    'Diferenças entre abrir quatro abas do jogo e usar o Poke Idle Manager. Também a diferença entre o instalador e a versão portátil.',
+    descricao: 'Diferenças entre abrir quatro abas do jogo e usar o Poke Idle Manager. Também as diferenças entre as três edições: Multi, PIW e PI.IO.',
   kicker: 'Comparação',
   h1: 'Quatro abas ou o app',
   jsonld: {
@@ -375,7 +370,7 @@ PAGINAS.push({
     '@type': 'Article',
     '@id': `${SITE}/comparacao.html#artigo`,
     headline: 'Quatro abas do navegador ou o Poke Idle Manager',
-    description: 'Comparação entre abrir quatro abas do jogo e usar o app. E entre instalador e versão portátil.',
+    description: 'Comparação entre abrir quatro abas do jogo e usar o app. E entre as três edições: Multi, PIW e PI.IO.',
     inLanguage: 'pt-BR',
     datePublished: HOJE,
     dateModified: HOJE,
@@ -402,27 +397,25 @@ PAGINAS.push({
           <tr><td><b>Bônus de live</b></td><td>Você confere conta por conta</td><td>Mostra o bônus de cada conta</td></tr>
           <tr><td><b>Clique no jogo</b></td><td class="nao">Não</td><td class="nao">Não</td></tr>
           <tr><td><b>Senha guardada</b></td><td class="nao">Não</td><td class="nao">Não</td></tr>
-          <tr><td><b>Limite de contas</b></td><td>4, pelas regras do jogo</td><td>4, pelas regras do jogo</td></tr>
+          <tr><td><b>Limite de contas</b></td><td>4 por jogo, pelas regras do jogo</td><td>4 por jogo, pelas regras do jogo</td></tr>
         </tbody>
       </table>
 
-      <h2>Instalador ou versão portátil</h2>
+      <h2>As três edições</h2>
       <table>
         <thead>
-          <tr><th>Item</th><th>Instalador</th><th>Portátil</th></tr>
+          <tr><th>Item</th><th>Multi (principal)</th><th>PIW</th><th>PI.IO</th></tr>
         </thead>
         <tbody>
-          <tr><td><b>Instala no computador</b></td><td class="sim">Sim</td><td class="nao">Não</td></tr>
-          <tr><td><b>Atalho na área de trabalho</b></td><td class="sim">Sim</td><td class="nao">Não</td></tr>
-          <tr><td><b>Roda de pendrive</b></td><td class="nao">Não</td><td class="sim">Sim</td></tr>
-          <tr><td><b>Remover</b></td><td>Pelo painel do Windows</td><td>Basta apagar o arquivo</td></tr>
-          <tr><td><b>Tamanho</b></td><td>122,7 MB</td><td>111,6 MB</td></tr>
-          <tr><td><b>Preço</b></td><td>Zero</td><td>Zero</td></tr>
+          <tr><td><b>Jogos</b></td><td>PokeIdle.io e Poke Idle World</td><td>Só Poke Idle World</td><td>Só PokeIdle.io</td></tr>
+          <tr><td><b>Dados da versão antiga</b></td><td class="nao">Não</td><td class="sim">Sim</td><td class="nao">Não</td></tr>
+          <tr><td><b>Tamanho</b></td><td>125,3 MB</td><td>125,3 MB</td><td>125,3 MB</td></tr>
+          <tr><td><b>Preço</b></td><td>Zero</td><td>Zero</td><td>Zero</td></tr>
         </tbody>
       </table>
 
       <p>
-        Os dois arquivos têm SHA-256 publicado. Veja como conferir no
+        Os três instaladores têm SHA-256 publicado. Veja como conferir no
         <a href="/guide/install">guia de instalação</a>.
       </p>
 `,
@@ -450,6 +443,14 @@ PAGINAS.push({
   },
   corpo: `
       <p>Esta lista começa na primeira versão pública. Nada é anunciado antes de estar no ar.</p>
+
+      <h2>0.2.0 — 19 de dezembro de 2026</h2>
+      <ul>
+        <li>Três edições: Poke Idle Manager (Multi), para PokeIdle.io e Poke Idle World; PIW, só para Poke Idle World; e PI.IO, só para PokeIdle.io.</li>
+        <li>Atualização automática em segundo plano, com download e botão "Reiniciar e atualizar".</li>
+        <li>PIW mantém as contas e sessões da versão antiga.</li>
+        <li>Até 4 contas por jogo, seis temas, histórico de 24 h com exportação CSV e backup das configurações.</li>
+      </ul>
 
       <h2>0.1.13 — 17 de dezembro de 2026</h2>
       <ul>
@@ -726,7 +727,7 @@ PAGINAS.push({
         leitura do WebSocket fica em <code>src/main.ts</code>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
       </p>
 `,
@@ -735,17 +736,17 @@ PAGINAS.push({
 // ------------------------------------------------------------------ guias
 const fourAccounts = {
   arquivo: 'guia-4-contas.html',
-  titulo: 'Guia: até 4 contas do Poke Idle World em uma janela',
+  titulo: 'Guia: até 4 contas por jogo em uma janela',
   descricao:
-    'Passo a passo para abrir até 4 contas no Poke Idle Manager, escolher a visualização e alternar entre as contas.',
+    'Passo a passo para abrir até 4 contas por jogo no Poke Idle Manager, escolher a visualização e alternar entre as contas.',
   kicker: 'Guia',
   h1: 'Quatro contas em uma janela',
   tempo: 'PT5M',
   passos: [
-    { titulo: 'Baixe e abra o app', texto: 'Use o instalador ou a versão portátil. Abra o Poke Idle Manager no Windows.' },
+    { titulo: 'Baixe e abra o app', texto: 'Baixe a versão principal (Multi) e instale no Windows.' },
     { titulo: 'Clique em + Conta', texto: 'O app abre o jogo em um painel próprio. Cada conta tem um painel.' },
     { titulo: 'Faça o login uma vez', texto: 'Entre no jogo dentro do painel. O app não vê nem guarda a sua senha.' },
-    { titulo: 'Repita até 4 contas', texto: 'O limite é 4 contas, o mesmo das regras do Poke Idle World.' },
+    { titulo: 'Repita até 4 contas', texto: 'O limite é 4 contas por jogo.' },
     { titulo: 'Escolha a visualização', texto: 'Grade mostra quatro quadros. Destaque mostra uma conta grande. Única mostra só a conta escolhida.' },
   ],
 };
@@ -774,11 +775,11 @@ ${listaPassos(fourAccounts.passos)}
 
       <h2>Limite</h2>
       <p>
-        Até 4 contas. O app não ajuda a passar desse limite, porque o limite é do jogo.
+        Até 4 contas por jogo. O app não ajuda a passar desse limite.
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -889,16 +890,16 @@ const installGuide = {
   arquivo: 'guia-instalacao.html',
   titulo: 'Guia: instalar o Poke Idle Manager e conferir o arquivo',
   descricao:
-    'Como instalar o Poke Idle Manager no Windows 10 ou 11, usar a versão portátil, passar pelo aviso do SmartScreen e conferir o SHA-256.',
+    'Como instalar o Poke Idle Manager no Windows 10 ou 11, passar pelo aviso do SmartScreen e conferir o SHA-256.',
   kicker: 'Guia',
   h1: 'Instalação e conferência',
   tempo: 'PT5M',
   passos: [
-    { titulo: 'Escolha o arquivo', texto: 'Instalador para uso fixo no computador. Portátil para rodar de uma pasta ou de um pendrive.' },
-    { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O instalador tem 122,7 MB e o portátil tem 111,6 MB.' },
+    { titulo: 'Escolha o arquivo', texto: 'Multi é a edição principal e atende PokeIdle.io e Poke Idle World. PIW e PI.IO atendem um jogo só.' },
+    { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O instalador tem 125,3 MB.' },
     { titulo: 'Passe pelo aviso do Windows', texto: 'Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.' },
-    { titulo: 'Instale ou abra', texto: 'O instalador cria o atalho na área de trabalho. A versão portátil só abre.' },
-    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Setup-0.1.13.exe -Algorithm SHA256 e compare com o valor do site.' },
+    { titulo: 'Instale', texto: 'O instalador cria o atalho na área de trabalho.' },
+    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256 e compare com o valor do site.' },
   ],
 };
 PAGINAS.push({
@@ -906,8 +907,7 @@ PAGINAS.push({
   jsonld: comoFazer(installGuide),
   corpo: `
       <p>
-        O app é um arquivo .exe: o instalador tem 122,7 MB e a versão portátil tem 111,6 MB. Não há instalador de terceiro, não há anúncio e não
-        há cadastro.
+        O app instala a partir de um arquivo .exe de 125,3 MB. Não há instalador de terceiro, não há anúncio e não há cadastro.
       </p>
 ${listaPassos(installGuide.passos)}
 
@@ -921,10 +921,13 @@ ${listaPassos(installGuide.passos)}
       <h2>SHA-256 dos arquivos</h2>
       <div class="box">
         <p>
-          Instalador:<br /><code>c84f54e62cb4e653c227027e4a8af8b7ca3506a4b7038f9320286216843e26b1</code>
+          Multi (principal):<br /><code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code>
         </p>
         <p style="margin-top:8px">
-          Portátil:<br /><code>d6065c77a6bdb9bdc7f2b52c1bbfd26d8c75cbb7e05a8e0164e7ba628672c30b</code>
+          PIW:<br /><code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code>
+        </p>
+        <p style="margin-top:8px">
+          PI.IO:<br /><code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code>
         </p>
       </div>
       <p>
@@ -934,13 +937,11 @@ ${listaPassos(installGuide.passos)}
 
       <h2>Como remover</h2>
       <p>
-        O instalador pode ser removido pelo painel do Windows, em Aplicativos. A versão
-        portátil não instala nada: basta apagar o arquivo.
+        O instalador pode ser removido pelo painel do Windows, em Aplicativos.
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Baixar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.13.exe" download>Baixar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
       </p>
 `,
 });
@@ -1132,7 +1133,7 @@ ${p.corpo}
 
     <footer>
       <div class="wrap">
-        Poke Idle Manager is an independent panel. It is not affiliated with the Poke Idle World creators.
+        Poke Idle Manager is an independent panel. It is not affiliated with the PokeIdle.io or Poke Idle World creators.
         <nav style="margin-top:8px">
 ${RODAPE_EN.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\n')}
         </nav>
@@ -1162,8 +1163,7 @@ function artigoEn(p, tipo = 'Article') {
 
 const DOWNLOADS_EN = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Download installer</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.13.exe" download>Download portable</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download installer</a>
       </p>`;
 
 const PAGINAS_EN = [];
@@ -1172,11 +1172,11 @@ PAGINAS_EN.push({
   arquivo: 'en/index.html',
   url: '/en/',
   pt: '/',
-  titulo: 'Poke Idle Manager — up to 4 Poke Idle World accounts in one window',
+  titulo: 'Poke Idle Manager — PokeIdle.io and Poke Idle World in one window',
   descricao:
-    'Free Windows app that shows up to 4 Poke Idle World accounts in one window: XP per hour, gold, items and live bonus. The app only reads the game.',
+    'Free Windows app that shows up to 4 accounts per game from PokeIdle.io and Poke Idle World in one window: XP per hour, gold, items and live bonus. The app only reads the game.',
   kicker: 'English',
-  h1: 'Up to 4 Poke Idle World accounts in one window',
+  h1: 'PokeIdle.io and Poke Idle World in one window',
   jsonld: {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -1184,14 +1184,14 @@ PAGINAS_EN.push({
     name: 'Poke Idle Manager (English)',
     url: `${SITE}/en/`,
     inLanguage: 'en',
-    datePublished: HOJE,
+    datePublished: '2026-12-17',
     dateModified: HOJE,
     publisher: organizacao(),
   },
   corpo: `
       <p>
-        Poke Idle Manager is a free app for Windows 10 and 11. It shows up to 4 Poke Idle
-        World accounts in one window: XP per hour, gold, items and live bonus.
+        Poke Idle Manager is a free app for Windows 10 and 11. It shows up to 4 accounts per
+        game from PokeIdle.io and Poke Idle World in one window: XP per hour, gold, items and live bonus.
       </p>
 
       <div class="box">
@@ -1204,7 +1204,8 @@ PAGINAS_EN.push({
       <h2>Main facts</h2>
       <ul>
         <li>Free desktop app for Windows 10 and 11, 64 bits.</li>
-        <li>Up to 4 accounts, the same limit as the game rules.</li>
+        <li>PokeIdle.io and Poke Idle World in the same app (Multi edition).</li>
+        <li>Up to 4 accounts per game.</li>
         <li>No game e-mail or password is stored. Only the game session stays on your computer.</li>
         <li>Grid, spotlight or single account view.</li>
         <li>History of the last 24 hours per account.</li>
@@ -1212,11 +1213,39 @@ PAGINAS_EN.push({
       </ul>
 
       <h2>Download</h2>
-${DOWNLOADS_EN}
-      <p>
-        Version 0.1.13: 122.7 MB installer and 111.6 MB portable. The Windows SmartScreen may warn on first run, because the app
-        has no paid code signature yet. Click "More info" and then "Run anyway". The SHA-256
-        values are on <a href="/downloads.json">downloads.json</a>.
+
+      <p>Version 0.2.0 for Windows 10 and 11, 64 bits. Poke Idle Manager is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO are separate editions for one game only.</p>
+
+      <div class="box">
+        <p class="kicker" style="margin:0 0 4px">Main edition · recommended</p>
+        <h3 style="margin-top:0">Poke Idle Manager (Multi) — PokeIdle.io and Poke Idle World</h3>
+        <p>The main app serves both games, with up to 4 accounts per game. Use this edition if you play PokeIdle.io, Poke Idle World or both.</p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download Poke Idle Manager (.exe)</a></p>
+        <p style="margin-top:10px">Size: 125.3 MB (131,363,583 bytes).</p>
+        <p>SHA-256: <code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code></p>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0">PIW — Poke Idle World only</h3>
+        <p>Separate edition for Poke Idle World only. Uses the same data folder as the old version and keeps your accounts.</p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe" download>Download PIW (.exe)</a></p>
+        <p style="margin-top:10px">Size: 125.3 MB (131,363,745 bytes).</p>
+        <p>SHA-256: <code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code></p>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0">PI.IO — PokeIdle.io only</h3>
+        <p>Separate edition for PokeIdle.io only.</p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe" download>Download PI.IO (.exe)</a></p>
+        <p style="margin-top:10px">Size: 125.3 MB (131,363,747 bytes).</p>
+        <p>SHA-256: <code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code></p>
+      </div>
+
+      <p style="margin-top:14px">
+        To check a file, run <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code> in PowerShell.
+        The Windows SmartScreen may warn on first run, because the app has no paid code signature yet.
+        Click "More info" and then "Run anyway". The same data is in
+        <a href="/downloads.json">downloads.json</a>.
       </p>
 
       <h2>Where to read more</h2>
@@ -1261,7 +1290,7 @@ PAGINAS_EN.push({
         <a class="card" href="/en/guide/four-accounts"><b>Up to 4 accounts in one window</b><span>How to add, name and switch accounts.</span></a>
         <a class="card" href="/en/guide/xp-per-hour"><b>XP per hour and gold</b><span>What each number on the card means.</span></a>
         <a class="card" href="/en/guide/live-bonus"><b>Live bonus</b><span>The 5 lives, the 2 highlights and the 35% or 25%.</span></a>
-        <a class="card" href="/en/guide/install"><b>Install and check</b><span>Installer, portable version, Windows warning and SHA-256.</span></a>
+        <a class="card" href="/en/guide/install"><b>Install and check</b><span>Installer 0.2.0, Windows warning and SHA-256.</span></a>
         <a class="card" href="/en/guide/read-only"><b>What the app reads</b><span>Read only, no clicks, no stored password, no betting.</span></a>
       </div>
 
@@ -1276,7 +1305,7 @@ PAGINAS_EN.push({
   url: '/en/requirements',
   pt: '/requirements',
   titulo: 'Requirements — Poke Idle Manager',
-  descricao: 'What the app needs to run: Windows 10 or 11 64 bits, internet, a game account and 122.7 MB of disk space.',
+  descricao: 'What the app needs to run: Windows 10 or 11 64 bits, internet, a game account and 125.3 MB of disk space.',
   kicker: 'Requirements',
   h1: 'What the app needs',
   jsonld: artigoEn({ url: '/en/requirements', h1: 'What the app needs', descricao: 'System, space, connection and account needed to use the app.' }, 'TechArticle'),
@@ -1288,8 +1317,8 @@ PAGINAS_EN.push({
         <tbody>
           <tr><td><b>Windows 10 or 11</b></td><td class="sim">Yes</td><td>64 bits version.</td></tr>
           <tr><td><b>Internet</b></td><td class="sim">Yes</td><td>The game runs in the browser. Without internet the account does not load.</td></tr>
-          <tr><td><b>Poke Idle World account</b></td><td class="sim">Yes</td><td>The app does not create accounts.</td></tr>
-          <tr><td><b>122.7 MB free</b></td><td class="sim">Yes</td><td>Size of the installer. The portable version has 111.6 MB.</td></tr>
+          <tr><td><b>PokeIdle.io or Poke Idle World account</b></td><td class="sim">Yes</td><td>The app does not create accounts.</td></tr>
+          <tr><td><b>125.3 MB free</b></td><td class="sim">Yes</td><td>Size of the installer.</td></tr>
           <tr><td><b>Sign-up on the site</b></td><td class="sim">Optional</td><td>Sign-up is optional, inside the app. It asks for e-mail and password; the site stores the password hash.</td></tr>
           <tr><td><b>Payment or card</b></td><td class="nao">No</td><td>The app is free.</td></tr>
           <tr><td><b>macOS, Linux, Android or iPhone</b></td><td class="nao">No</td><td>This version is Windows only.</td></tr>
@@ -1297,7 +1326,7 @@ PAGINAS_EN.push({
       </table>
 
       <h2>Accounts</h2>
-      <p>The app shows up to 4 accounts. That is the Poke Idle World rule. Each account has its own game session.</p>
+      <p>The app shows up to 4 accounts per game. Each account has its own game session.</p>
 
       <h2>First run</h2>
       <p>
@@ -1313,10 +1342,10 @@ PAGINAS_EN.push({
   url: '/en/comparison',
   pt: '/comparison',
   titulo: 'Comparison — app against four browser tabs',
-  descricao: 'Differences between four tabs of the game and the Poke Idle Manager. Also installer against portable.',
+  descricao: 'Differences between four tabs of the game and the Poke Idle Manager. Also the differences between the three editions: Multi, PIW and PI.IO.',
   kicker: 'Comparison',
   h1: 'Four tabs or the app',
-  jsonld: artigoEn({ url: '/en/comparison', h1: 'Four tabs or the app', descricao: 'Comparison between four game tabs and the app. And between installer and portable.' }),
+  jsonld: artigoEn({ url: '/en/comparison', h1: 'Four tabs or the app', descricao: 'Comparison between four game tabs and the app. And between the three editions: Multi, PIW and PI.IO.' }),
   corpo: `
       <p>This page compares two ways to watch your accounts. Both use your game account. Neither one clicks in the game for you.</p>
 
@@ -1331,24 +1360,22 @@ PAGINAS_EN.push({
           <tr><td><b>Live bonus</b></td><td>You check account by account</td><td>Shows the bonus of each account</td></tr>
           <tr><td><b>Clicks in the game</b></td><td class="nao">No</td><td class="nao">No</td></tr>
           <tr><td><b>Stored password</b></td><td class="nao">No</td><td class="nao">No</td></tr>
-          <tr><td><b>Account limit</b></td><td>4, by the game rules</td><td>4, by the game rules</td></tr>
+          <tr><td><b>Account limit</b></td><td>4 per game, by the game rules</td><td>4 per game, by the game rules</td></tr>
         </tbody>
       </table>
 
-      <h2>Installer or portable</h2>
+      <h2>The three editions</h2>
       <table>
-        <thead><tr><th>Item</th><th>Installer</th><th>Portable</th></tr></thead>
+        <thead><tr><th>Item</th><th>Multi (main)</th><th>PIW</th><th>PI.IO</th></tr></thead>
         <tbody>
-          <tr><td><b>Installs on the computer</b></td><td class="sim">Yes</td><td class="nao">No</td></tr>
-          <tr><td><b>Desktop shortcut</b></td><td class="sim">Yes</td><td class="nao">No</td></tr>
-          <tr><td><b>Runs from a USB drive</b></td><td class="nao">No</td><td class="sim">Yes</td></tr>
-          <tr><td><b>Remove</b></td><td>From the Windows panel</td><td>Delete the file</td></tr>
-          <tr><td><b>Size</b></td><td>122.7 MB</td><td>111.6 MB</td></tr>
-          <tr><td><b>Price</b></td><td>Zero</td><td>Zero</td></tr>
+          <tr><td><b>Games</b></td><td>PokeIdle.io and Poke Idle World</td><td>Poke Idle World only</td><td>PokeIdle.io only</td></tr>
+          <tr><td><b>Old version data</b></td><td class="nao">No</td><td class="sim">Yes</td><td class="nao">No</td></tr>
+          <tr><td><b>Size</b></td><td>125.3 MB</td><td>125.3 MB</td><td>125.3 MB</td></tr>
+          <tr><td><b>Price</b></td><td>Zero</td><td>Zero</td><td>Zero</td></tr>
         </tbody>
       </table>
 
-      <p>Both files have a published SHA-256. See the <a href="/en/guide/install">install guide</a>.</p>
+      <p>The three installers have a published SHA-256. See the <a href="/en/guide/install">install guide</a>.</p>
 `,
 });
 
@@ -1357,7 +1384,7 @@ PAGINAS_EN.push({
   url: '/en/guide/install',
   pt: '/guide/install',
   titulo: 'Guide: install the Poke Idle Manager and check the file',
-  descricao: 'How to install the Poke Idle Manager on Windows 10 or 11, use the portable version, pass the SmartScreen warning and check the SHA-256.',
+  descricao: 'How to install the Poke Idle Manager on Windows 10 or 11, pass the SmartScreen warning and check the SHA-256.',
   kicker: 'Guide',
   h1: 'Install and check',
   jsonld: {
@@ -1365,37 +1392,38 @@ PAGINAS_EN.push({
     '@type': 'HowTo',
     '@id': `${SITE}/en/guide/install#steps`,
     name: 'Install the Poke Idle Manager',
-    description: 'Install the app, use the portable version and check the SHA-256.',
+    description: 'Install the app and check the SHA-256.',
     inLanguage: 'en',
     totalTime: 'PT5M',
     step: [
-      { '@type': 'HowToStep', position: 1, name: 'Choose the file', text: 'Installer for a fixed install. Portable to run from a folder or a USB drive.' },
-      { '@type': 'HowToStep', position: 2, name: 'Download from the site', text: 'Download at pokeidlemanager.com. The installer has 122.7 MB and the portable file has 111.6 MB.' },
+      { '@type': 'HowToStep', position: 1, name: 'Choose the edition', text: 'Multi is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO serve one game only.' },
+      { '@type': 'HowToStep', position: 2, name: 'Download from the site', text: 'Download at pokeidlemanager.com. The installer has 125.3 MB.' },
       { '@type': 'HowToStep', position: 3, name: 'Pass the Windows warning', text: 'If SmartScreen appears, click More info and then Run anyway.' },
       { '@type': 'HowToStep', position: 4, name: 'Check the SHA-256', text: 'In PowerShell, run Get-FileHash and compare with the value on the site.' },
     ],
   },
   corpo: `
-      <p>The app is one .exe file: 122.7 MB for the installer and 111.6 MB for the portable version. No third-party installer, no ad and no mandatory sign-up.</p>
+      <p>The app installs from one .exe file of 125.3 MB. No third-party installer, no ad and no mandatory sign-up.</p>
 
       <h2>Steps</h2>
       <ol>
-        <li><b>Choose the file.</b> Installer for a fixed install. Portable to run from a folder or a USB drive.</li>
-        <li><b>Download from the site.</b> Download at pokeidlemanager.com. The installer has 122.7 MB and the portable file has 111.6 MB.</li>
+        <li><b>Choose the edition.</b> Multi is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO serve one game only.</li>
+        <li><b>Download from the site.</b> Download at pokeidlemanager.com. The installer has 125.3 MB.</li>
         <li><b>Pass the Windows warning.</b> Click More info and then Run anyway.</li>
-        <li><b>Install or open.</b> The installer creates the desktop shortcut. The portable version just opens.</li>
-        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.13.exe -Algorithm SHA256</code> and compare with the value below.</li>
+        <li><b>Install.</b> The installer creates the desktop shortcut.</li>
+        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code> and compare with the value below.</li>
       </ol>
 
       <h2>SHA-256 of the files</h2>
       <div class="box">
-        <p>Installer:<br /><code>c84f54e62cb4e653c227027e4a8af8b7ca3506a4b7038f9320286216843e26b1</code></p>
-        <p style="margin-top:8px">Portable:<br /><code>d6065c77a6bdb9bdc7f2b52c1bbfd26d8c75cbb7e05a8e0164e7ba628672c30b</code></p>
+        <p>Multi (main):<br /><code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code></p>
+        <p style="margin-top:8px">PIW:<br /><code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code></p>
+        <p style="margin-top:8px">PI.IO:<br /><code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code></p>
       </div>
       <p>If the value does not match, delete the file and download again. The same data is in <a href="/downloads.json">downloads.json</a>.</p>
 
       <h2>How to remove</h2>
-      <p>The installer can be removed from the Windows panel, in Apps. The portable version installs nothing: delete the file.</p>
+      <p>The installer can be removed from the Windows panel, in Apps.</p>
 ${DOWNLOADS_EN}
 `,
 });
@@ -1435,7 +1463,7 @@ PAGINAS_EN.push({
       </p>
 
       <h2>Account limit</h2>
-      <p>The app shows up to 4 accounts, the same limit as the Poke Idle World rules.</p>
+      <p>The app shows up to 4 accounts per game. The app does not help to go past this limit.</p>
 `,
 });
 
@@ -1443,8 +1471,8 @@ PAGINAS_EN.push({
   arquivo: 'en/guia-4-contas.html',
   url: '/en/guide/four-accounts',
   pt: '/guide/four-accounts',
-  titulo: 'Guide: up to 4 Poke Idle World accounts in one window',
-  descricao: 'Step by step to open up to 4 accounts in the Poke Idle Manager, choose the view and switch between accounts.',
+  titulo: 'Guide: up to 4 accounts per game in one window',
+  descricao: 'Step by step to open up to 4 accounts per game in the Poke Idle Manager, choose the view and switch between accounts.',
   kicker: 'Guide',
   h1: 'Four accounts in one window',
   jsonld: artigoEn({ url: '/en/guide/four-accounts', h1: 'Four accounts in one window', descricao: 'How to add, name and switch up to 4 accounts in the app.' }),
@@ -1453,10 +1481,10 @@ PAGINAS_EN.push({
 
       <h2>Steps</h2>
       <ol>
-        <li><b>Download and open the app.</b> Use the installer or the portable version. Open the Poke Idle Manager on Windows.</li>
+        <li><b>Download and open the app.</b> Download the main edition (Multi) and install it on Windows.</li>
         <li><b>Click + Account.</b> The app opens the game in its own panel. Each account has one panel.</li>
         <li><b>Log in once.</b> Log in to the game inside the panel. The app does not see or store your password.</li>
-        <li><b>Repeat up to 4 accounts.</b> The limit is 4 accounts, the same as the Poke Idle World rules.</li>
+        <li><b>Repeat up to 4 accounts.</b> The limit is 4 accounts per game.</li>
         <li><b>Choose the view.</b> Grid shows four frames. Spotlight shows one large account. Single shows only the chosen account.</li>
       </ol>
 
@@ -1477,7 +1505,7 @@ PAGINAS_EN.push({
       <p>Up to 4 accounts. The app does not help to go past this limit, because the limit comes from the game.</p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Download installer</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download installer</a>
         <a class="cta ghost" href="/en/guides">See the other guides</a>
       </p>
 `,
@@ -1582,6 +1610,14 @@ PAGINAS_EN.push({
   jsonld: artigoEn({ url: '/en/changelog', h1: 'Published versions', descricao: 'Version history of the app, with date and changes.' }),
   corpo: `
       <p>The list starts at the first public version. Nothing is announced before it is online.</p>
+
+      <h2>0.2.0 — 19 December 2026</h2>
+      <ul>
+        <li>Three editions: Poke Idle Manager (Multi), for PokeIdle.io and Poke Idle World; PIW, for Poke Idle World only; and PI.IO, for PokeIdle.io only.</li>
+        <li>Background automatic update, with download and a "Restart and update" button.</li>
+        <li>PIW keeps the accounts and sessions of the old version.</li>
+        <li>Up to 4 accounts per game, six themes, 24 h history with CSV export and settings backup.</li>
+      </ul>
 
       <h2>0.1.13 — 17 December 2026</h2>
       <ul>
@@ -1781,7 +1817,7 @@ ${p.corpo}
 
     <footer>
       <div class="wrap">
-        Poke Idle Manager es un panel independiente. No está afiliado a los creadores de Poke Idle World.
+        Poke Idle Manager es un panel independiente. No está afiliado a los creadores de PokeIdle.io ni de Poke Idle World.
         <nav style="margin-top:8px">
 ${RODAPE_ES.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\n')}
         </nav>
@@ -1811,8 +1847,7 @@ function artigoEs(p, tipo = 'Article') {
 
 const DOWNLOADS_ES = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Descargar instalador</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.13.exe" download>Descargar portátil</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar instalador</a>
       </p>`;
 
 const PAGINAS_ES = [];
@@ -1822,11 +1857,11 @@ PAGINAS_ES.push({
   url: '/es/',
   pt: '/',
   en: '/en/',
-  titulo: 'Poke Idle Manager — hasta 4 cuentas de Poke Idle World en una ventana',
+  titulo: 'Poke Idle Manager — PokeIdle.io y Poke Idle World en una ventana',
   descricao:
-    'App gratis para Windows que muestra hasta 4 cuentas de Poke Idle World en una ventana: XP por hora, oro, ítems y bono de directo. La app solo lee el juego.',
+    'App gratis para Windows que muestra hasta 4 cuentas por juego de PokeIdle.io y Poke Idle World en una ventana: XP por hora, oro, ítems y bono de directo. La app solo lee el juego.',
   kicker: 'Español',
-  h1: 'Hasta 4 cuentas de Poke Idle World en una ventana',
+  h1: 'PokeIdle.io y Poke Idle World en una ventana',
   jsonld: {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -1834,14 +1869,14 @@ PAGINAS_ES.push({
     name: 'Poke Idle Manager (Español)',
     url: `${SITE}/es/`,
     inLanguage: 'es',
-    datePublished: HOJE,
+    datePublished: '2026-12-17',
     dateModified: HOJE,
     publisher: organizacao(),
   },
   corpo: `
       <p>
-        Poke Idle Manager es una app gratis para Windows 10 y 11. Muestra hasta 4 cuentas
-        de Poke Idle World en una ventana: XP por hora, oro, ítems y bono de directo.
+        Poke Idle Manager es una app gratis para Windows 10 y 11. Muestra hasta 4 cuentas por
+        juego de PokeIdle.io y Poke Idle World en una ventana: XP por hora, oro, ítems y bono de directo.
       </p>
 
       <div class="box">
@@ -1854,7 +1889,8 @@ PAGINAS_ES.push({
       <h2>Datos principales</h2>
       <ul>
         <li>App de escritorio gratis para Windows 10 y 11, 64 bits.</li>
-        <li>Hasta 4 cuentas, el mismo límite de las reglas del juego.</li>
+        <li>PokeIdle.io y Poke Idle World en la misma app (edición Multi).</li>
+        <li>Hasta 4 cuentas por juego.</li>
         <li>No guarda correo ni contraseña del juego. Solo la sesión del juego queda en tu computadora.</li>
         <li>Vista en cuadrícula, destacada o de una sola cuenta.</li>
         <li>Historial de las últimas 24 horas por cuenta.</li>
@@ -1862,11 +1898,38 @@ PAGINAS_ES.push({
       </ul>
 
       <h2>Descarga</h2>
-${DOWNLOADS_ES}
-      <p>
-        Versión 0.1.13: 122,7 MB el instalador y 111,6 MB el portátil. Windows SmartScreen puede avisar en el primer uso, porque la
-        app todavía no tiene firma de código paga. Haz clic en "Más información" y luego en
-        "Ejecutar de todas formas". Los valores SHA-256 están en
+
+      <p>Versión 0.2.0 para Windows 10 y 11, 64 bits. Poke Idle Manager es la edición principal y atiende PokeIdle.io y Poke Idle World. PIW y PI.IO son ediciones separadas para un solo juego.</p>
+
+      <div class="box">
+        <p class="kicker" style="margin:0 0 4px">Edición principal · recomendada</p>
+        <h3 style="margin-top:0">Poke Idle Manager (Multi) — PokeIdle.io y Poke Idle World</h3>
+        <p>La app principal atiende los dos juegos, con hasta 4 cuentas por juego. Usa esta edición si juegas PokeIdle.io, Poke Idle World o los dos.</p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar Poke Idle Manager (.exe)</a></p>
+        <p style="margin-top:10px">Tamaño: 125,3 MB (131.363.583 bytes).</p>
+        <p>SHA-256: <code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code></p>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0">PIW — solo Poke Idle World</h3>
+        <p>Edición separada para Poke Idle World. Usa la misma carpeta de datos de la versión anterior y conserva tus cuentas.</p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe" download>Descargar PIW (.exe)</a></p>
+        <p style="margin-top:10px">Tamaño: 125,3 MB (131.363.745 bytes).</p>
+        <p>SHA-256: <code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code></p>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0">PI.IO — solo PokeIdle.io</h3>
+        <p>Edición separada solo para PokeIdle.io.</p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe" download>Descargar PI.IO (.exe)</a></p>
+        <p style="margin-top:10px">Tamaño: 125,3 MB (131.363.747 bytes).</p>
+        <p>SHA-256: <code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code></p>
+      </div>
+
+      <p style="margin-top:14px">
+        Para comprobar un archivo, ejecuta <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code> en PowerShell.
+        Windows SmartScreen puede avisar en el primer uso, porque la app todavía no tiene firma de código paga.
+        Haz clic en "Más información" y luego en "Ejecutar de todas formas". Los mismos datos están en
         <a href="/downloads.json">downloads.json</a>.
       </p>
 
@@ -1913,7 +1976,7 @@ PAGINAS_ES.push({
         <a class="card" href="/es/guia/cuatro-cuentas"><b>Hasta 4 cuentas en una ventana</b><span>Cómo añadir, nombrar y cambiar de cuenta.</span></a>
         <a class="card" href="/es/guia/xp-por-hora"><b>XP por hora y oro</b><span>Qué significa cada número de la tarjeta.</span></a>
         <a class="card" href="/es/guia/bono-directo"><b>Bono de directo</b><span>Los 5 directos, los 2 destacados y el 35% o 25%.</span></a>
-        <a class="card" href="/es/guia/instalacion"><b>Instalar y comprobar</b><span>Instalador, versión portátil, aviso de Windows y SHA-256.</span></a>
+        <a class="card" href="/es/guia/instalacion"><b>Instalar y comprobar</b><span>Instalador 0.2.0, aviso de Windows y SHA-256.</span></a>
         <a class="card" href="/es/guia/solo-lectura"><b>Lo que lee la app</b><span>Solo lectura, sin clics, sin contraseña guardada y sin apuestas.</span></a>
       </div>
 
@@ -1929,7 +1992,7 @@ PAGINAS_ES.push({
   pt: '/requirements',
   en: '/en/requirements',
   titulo: 'Requisitos — Poke Idle Manager',
-  descricao: 'Lo que la app necesita para funcionar: Windows 10 u 11 de 64 bits, internet, una cuenta del juego y 122,7 MB de disco.',
+  descricao: 'Lo que la app necesita para funcionar: Windows 10 u 11 de 64 bits, internet, una cuenta del juego y 125,3 MB de disco.',
   kicker: 'Requisitos',
   h1: 'Lo que la app necesita',
   jsonld: artigoEs({ url: '/es/requisitos', h1: 'Lo que la app necesita', descricao: 'Sistema, espacio, conexión y cuenta necesarios para usar la app.' }, 'TechArticle'),
@@ -1941,8 +2004,8 @@ PAGINAS_ES.push({
         <tbody>
           <tr><td><b>Windows 10 u 11</b></td><td class="sim">Sí</td><td>Versión de 64 bits.</td></tr>
           <tr><td><b>Internet</b></td><td class="sim">Sí</td><td>El juego corre en el navegador. Sin internet la cuenta no carga.</td></tr>
-          <tr><td><b>Cuenta de Poke Idle World</b></td><td class="sim">Sí</td><td>La app no crea cuentas.</td></tr>
-          <tr><td><b>122,7 MB libres</b></td><td class="sim">Sí</td><td>Tamaño del instalador. La versión portátil tiene 111,6 MB.</td></tr>
+          <tr><td><b>Cuenta de PokeIdle.io o Poke Idle World</b></td><td class="sim">Sí</td><td>La app no crea cuentas.</td></tr>
+          <tr><td><b>125,3 MB libres</b></td><td class="sim">Sí</td><td>Tamaño del instalador.</td></tr>
           <tr><td><b>Registro en el sitio</b></td><td class="sim">Opcional</td><td>El registro es opcional, en la app. Pide correo y contraseña; el sitio guarda el hash de la contraseña.</td></tr>
           <tr><td><b>Pago o tarjeta</b></td><td class="nao">No</td><td>La app es gratis.</td></tr>
           <tr><td><b>macOS, Linux, Android o iPhone</b></td><td class="nao">No</td><td>Esta versión es solo para Windows.</td></tr>
@@ -1950,7 +2013,7 @@ PAGINAS_ES.push({
       </table>
 
       <h2>Cuentas</h2>
-      <p>La app muestra hasta 4 cuentas. Es la regla de Poke Idle World. Cada cuenta tiene su propia sesión del juego.</p>
+      <p>La app muestra hasta 4 cuentas por juego. Cada cuenta tiene su propia sesión del juego.</p>
 
       <h2>Primer uso</h2>
       <p>
@@ -1967,10 +2030,10 @@ PAGINAS_ES.push({
   pt: '/comparison',
   en: '/en/comparison',
   titulo: 'Comparación — la app frente a cuatro pestañas',
-  descricao: 'Diferencias entre cuatro pestañas del juego y el Poke Idle Manager. También instalador frente a portátil.',
+  descricao: 'Diferencias entre cuatro pestañas del juego y el Poke Idle Manager. También las diferencias entre las tres ediciones: Multi, PIW y PI.IO.',
   kicker: 'Comparación',
   h1: 'Cuatro pestañas o la app',
-  jsonld: artigoEs({ url: '/es/comparacion', h1: 'Cuatro pestañas o la app', descricao: 'Comparación entre cuatro pestañas del juego y la app. Y entre instalador y portátil.' }),
+  jsonld: artigoEs({ url: '/es/comparacion', h1: 'Cuatro pestañas o la app', descricao: 'Comparación entre cuatro pestañas del juego y la app. Y entre las tres ediciones: Multi, PIW y PI.IO.' }),
   corpo: `
       <p>Esta página compara dos formas de ver tus cuentas. Las dos usan tu cuenta del juego. Ninguna hace clic en el juego por ti.</p>
 
@@ -1985,24 +2048,22 @@ PAGINAS_ES.push({
           <tr><td><b>Bono de directo</b></td><td>Lo revisas cuenta por cuenta</td><td>Muestra el bono de cada cuenta</td></tr>
           <tr><td><b>Clics en el juego</b></td><td class="nao">No</td><td class="nao">No</td></tr>
           <tr><td><b>Contraseña guardada</b></td><td class="nao">No</td><td class="nao">No</td></tr>
-          <tr><td><b>Límite de cuentas</b></td><td>4, por las reglas del juego</td><td>4, por las reglas del juego</td></tr>
+          <tr><td><b>Límite de cuentas</b></td><td>4 por juego, por las reglas del juego</td><td>4 por juego, por las reglas del juego</td></tr>
         </tbody>
       </table>
 
-      <h2>Instalador o portátil</h2>
+      <h2>Las tres ediciones</h2>
       <table>
-        <thead><tr><th>Ítem</th><th>Instalador</th><th>Portátil</th></tr></thead>
+        <thead><tr><th>Ítem</th><th>Multi (principal)</th><th>PIW</th><th>PI.IO</th></tr></thead>
         <tbody>
-          <tr><td><b>Se instala en la computadora</b></td><td class="sim">Sí</td><td class="nao">No</td></tr>
-          <tr><td><b>Acceso directo en el escritorio</b></td><td class="sim">Sí</td><td class="nao">No</td></tr>
-          <tr><td><b>Funciona desde un pendrive</b></td><td class="nao">No</td><td class="sim">Sí</td></tr>
-          <tr><td><b>Quitar</b></td><td>Desde el panel de Windows</td><td>Borra el archivo</td></tr>
-          <tr><td><b>Tamaño</b></td><td>122,7 MB</td><td>111,6 MB</td></tr>
-          <tr><td><b>Precio</b></td><td>Cero</td><td>Cero</td></tr>
+          <tr><td><b>Juegos</b></td><td>PokeIdle.io y Poke Idle World</td><td>Solo Poke Idle World</td><td>Solo PokeIdle.io</td></tr>
+          <tr><td><b>Datos de la versión anterior</b></td><td class="nao">No</td><td class="sim">Sí</td><td class="nao">No</td></tr>
+          <tr><td><b>Tamaño</b></td><td>125,3 MB</td><td>125,3 MB</td><td>125,3 MB</td></tr>
+          <tr><td><b>Precio</b></td><td>Cero</td><td>Cero</td><td>Cero</td></tr>
         </tbody>
       </table>
 
-      <p>Los dos archivos tienen un SHA-256 publicado. Mira la <a href="/es/guia/instalacion">guía de instalación</a>.</p>
+      <p>Los tres instaladores tienen un SHA-256 publicado. Mira la <a href="/es/guia/instalacion">guía de instalación</a>.</p>
 `,
 });
 
@@ -2012,7 +2073,7 @@ PAGINAS_ES.push({
   pt: '/guide/install',
   en: '/en/guide/install',
   titulo: 'Guía: instalar el Poke Idle Manager y comprobar el archivo',
-  descricao: 'Cómo instalar el Poke Idle Manager en Windows 10 u 11, usar la versión portátil, pasar el aviso de SmartScreen y comprobar el SHA-256.',
+  descricao: 'Cómo instalar el Poke Idle Manager en Windows 10 u 11, pasar el aviso de SmartScreen y comprobar el SHA-256.',
   kicker: 'Guía',
   h1: 'Instalar y comprobar',
   jsonld: {
@@ -2020,37 +2081,38 @@ PAGINAS_ES.push({
     '@type': 'HowTo',
     '@id': `${SITE}/es/guia/instalacion#steps`,
     name: 'Instalar el Poke Idle Manager',
-    description: 'Instalar la app, usar la versión portátil y comprobar el SHA-256.',
+    description: 'Instalar la app y comprobar el SHA-256.',
     inLanguage: 'es',
     totalTime: 'PT5M',
     step: [
-      { '@type': 'HowToStep', position: 1, name: 'Elige el archivo', text: 'Instalador para una instalación fija. Portátil para ejecutar desde una carpeta o un pendrive.' },
-      { '@type': 'HowToStep', position: 2, name: 'Descarga del sitio', text: 'Descarga en pokeidlemanager.com. El instalador tiene 122,7 MB y el portátil tiene 111,6 MB.' },
+      { '@type': 'HowToStep', position: 1, name: 'Elige la edición', text: 'Multi es la edición principal y atiende PokeIdle.io y Poke Idle World. PIW y PI.IO atienden un solo juego.' },
+      { '@type': 'HowToStep', position: 2, name: 'Descarga del sitio', text: 'Descarga en pokeidlemanager.com. El instalador tiene 125,3 MB.' },
       { '@type': 'HowToStep', position: 3, name: 'Pasa el aviso de Windows', text: 'Si aparece SmartScreen, haz clic en Más información y luego en Ejecutar de todas formas.' },
       { '@type': 'HowToStep', position: 4, name: 'Comprueba el SHA-256', text: 'En PowerShell, ejecuta Get-FileHash y compara con el valor del sitio.' },
     ],
   },
   corpo: `
-      <p>La app es un archivo .exe: el instalador tiene 122,7 MB y la versión portátil tiene 111,6 MB. Sin instalador de terceros, sin anuncio y sin registro obligatorio.</p>
+      <p>La app se instala desde un archivo .exe de 125,3 MB. Sin instalador de terceros, sin anuncio y sin registro obligatorio.</p>
 
       <h2>Pasos</h2>
       <ol>
-        <li><b>Elige el archivo.</b> Instalador para una instalación fija. Portátil para ejecutar desde una carpeta o un pendrive.</li>
-        <li><b>Descarga del sitio.</b> Descarga en pokeidlemanager.com. El instalador tiene 122,7 MB y el portátil tiene 111,6 MB.</li>
+        <li><b>Elige la edición.</b> Multi es la edición principal y atiende PokeIdle.io y Poke Idle World. PIW y PI.IO atienden un solo juego.</li>
+        <li><b>Descarga del sitio.</b> Descarga en pokeidlemanager.com. El instalador tiene 125,3 MB.</li>
         <li><b>Pasa el aviso de Windows.</b> Haz clic en Más información y luego en Ejecutar de todas formas.</li>
-        <li><b>Instala o abre.</b> El instalador crea el acceso directo. La versión portátil solo se abre.</li>
-        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\PokeIdleManager-Setup-0.1.13.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
+        <li><b>Instala.</b> El instalador crea el acceso directo.</li>
+        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
       </ol>
 
       <h2>SHA-256 de los archivos</h2>
       <div class="box">
-        <p>Instalador:<br /><code>c84f54e62cb4e653c227027e4a8af8b7ca3506a4b7038f9320286216843e26b1</code></p>
-        <p style="margin-top:8px">Portátil:<br /><code>d6065c77a6bdb9bdc7f2b52c1bbfd26d8c75cbb7e05a8e0164e7ba628672c30b</code></p>
+        <p>Multi (principal):<br /><code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code></p>
+        <p style="margin-top:8px">PIW:<br /><code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code></p>
+        <p style="margin-top:8px">PI.IO:<br /><code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code></p>
       </div>
       <p>Si el valor no coincide, borra el archivo y descarga de nuevo. Los mismos datos están en <a href="/downloads.json">downloads.json</a>.</p>
 
       <h2>Cómo quitar</h2>
-      <p>El instalador se quita desde el panel de Windows, en Aplicaciones. La versión portátil no instala nada: borra el archivo.</p>
+      <p>El instalador se quita desde el panel de Windows, en Aplicaciones.</p>
 ${DOWNLOADS_ES}
 `,
 });
@@ -2091,7 +2153,7 @@ PAGINAS_ES.push({
       </p>
 
       <h2>Límite de cuentas</h2>
-      <p>La app muestra hasta 4 cuentas, el mismo límite de las reglas de Poke Idle World.</p>
+      <p>La app muestra hasta 4 cuentas por juego. La app no ayuda a pasar ese límite.</p>
 `,
 });
 
@@ -2100,8 +2162,8 @@ PAGINAS_ES.push({
   url: '/es/guia/cuatro-cuentas',
   pt: '/guide/four-accounts',
   en: '/en/guide/four-accounts',
-  titulo: 'Guía: hasta 4 cuentas de Poke Idle World en una ventana',
-  descricao: 'Paso a paso para abrir hasta 4 cuentas en el Poke Idle Manager, elegir la vista y cambiar entre las cuentas.',
+  titulo: 'Guía: hasta 4 cuentas por juego en una ventana',
+  descricao: 'Paso a paso para abrir hasta 4 cuentas por juego en el Poke Idle Manager, elegir la vista y cambiar entre las cuentas.',
   kicker: 'Guía',
   h1: 'Cuatro cuentas en una ventana',
   jsonld: artigoEs({ url: '/es/guia/cuatro-cuentas', h1: 'Cuatro cuentas en una ventana', descricao: 'Cómo añadir, nombrar y cambiar hasta 4 cuentas en la app.' }),
@@ -2110,10 +2172,10 @@ PAGINAS_ES.push({
 
       <h2>Pasos</h2>
       <ol>
-        <li><b>Descarga y abre la app.</b> Usa el instalador o la versión portátil. Abre el Poke Idle Manager en Windows.</li>
+        <li><b>Descarga y abre la app.</b> Descarga la edición principal (Multi) e instálala en Windows.</li>
         <li><b>Haz clic en + Cuenta.</b> La app abre el juego en un panel propio. Cada cuenta tiene un panel.</li>
         <li><b>Inicia sesión una vez.</b> Entra en el juego dentro del panel. La app no ve ni guarda tu contraseña.</li>
-        <li><b>Repite hasta 4 cuentas.</b> El límite es 4 cuentas, el mismo de las reglas de Poke Idle World.</li>
+        <li><b>Repite hasta 4 cuentas.</b> El límite es 4 cuentas por juego.</li>
         <li><b>Elige la vista.</b> Cuadrícula muestra cuatro marcos. Destacada muestra una cuenta grande. Única muestra solo la cuenta elegida.</li>
       </ol>
 
@@ -2131,10 +2193,10 @@ PAGINAS_ES.push({
       </p>
 
       <h2>Límite</h2>
-      <p>Hasta 4 cuentas. La app no ayuda a pasar ese límite, porque el límite es del juego.</p>
+      <p>Hasta 4 cuentas por juego. La app no ayuda a pasar ese límite.</p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Descargar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar instalador</a>
         <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
       </p>
 `,
@@ -2242,6 +2304,14 @@ PAGINAS_ES.push({
   jsonld: artigoEs({ url: '/es/changelog', h1: 'Versiones publicadas', descricao: 'Historial de versiones de la app, con la fecha y los cambios.' }),
   corpo: `
       <p>La lista empieza en la primera versión pública. Nada se anuncia antes de estar en línea.</p>
+
+      <h2>0.2.0 — 19 de diciembre de 2026</h2>
+      <ul>
+        <li>Tres ediciones: Poke Idle Manager (Multi), para PokeIdle.io y Poke Idle World; PIW, solo para Poke Idle World; y PI.IO, solo para PokeIdle.io.</li>
+        <li>Actualización automática en segundo plano, con descarga y botón "Reiniciar y actualizar".</li>
+        <li>PIW conserva las cuentas y sesiones de la versión anterior.</li>
+        <li>Hasta 4 cuentas por juego, seis temas, historial de 24 h con exportación CSV y copia de la configuración.</li>
+      </ul>
 
       <h2>0.1.13 — 17 de diciembre de 2026</h2>
       <ul>

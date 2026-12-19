@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Guide: install the Poke Idle Manager and check the file</title>
-    <meta name="description" content="How to install the Poke Idle Manager on Windows 10 or 11, use the portable version, pass the SmartScreen warning and check the SHA-256." />
+    <meta name="description" content="How to install the Poke Idle Manager on Windows 10 or 11, pass the SmartScreen warning and check the SHA-256." />
     <link rel="canonical" href="https://pokeidlemanager.com/en/guide/install" />
     <link rel="alternate" hreflang="pt-BR" href="https://pokeidlemanager.com/guide/install" />
     <link rel="alternate" hreflang="en" href="https://pokeidlemanager.com/en/guide/install" />
@@ -17,7 +17,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Poke Idle Manager" />
     <meta property="og:title" content="Guide: install the Poke Idle Manager and check the file" />
-    <meta property="og:description" content="How to install the Poke Idle Manager on Windows 10 or 11, use the portable version, pass the SmartScreen warning and check the SHA-256." />
+    <meta property="og:description" content="How to install the Poke Idle Manager on Windows 10 or 11, pass the SmartScreen warning and check the SHA-256." />
     <meta property="og:url" content="https://pokeidlemanager.com/en/guide/install" />
     <meta property="og:image" content="https://pokeidlemanager.com/og-image.png" />
     <script type="application/ld+json">
@@ -26,21 +26,21 @@
   "@type": "HowTo",
   "@id": "https://pokeidlemanager.com/en/guide/install#steps",
   "name": "Install the Poke Idle Manager",
-  "description": "Install the app, use the portable version and check the SHA-256.",
+  "description": "Install the app and check the SHA-256.",
   "inLanguage": "en",
   "totalTime": "PT5M",
   "step": [
     {
       "@type": "HowToStep",
       "position": 1,
-      "name": "Choose the file",
-      "text": "Installer for a fixed install. Portable to run from a folder or a USB drive."
+      "name": "Choose the edition",
+      "text": "Multi is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO serve one game only."
     },
     {
       "@type": "HowToStep",
       "position": 2,
       "name": "Download from the site",
-      "text": "Download at pokeidlemanager.com. The installer has 122.7 MB and the portable file has 111.6 MB."
+      "text": "Download at pokeidlemanager.com. The installer has 125.3 MB."
     },
     {
       "@type": "HowToStep",
@@ -121,39 +121,39 @@
     <main class="wrap">
       <p class="kicker">Guide</p>
       <h1>Install and check</h1>
-      <p class="date">Last update: 17 December 2026</p>
+      <p class="date">Last update: 19 December 2026</p>
 
-      <p>The app is one .exe file: 122.7 MB for the installer and 111.6 MB for the portable version. No third-party installer, no ad and no mandatory sign-up.</p>
+      <p>The app installs from one .exe file of 125.3 MB. No third-party installer, no ad and no mandatory sign-up.</p>
 
       <h2>Steps</h2>
       <ol>
-        <li><b>Choose the file.</b> Installer for a fixed install. Portable to run from a folder or a USB drive.</li>
-        <li><b>Download from the site.</b> Download at pokeidlemanager.com. The installer has 122.7 MB and the portable file has 111.6 MB.</li>
+        <li><b>Choose the edition.</b> Multi is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO serve one game only.</li>
+        <li><b>Download from the site.</b> Download at pokeidlemanager.com. The installer has 125.3 MB.</li>
         <li><b>Pass the Windows warning.</b> Click More info and then Run anyway.</li>
-        <li><b>Install or open.</b> The installer creates the desktop shortcut. The portable version just opens.</li>
-        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\PokeIdleManager-Setup-0.1.13.exe -Algorithm SHA256</code> and compare with the value below.</li>
+        <li><b>Install.</b> The installer creates the desktop shortcut.</li>
+        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code> and compare with the value below.</li>
       </ol>
 
       <h2>SHA-256 of the files</h2>
       <div class="box">
-        <p>Installer:<br /><code>c84f54e62cb4e653c227027e4a8af8b7ca3506a4b7038f9320286216843e26b1</code></p>
-        <p style="margin-top:8px">Portable:<br /><code>d6065c77a6bdb9bdc7f2b52c1bbfd26d8c75cbb7e05a8e0164e7ba628672c30b</code></p>
+        <p>Multi (main):<br /><code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code></p>
+        <p style="margin-top:8px">PIW:<br /><code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code></p>
+        <p style="margin-top:8px">PI.IO:<br /><code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code></p>
       </div>
       <p>If the value does not match, delete the file and download again. The same data is in <a href="/downloads.json">downloads.json</a>.</p>
 
       <h2>How to remove</h2>
-      <p>The installer can be removed from the Windows panel, in Apps. The portable version installs nothing: delete the file.</p>
+      <p>The installer can be removed from the Windows panel, in Apps.</p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Setup-0.1.13.exe" download>Download installer</a>
-        <a class="cta ghost" href="/downloads/PokeIdleManager-Portable-0.1.13.exe" download>Download portable</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download installer</a>
       </p>
 
     </main>
 
     <footer>
       <div class="wrap">
-        Poke Idle Manager is an independent panel. It is not affiliated with the Poke Idle World creators.
+        Poke Idle Manager is an independent panel. It is not affiliated with the PokeIdle.io or Poke Idle World creators.
         <nav style="margin-top:8px">
           <a href="/en/guides">Guides</a>
           <a href="/en/requirements">Requirements</a>

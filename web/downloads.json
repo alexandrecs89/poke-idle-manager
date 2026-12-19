@@ -1,28 +1,43 @@
 {
   "projeto": "Poke Idle Manager",
   "site": "https://pokeidlemanager.com/",
-  "versao": "0.1.13",
+  "versao": "0.2.0",
   "sistema": "Windows 10, Windows 11",
   "preco": "grátis",
-  "atualizadoEm": "2026-12-17",
+  "atualizadoEm": "2026-12-19",
   "arquivos": [
     {
-      "nome": "PokeIdleManager-Portable-0.1.13.exe",
-      "tipo": "portatil",
-      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Portable-0.1.13.exe",
-      "bytes": 117037087,
-      "megabytes": 111.6,
-      "sha256": "d6065c77a6bdb9bdc7f2b52c1bbfd26d8c75cbb7e05a8e0164e7ba628672c30b",
-      "modificado": "2026-12-17"
+      "nome": "PokeIdleManager-Multi-Setup-0.2.0.exe",
+      "tipo": "instalador",
+      "edicao": "Multi",
+      "jogos": ["PokeIdle.io", "Poke Idle World"],
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe",
+      "bytes": 131363583,
+      "megabytes": 125.3,
+      "sha256": "9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0",
+      "modificado": "2026-12-19"
     },
     {
-      "nome": "PokeIdleManager-Setup-0.1.13.exe",
+      "nome": "PokeIdleManager-PIW-Setup-0.2.0.exe",
       "tipo": "instalador",
-      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Setup-0.1.13.exe",
-      "bytes": 128665347,
-      "megabytes": 122.7,
-      "sha256": "c84f54e62cb4e653c227027e4a8af8b7ca3506a4b7038f9320286216843e26b1",
-      "modificado": "2026-12-17"
+      "edicao": "PIW",
+      "jogos": ["Poke Idle World"],
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe",
+      "bytes": 131363745,
+      "megabytes": 125.3,
+      "sha256": "4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f",
+      "modificado": "2026-12-19"
+    },
+    {
+      "nome": "PokeIdleManager-PIO-Setup-0.2.0.exe",
+      "tipo": "instalador",
+      "edicao": "PI.IO",
+      "jogos": ["PokeIdle.io"],
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe",
+      "bytes": 131363747,
+      "megabytes": 125.3,
+      "sha256": "44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422",
+      "modificado": "2026-12-19"
     }
   ]
 }
