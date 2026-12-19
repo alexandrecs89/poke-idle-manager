@@ -186,7 +186,7 @@
   --raio-card: 14px;
 }
 
-:root[data-tema="gbc"] {
+:root[data-tema="prompt"] {
   --fundo-body: #9bbc0f;
   --painel-fundo: #9bbc0f;
   --card: #8bac0f;
@@ -219,6 +219,103 @@
   --tw-bonus: #0f380f;
   --palco: #0f380f;
   --fonte: "Courier New", ui-monospace, monospace;
+  --raio: 0;
+  --raio-card: 0;
+}
+
+/* Papel claro e escuro: "manual de campo" do Poke Idle Manager. */
+:root[data-tema="papel-claro"] {
+  --papel: #f3ecdf;
+  --papel-2: #fbf7ed;
+  --papel-3: #eee4d2;
+  --tinta: #17140f;
+  --tinta-2: #574f3f;
+  --tijolo: #b2352a;
+  --mato: #1d5a44;
+  --ambar: #b9800f;
+  --linha-2: #d5c9b2;
+  --sombra: rgba(23, 20, 15, 0.16);
+  --sombra-ativa: rgba(178, 53, 42, 0.28);
+  --fundo-body: #f3ecdf;
+  --painel-fundo: #fbf7ed;
+  --card: #fbf7ed;
+  --card-2: #eee4d2;
+  --entrada: #fbf7ed;
+  --borda: #d5c9b2;
+  --borda-2: #d5c9b2;
+  --texto: #17140f;
+  --texto-2: #574f3f;
+  --texto-3: #574f3f;
+  --texto-4: #574f3f;
+  --acento: #b2352a;
+  --ativo-fundo: #17140f;
+  --ativo-texto: #fbf7ed;
+  --primario: #b2352a;
+  --primario-borda: #17140f;
+  --primario-texto: #fbf7ed;
+  --perigo: #b2352a;
+  --perigo-texto: #b2352a;
+  --perigo-hover: #8f2a21;
+  --ok: #1d5a44;
+  --ok-texto: #1d5a44;
+  --alerta: #b9800f;
+  --alerta-texto: #b9800f;
+  --erro: #b2352a;
+  --erro-texto: #b2352a;
+  --aviso-fundo: #eee4d2;
+  --aviso-texto: #b9800f;
+  --tw-titulo: #b2352a;
+  --tw-bonus: #1d5a44;
+  --palco: #eee4d2;
+  --fonte: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --raio: 0;
+  --raio-card: 0;
+}
+
+:root[data-tema="papel-escuro"] {
+  --papel: #14110d;
+  --papel-2: #1c1813;
+  --papel-3: #241f19;
+  --tinta: #efe7d8;
+  --tinta-2: #a79c88;
+  --tijolo: #d9604f;
+  --mato: #63c79b;
+  --ambar: #e0a32b;
+  --linha-2: #3b332a;
+  --sombra: rgba(0, 0, 0, 0.5);
+  --sombra-ativa: rgba(217, 96, 79, 0.3);
+  --fundo-body: #14110d;
+  --painel-fundo: #1c1813;
+  --card: #1c1813;
+  --card-2: #241f19;
+  --entrada: #1c1813;
+  --borda: #3b332a;
+  --borda-2: #3b332a;
+  --texto: #efe7d8;
+  --texto-2: #a79c88;
+  --texto-3: #a79c88;
+  --texto-4: #a79c88;
+  --acento: #d9604f;
+  --ativo-fundo: #efe7d8;
+  --ativo-texto: #1c1813;
+  --primario: #d9604f;
+  --primario-borda: #efe7d8;
+  --primario-texto: #1c1813;
+  --perigo: #d9604f;
+  --perigo-texto: #d9604f;
+  --perigo-hover: #f07a68;
+  --ok: #63c79b;
+  --ok-texto: #63c79b;
+  --alerta: #e0a32b;
+  --alerta-texto: #e0a32b;
+  --erro: #d9604f;
+  --erro-texto: #d9604f;
+  --aviso-fundo: #241f19;
+  --aviso-texto: #e0a32b;
+  --tw-titulo: #d9604f;
+  --tw-bonus: #63c79b;
+  --palco: #241f19;
+  --fonte: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
   --raio: 0;
   --raio-card: 0;
 }
@@ -632,6 +729,7 @@ button.danger:hover {
 
 .lista-contas {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -644,6 +742,7 @@ button.danger:hover {
 }
 
 .card {
+  min-width: 0;
   padding: 9px 10px;
   border: 1px solid var(--borda);
   border-radius: var(--raio-card);
@@ -652,6 +751,10 @@ button.danger:hover {
 
 .card.ativo {
   border-color: var(--acento);
+}
+
+.card-corpo[hidden] {
+  display: none;
 }
 
 .card-topo {
@@ -697,9 +800,10 @@ button.danger:hover {
 
 .status-linha {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 3px 6px;
   margin: 4px 0 6px;
   font-size: 11px;
   color: var(--texto-4);
@@ -911,6 +1015,16 @@ button.danger:hover {
   font-size: 12px;
   line-height: 1.35;
   color: #cdd7ec;
+  cursor: pointer;
+}
+
+.parceiro-texto:hover {
+  text-decoration: underline;
+}
+
+.parceiro-texto:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .parceiro-visitar {
@@ -1379,6 +1493,16 @@ body[data-compacto="1"] .card-spark {
   box-shadow: 0 0 0 1px #000000, inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
 }
 
+/* Botao selecionado/pressionado continua afundado ao passar o mouse. */
+:root[data-tema="win95"] button.ativo:hover:not(:disabled),
+:root[data-tema="win95"] .ver-lives.ativo:hover:not(:disabled),
+:root[data-tema="win95"] .live-item.ativa:hover:not(:disabled) {
+  border-color: #404040 #ffffff #ffffff #404040;
+  background: #c0c0c0;
+  color: #000000;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #ffffff;
+}
+
 :root[data-tema="win95"] button:focus-visible {
   outline: 1px dotted #000000;
   outline-offset: -5px;
@@ -1412,8 +1536,34 @@ body[data-compacto="1"] .card-spark {
   color: #800000;
 }
 
-:root[data-tema="win95"] input[type="checkbox"] {
-  accent-color: #000000;
+/* Checkbox classico do Windows 95: caixa branca fundida e marca preta. */
+:root[data-tema="win95"] input[type="checkbox"]:not([role="switch"]) {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: inset 1px 1px 0 #404040;
+  cursor: pointer;
+}
+
+:root[data-tema="win95"] input[type="checkbox"]:not([role="switch"]):checked {
+  background: #ffffff url("check-win95.svg") center / 9px 9px no-repeat;
+}
+
+:root[data-tema="win95"] input[type="checkbox"]:not([role="switch"]):focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: 1px;
+}
+
+:root[data-tema="win95"] input[type="checkbox"]:not([role="switch"]):disabled {
+  background-color: #c0c0c0;
 }
 
 /* Windows XP (Luna): barra de titulo azul, painel bege, botoes arredondados
@@ -1709,15 +1859,15 @@ body[data-compacto="1"] .card-spark {
   display: none;
 }
 
-:root[data-tema="gbc"] button {
+:root[data-tema="prompt"] button {
   border-width: 2px;
 }
 
-:root[data-tema="gbc"] .bloco h2 {
+:root[data-tema="prompt"] .bloco h2 {
   color: #306230;
 }
 
-:root[data-tema="gbc"] .card.ativo {
+:root[data-tema="prompt"] .card.ativo {
   box-shadow: inset 0 0 0 2px #306230;
 }
 
@@ -1742,7 +1892,8 @@ body[data-compacto="1"] .card-spark {
   line-height: 1.1;
 }
 
-.alertas-conteudo[hidden] {
+.alertas-conteudo[hidden],
+.auto-lives-conteudo[hidden] {
   display: none;
 }
 
@@ -2025,8 +2176,8 @@ body[data-compacto="1"] .card-spark {
   border: 2px solid;
   border-color: #404040 #ffffff #ffffff #404040;
   border-radius: 0;
-  background: #c0c0c0;
-  box-shadow: inset 1px 1px 0 #000000;
+  background: #c00000;
+  box-shadow: inset 1px 1px 0 #7a0000;
 }
 
 :root[data-tema="win95"] .apoio-knob {
@@ -2042,11 +2193,31 @@ body[data-compacto="1"] .card-spark {
 
 :root[data-tema="win95"] .apoio-switch input:checked + .apoio-slot {
   border-color: #404040 #ffffff #ffffff #404040;
-  background: #c0c0c0;
+  background: #008000;
+  box-shadow: inset 1px 1px 0 #004000;
 }
 
 :root[data-tema="win95"] .apoio-switch input:checked + .apoio-slot .apoio-knob {
   transform: translateX(20px);
+}
+
+:root[data-tema="win95"] .apoio-estado {
+  display: inline-block;
+  min-width: 24px;
+  font-weight: 700;
+  color: #800000;
+}
+
+:root[data-tema="win95"] .apoio-switch input:checked ~ .apoio-estado {
+  color: #006000;
+}
+
+:root[data-tema="win95"] .apoio-estado::after {
+  content: "OFF";
+}
+
+:root[data-tema="win95"] .apoio-switch input:checked ~ .apoio-estado::after {
+  content: "ON";
 }
 
 :root[data-tema="win95"] .apoio-switch input:focus-visible + .apoio-slot {
@@ -2120,8 +2291,8 @@ body[data-compacto="1"] .card-spark {
 
 :root[data-tema="xp"] .apoio-slot {
   width: 40px;
-  border: 1px solid #003c74;
-  background: linear-gradient(180deg, #dcd6c9 0%, #ffffff 100%);
+  border: 1px solid #8a1a12;
+  background: linear-gradient(180deg, #f0837c 0%, #c94038 100%);
 }
 
 :root[data-tema="xp"] .apoio-knob {
@@ -2136,6 +2307,26 @@ body[data-compacto="1"] .card-spark {
 
 :root[data-tema="xp"] .apoio-switch input:checked + .apoio-slot .apoio-knob {
   transform: translateX(18px);
+}
+
+:root[data-tema="xp"] .apoio-estado {
+  display: inline-block;
+  min-width: 24px;
+  font-weight: 700;
+  color: #ffd0cc;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-tema="xp"] .apoio-switch input:checked ~ .apoio-estado {
+  color: #c8ffc0;
+}
+
+:root[data-tema="xp"] .apoio-estado::after {
+  content: "OFF";
+}
+
+:root[data-tema="xp"] .apoio-switch input:checked ~ .apoio-estado::after {
+  content: "ON";
 }
 
 :root[data-tema="xp"] button.apoio-mais {
@@ -2247,14 +2438,14 @@ body[data-compacto="1"] .card-spark {
   color: #1b6fc4;
 }
 
-:root[data-tema="gbc"] .barra-parceiro {
+:root[data-tema="prompt"] .barra-parceiro {
   background: #9bbc0f;
   border-bottom: 2px solid #0f380f;
   box-shadow: none;
   color: #0f380f;
 }
 
-:root[data-tema="gbc"] .parceiro-selo {
+:root[data-tema="prompt"] .parceiro-selo {
   border: 2px solid #0f380f;
   border-radius: 0;
   background: #8bac0f;
@@ -2262,13 +2453,13 @@ body[data-compacto="1"] .card-spark {
   box-shadow: none;
 }
 
-:root[data-tema="gbc"] .parceiro-grupo,
-:root[data-tema="gbc"] .parceiro-nome,
-:root[data-tema="gbc"] .parceiro-texto {
+:root[data-tema="prompt"] .parceiro-grupo,
+:root[data-tema="prompt"] .parceiro-nome,
+:root[data-tema="prompt"] .parceiro-texto {
   color: #0f380f;
 }
 
-:root[data-tema="gbc"] button.parceiro-visitar {
+:root[data-tema="prompt"] button.parceiro-visitar {
   border: 2px solid #0f380f;
   border-radius: 0;
   background: #8bac0f;
@@ -2277,18 +2468,18 @@ body[data-compacto="1"] .card-spark {
   box-shadow: none;
 }
 
-:root[data-tema="gbc"] .apoio-box {
+:root[data-tema="prompt"] .apoio-box {
   color: #0f380f;
 }
 
-:root[data-tema="gbc"] .apoio-slot {
+:root[data-tema="prompt"] .apoio-slot {
   width: 42px;
   border: 2px solid #0f380f;
   border-radius: 0;
   background: #9bbc0f;
 }
 
-:root[data-tema="gbc"] .apoio-knob {
+:root[data-tema="prompt"] .apoio-knob {
   width: 12px;
   height: 12px;
   border-radius: 0;
@@ -2296,21 +2487,21 @@ body[data-compacto="1"] .card-spark {
   box-shadow: none;
 }
 
-:root[data-tema="gbc"] .apoio-switch input:checked + .apoio-slot {
+:root[data-tema="prompt"] .apoio-switch input:checked + .apoio-slot {
   border-color: #0f380f;
   background: #306230;
 }
 
-:root[data-tema="gbc"] .apoio-switch input:checked + .apoio-slot .apoio-knob {
+:root[data-tema="prompt"] .apoio-switch input:checked + .apoio-slot .apoio-knob {
   background: #9bbc0f;
   transform: translateX(20px);
 }
 
-:root[data-tema="gbc"] .apoio-switch input:focus-visible + .apoio-slot {
+:root[data-tema="prompt"] .apoio-switch input:focus-visible + .apoio-slot {
   outline: 2px solid #0f380f;
 }
 
-:root[data-tema="gbc"] button.apoio-mais {
+:root[data-tema="prompt"] button.apoio-mais {
   padding: 2px 4px;
   border: 0;
   border-radius: 0;
@@ -2320,7 +2511,7 @@ body[data-compacto="1"] .card-spark {
   text-decoration: underline;
 }
 
-:root[data-tema="gbc"] .apoio-pop {
+:root[data-tema="prompt"] .apoio-pop {
   border: 2px solid #0f380f;
   border-radius: 0;
   background: #9bbc0f;
@@ -2328,12 +2519,1146 @@ body[data-compacto="1"] .card-spark {
   box-shadow: none;
 }
 
-:root[data-tema="gbc"] .apoio-link {
+:root[data-tema="prompt"] .apoio-link {
   color: #0f380f;
 }
 
+/* Temas "papel": manual de campo claro e escuro, baseados no Poke Idle Manager. */
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) #painel {
+  border-right: 2px solid var(--tinta);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .topo {
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--tinta);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .topo h1,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .bloco h2,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .card-nome,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .parceiro-nome,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) button,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) select,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) input {
+  font-family: "Arial Narrow", "Segoe UI", Arial, sans-serif;
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .topo h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .topo p {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  color: var(--tinta-2);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .bloco h2 {
+  color: var(--tinta-2);
+  letter-spacing: 0.1em;
+  font-weight: 800;
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) button {
+  padding: 4px 9px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 0;
+  background: var(--papel-2);
+  color: var(--tinta);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 2px 2px 0 var(--sombra);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) button:hover:not(:disabled) {
+  border-color: var(--tinta);
+  background: var(--papel-3);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) button:disabled {
+  box-shadow: none;
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) button.primary {
+  border-color: var(--tinta);
+  background: var(--tijolo);
+  color: var(--papel-2);
+  text-transform: uppercase;
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) button.primary:hover:not(:disabled) {
+  border-color: var(--tinta);
+  background: var(--tijolo);
+  filter: brightness(1.06);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) button.danger {
+  border-color: var(--tijolo);
+  color: var(--tijolo);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) button.danger:hover:not(:disabled) {
+  border-color: var(--tijolo);
+  background: var(--papel-3);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) input,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) select,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .alertas-barra input[type="number"] {
+  padding: 3px 5px;
+  border: 1.5px solid var(--linha-2);
+  border-radius: 0;
+  background: var(--papel-2);
+  color: var(--tinta);
+  font-size: 12px;
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) input:focus-visible,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) select:focus-visible {
+  outline: 2px solid var(--tijolo);
+  outline-offset: 1px;
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) input[type="checkbox"] {
+  accent-color: var(--tijolo);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .lista-jogos button.ativo,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .layouts button.ativo,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .ver-lives.ativo,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .live-item.ativa {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel-2);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .card {
+  border: 1.5px solid var(--tinta);
+  border-radius: 0;
+  background: var(--papel-2);
+  box-shadow: 3px 3px 0 var(--sombra);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .card.ativo {
+  border-color: var(--tijolo);
+  box-shadow: 3px 3px 0 var(--sombra-ativa);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .card-nome {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 800;
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .status-linha,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .card-sessao {
+  color: var(--tinta-2);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .sessao-estado {
+  border: 1.5px solid var(--linha-2);
+  border-radius: 0;
+  color: var(--tinta-2);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .sessao-estado.ativa {
+  border-color: var(--mato);
+  color: var(--mato);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .boost-chip {
+  border: 1.5px solid var(--linha-2);
+  border-radius: 0;
+  background: var(--papel-3);
+  color: var(--mato);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .boost-off {
+  border: 1.5px solid var(--ambar);
+  border-radius: 0;
+  background: var(--papel-3);
+  color: var(--ambar);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .tw-box {
+  border: 1.5px solid var(--linha-2);
+  border-radius: 0;
+  background: var(--papel-3);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .tw-titulo {
+  color: var(--tijolo);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .tw-linha,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .tw-canal {
+  color: var(--tinta-2);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .tw-linha.tw-bonus {
+  color: var(--mato);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .tw-conectado-chip {
+  border: 1.5px solid var(--mato);
+  border-radius: 0;
+  color: var(--mato);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .avisos {
+  border: 1.5px solid var(--linha-2);
+  border-radius: 0;
+  background: var(--papel-3);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .aviso-item {
+  border-bottom-color: var(--linha-2);
+  color: var(--tinta-2);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .card-aviso {
+  border: 1.5px solid var(--ambar);
+  border-radius: 0;
+  background: var(--papel-3);
+  color: var(--ambar);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .tw-aviso {
+  border-radius: 0;
+  background: var(--papel-3);
+  color: var(--tijolo);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .vazio {
+  border: 1.5px dashed var(--linha-2);
+  border-radius: 0;
+  color: var(--tinta-2);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .barra-parceiro {
+  border-bottom: 2px solid var(--tinta);
+  background: var(--papel-2);
+  box-shadow: none;
+  color: var(--tinta);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .barra-parceiro::before,
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .barra-parceiro::after {
+  display: none;
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .parceiro-selo {
+  border-radius: 0;
+  background: var(--tijolo);
+  box-shadow: none;
+  color: var(--papel-2);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .parceiro-grupo {
+  color: var(--tijolo);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .parceiro-nome {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 800;
+  color: var(--tinta);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .parceiro-texto {
+  color: var(--tinta-2);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .parceiro-visitar {
+  border: 1.5px solid var(--tijolo);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tijolo);
+}
+
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .parceiro-visitar:hover {
+  border-color: var(--tijolo);
+  background: var(--papel-3);
+  filter: none;
+}
+
+/* ===== Modelos de card por tema ===== */
+
+:root[data-tema="gbc"] {
+  --fundo-body: #dcdad0;
+  --painel-fundo: #f4f1e6;
+  --card: #ffffff;
+  --card-2: #ffffff;
+  --entrada: #ffffff;
+  --borda: #1e3a9e;
+  --borda-2: #1f4d1f;
+  --texto: #182418;
+  --texto-2: #1b3f1b;
+  --texto-3: #386238;
+  --texto-4: #2f4d2f;
+  --acento: #d99a00;
+  --ativo-fundo: #ffe08a;
+  --ativo-texto: #182418;
+  --primario: #ffbf00;
+  --primario-borda: #1e3a9e;
+  --primario-texto: #182418;
+  --perigo: #f5d0d0;
+  --perigo-texto: #8b1a1a;
+  --perigo-hover: #c04040;
+  --ok: #1b8a2a;
+  --ok-texto: #1b8a2a;
+  --alerta: #b8860b;
+  --alerta-texto: #8a6500;
+  --erro: #b02020;
+  --erro-texto: #a01a1a;
+  --aviso-fundo: #fff2b3;
+  --aviso-texto: #5b4500;
+  --tw-titulo: #1a2fa0;
+  --tw-bonus: #1b8a2a;
+  --palco: #1a2fa0;
+  --fonte: Tahoma, "Segoe UI", Arial, sans-serif;
+  --raio: 2px;
+  --raio-card: 0;
+}
+
+/* Game Boy Classic: verde claro, fonte mono e bordas duplas. */
+:root[data-tema="gbclassic"] {
+  --fundo-body: #e3ead2;
+  --painel-fundo: #dbe6bd;
+  --card: #dbe8b1;
+  --card-2: #dbe8b1;
+  --entrada: #eef4dd;
+  --borda: #3c5a1f;
+  --borda-2: #3c5a1f;
+  --texto: #1f3514;
+  --texto-2: #243d18;
+  --texto-3: #3f5b2a;
+  --texto-4: #2f4a1f;
+  --acento: #6f8f0f;
+  --ativo-fundo: #b8cc55;
+  --ativo-texto: #1b3010;
+  --primario: #9aae18;
+  --primario-borda: #3c5a1f;
+  --primario-texto: #1b3010;
+  --perigo: #e6d7a8;
+  --perigo-texto: #7a2a0a;
+  --perigo-hover: #c8b060;
+  --ok: #2f7a1f;
+  --ok-texto: #1f5a12;
+  --alerta: #7a7a0f;
+  --alerta-texto: #5a5a08;
+  --erro: #8a1a10;
+  --erro-texto: #7a150c;
+  --aviso-fundo: #f1f6c8;
+  --aviso-texto: #324d18;
+  --tw-titulo: #2f4a1f;
+  --tw-bonus: #1f6a16;
+  --palco: #2f4a1f;
+  --fonte: "Courier New", "Lucida Console", monospace;
+  --raio: 0;
+  --raio-card: 0;
+}
+
+/* Regras comuns dos cards temáticos. */
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .card {
+  position: relative;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .card-nome {
+  font-weight: 700;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .status-linha {
+  gap: 5px;
+  margin: 0 0 7px;
+  font-size: 11px;
+}
+
+:root[data-tema="gbclassic"] .status-linha {
+  gap: 4px;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .hud dt {
+  color: var(--texto);
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .card-boosts {
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .boost-chip,
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .boost-off {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+:root[data-tema="gbclassic"] .boost-chip,
+:root[data-tema="gbclassic"] .boost-off {
+  padding: 4px 6px;
+  font-size: 10.5px;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .tw-box {
+  margin-bottom: 9px;
+  padding: 9px 10px;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .tw-titulo {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .tw-linha {
+  font-size: 12px;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .tw-box .tw-linha.tw-dim {
+  color: var(--texto-3);
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .tw-box .tw-linha.tw-bonus {
+  color: var(--ok-texto);
+  font-weight: 700;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .tw-conectado-chip {
+  padding: 4px 10px;
+  font-weight: 700;
+}
+
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .card .acoes button,
+:is([data-tema="gbc"], [data-tema="gbclassic"], [data-tema="win95"], [data-tema="xp"], [data-tema="pokemon"]) .card .tw-acoes button {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+/* Game Boy Color: moldura em pixel com diamantes nos cantos, barra amarela
+   entre linhas azuis e corpo branco. */
+:root[data-tema="gbc"] .card {
+  padding: 0 10px 10px;
+  border: 10px solid transparent;
+  border-image: url("moldura-gbc.svg") 10 / 10px / 0 stretch;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-tema="gbc"] .card.ativo {
+  box-shadow: 0 0 0 2px #ffbf00;
+}
+
+:root[data-tema="gbc"] .card-topo {
+  min-height: 40px;
+  margin: 0 -10px 8px;
+  padding: 7px 8px 7px 10px;
+  border-bottom: 0;
+  background: linear-gradient(
+    180deg,
+    #1e3a9e 0,
+    #1e3a9e 7px,
+    #ffca00 7px,
+    #f4b400 calc(100% - 7px),
+    #1e3a9e calc(100% - 7px),
+    #1e3a9e 100%
+  );
+}
+
+:root[data-tema="gbc"] .card-nome {
+  color: #172417;
+  font-size: 16px;
+}
+
+:root[data-tema="gbc"] .dot.ok {
+  background: #1fa32a;
+  box-shadow: 0 0 0 1px #ffffff;
+}
+
+:root[data-tema="gbc"] .status-linha {
+  color: #1b1b1b;
+}
+
+:root[data-tema="gbc"] .sessao-estado {
+  padding: 2px 7px;
+  border-color: #3f7a3f;
+  border-radius: 2px;
+  background: #eef7e9;
+  font-weight: 600;
+}
+
+:root[data-tema="gbc"] .spark-box {
+  padding: 1px 3px;
+  border: 1px solid #1e3a9e;
+  background: #ffffff;
+  opacity: 1;
+}
+
+:root[data-tema="gbc"] .boost-off {
+  border: 2px solid #b7b7ad;
+  border-radius: 0;
+  background: #faf9f4;
+  color: #8a8a82;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+
+:root[data-tema="gbc"] .boost-chip {
+  border: 2px solid #c79a00;
+  border-radius: 0;
+  background: linear-gradient(180deg, #fffbe0 0%, #ffe66f 100%);
+  color: #4e3a00;
+  font-weight: 700;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+
+:root[data-tema="gbc"] .boost-chip.boost-stream {
+  border-color: #2f98c4;
+  background: linear-gradient(180deg, #f2fbff 0%, #bde7f8 100%);
+  color: #145a77;
+}
+
+:root[data-tema="gbc"] .tw-box {
+  padding: 8px 9px;
+  border: 10px solid transparent;
+  border-image: url("moldura-gbc.svg") 10 / 10px / 0 stretch;
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+:root[data-tema="gbc"] .tw-linha {
+  color: var(--ok-texto);
+}
+
+:root[data-tema="gbc"] .tw-conectado-chip {
+  border: 1px solid #1f4d1f;
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+
+:root[data-tema="gbc"] .card button {
+  border: 2px solid #1f4d1f;
+  border-radius: 0;
+  background: linear-gradient(180deg, #fffdf5 0%, #ebe5d2 100%);
+  color: #172417;
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+}
+
+:root[data-tema="gbc"] .card button:hover:not(:disabled) {
+  border-color: #1e3a9e;
+  filter: none;
+}
+
+:root[data-tema="gbc"] .card .card-topo button {
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #1e3a9e;
+  background: #f8f7f0;
+  color: #111111;
+  font-size: 15px;
+}
+
+/* Game Boy Classic: moldura em pixel verde com diamantes nos cantos. */
+:root[data-tema="gbclassic"] .card {
+  margin: 0 0 4px;
+  padding: 0 10px 10px;
+  border: 10px solid transparent;
+  border-image: url("moldura-gb.svg") 10 / 10px / 0 stretch;
+  border-radius: 0;
+  background: #dbe8b1;
+  box-shadow: none;
+}
+
+:root[data-tema="gbclassic"] .card.ativo {
+  box-shadow: 0 0 0 2px #6f8f2f;
+}
+
+:root[data-tema="gbclassic"] .card-topo {
+  min-height: 40px;
+  margin: 0 -10px 8px;
+  padding: 6px 8px 6px 10px;
+  border-bottom: 0;
+  background: linear-gradient(
+    180deg,
+    #2f4a16 0,
+    #2f4a16 7px,
+    #a9c020 7px,
+    #93ac10 calc(100% - 7px),
+    #2f4a16 calc(100% - 7px),
+    #2f4a16 100%
+  );
+  box-shadow: none;
+}
+
+:root[data-tema="gbclassic"] .card-nome {
+  color: #1b2f0c;
+  font-size: 18px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+:root[data-tema="gbclassic"] .dot.ok {
+  background: #467a16;
+  box-shadow: 0 0 0 1px #dbe8b1;
+}
+
+:root[data-tema="gbclassic"] .status-linha {
+  color: #1f3514;
+}
+
+:root[data-tema="gbclassic"] .status-linha .dim {
+  flex: 0 1 86px;
+  line-height: 1.15;
+}
+
+:root[data-tema="gbclassic"] .sessao-estado {
+  padding: 2px 7px;
+  border-color: #3c5a1f;
+  border-radius: 0;
+  background: #c6d884;
+  font-weight: 700;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+:root[data-tema="gbclassic"] .spark-box {
+  flex: 0 1 60px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1px 2px;
+  border: 1px solid #2f4a16;
+  background: #f2f7dc;
+  opacity: 1;
+}
+
+:root[data-tema="gbclassic"] .card-spark {
+  width: 100%;
+  height: 18px;
+}
+
+:root[data-tema="gbclassic"] .boost-off {
+  border: 2px solid #9aa57f;
+  border-radius: 0;
+  background: #d3dfae;
+  color: #8a927a;
+  box-shadow: none;
+}
+
+:root[data-tema="gbclassic"] .boost-chip {
+  border: 2px solid #2f4a16;
+  border-radius: 0;
+  background: linear-gradient(180deg, #dce85c 0%, #bdce2e 100%);
+  color: #243d12;
+  font-weight: 700;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+:root[data-tema="gbclassic"] .boost-chip.boost-stream {
+  border-color: #3c5a1f;
+  background: linear-gradient(180deg, #cfe28a 0%, #a8c05a 100%);
+  color: #1f3514;
+}
+
+:root[data-tema="gbclassic"] .tw-box {
+  padding: 8px 9px;
+  border: 10px solid transparent;
+  border-image: url("moldura-gb.svg") 10 / 10px / 0 stretch;
+  border-radius: 0;
+  background: #dbe8b1;
+  box-shadow: none;
+}
+
+:root[data-tema="gbclassic"] .tw-linha {
+  color: var(--ok-texto);
+}
+
+:root[data-tema="gbclassic"] .tw-conectado-chip {
+  border: 2px solid #3c5a1f;
+  border-radius: 0;
+  background: #e2edb8;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+:root[data-tema="gbclassic"] .card button {
+  border: 2px solid #2f4a16;
+  border-radius: 0;
+  background: linear-gradient(180deg, #e4efbf 0%, #c9d998 100%);
+  color: #1f3514;
+  font-weight: 700;
+  box-shadow: inset 1px 1px 0 #f3f8dc, inset -1px -1px 0 #9bb04a;
+}
+
+:root[data-tema="gbclassic"] .card button:hover:not(:disabled) {
+  border-color: #1f3514;
+  filter: brightness(1.04);
+}
+
+:root[data-tema="gbclassic"] .card .card-topo button {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid #2f4a16;
+  background: linear-gradient(180deg, #eef5d2 0%, #cddd9c 100%);
+  color: #1b2f0c;
+  font-size: 15px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #8ea53a;
+}
+
+/* Windows 95/98: menu dropdown classico e card com barra azul. */
+:root[data-tema="win95"] select {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 24px;
+  padding: 3px 24px 3px 5px;
+  border: 1px solid #000000;
+  border-radius: 0;
+  background-color: #ffffff;
+  background-image: url("seta-win95.svg");
+  background-repeat: no-repeat;
+  background-position: right 0 center;
+  background-size: 18px 18px;
+  color: #000000;
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #ffffff;
+}
+
+:root[data-tema="win95"] select:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: 1px;
+}
+
+/* Menu dropdown de Alertas no estilo dos menus do Windows 95/98. */
+:root[data-tema="win95"] .alerta-tipos-btn {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+:root[data-tema="win95"] .alerta-tipos-btn[aria-expanded="true"] {
+  border-color: #404040 #ffffff #ffffff #404040;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #ffffff;
+}
+
+:root[data-tema="win95"] .alerta-tipos-btn:hover:not(:disabled),
+:root[data-tema="win95"] .alerta-tipos-btn[aria-expanded="true"]:hover:not(:disabled) {
+  border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+:root[data-tema="win95"] .alerta-seta {
+  font-size: 0;
+}
+
+:root[data-tema="win95"] .alerta-seta::after {
+  content: "▾";
+  font-size: 10px;
+}
+
+:root[data-tema="win95"] .alerta-tipos-menu {
+  gap: 0;
+  padding: 2px;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  box-shadow: 1px 1px 0 #000000;
+}
+
+:root[data-tema="win95"] .alerta-tipo {
+  gap: 6px;
+  padding: 4px 12px 4px 4px;
+  color: #000000;
+}
+
+:root[data-tema="win95"] .alerta-tipo:hover {
+  background: #000080;
+  color: #ffffff;
+}
+
+:root[data-tema="win95"] .card {
+  padding: 0 8px 9px;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+:root[data-tema="win95"] .card.ativo {
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf, 0 0 0 1px #000000;
+}
+
+:root[data-tema="win95"] .card-topo {
+  min-height: 36px;
+  margin: 0 -8px 8px;
+  padding: 5px 6px 5px 8px;
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  color: #ffffff;
+}
+
+:root[data-tema="win95"] .card-nome {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+:root[data-tema="win95"] .dot {
+  width: 10px;
+  height: 10px;
+  flex-basis: 10px;
+  box-shadow: 0 0 0 1px #ffffff;
+}
+
+:root[data-tema="win95"] .dot.ok {
+  background: #00a000;
+}
+
+:root[data-tema="win95"] .status-linha {
+  color: #000000;
+}
+
+:root[data-tema="win95"] .status-texto.ok {
+  font-weight: 700;
+}
+
+:root[data-tema="win95"] .sessao-estado {
+  padding: 2px 6px;
+  border-color: #808080;
+  border-radius: 0;
+  background: #c0c0c0;
+  font-weight: 700;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+
+:root[data-tema="win95"] .spark-box {
+  padding: 1px 2px;
+  border: 1px solid #808080;
+  background: #ffffff;
+  opacity: 1;
+}
+
+:root[data-tema="win95"] .boost-chip,
+:root[data-tema="win95"] .boost-off {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+:root[data-tema="win95"] .boost-off {
+  color: #808080;
+  text-shadow: 1px 1px 0 #ffffff;
+}
+
+:root[data-tema="win95"] .tw-box {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+:root[data-tema="win95"] .tw-linha {
+  color: #000000;
+}
+
+:root[data-tema="win95"] .tw-conectado-chip {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+:root[data-tema="win95"] .card button {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+:root[data-tema="win95"] .card .card-topo button {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Windows XP: borda azul arredondada e barra de titulo Luna. */
+:root[data-tema="xp"] .card {
+  padding: 0 10px 10px;
+  border: 4px solid #0a55d8;
+  border-radius: 16px;
+  background: #ece9d8;
+  box-shadow: inset 0 0 0 1px #6aa5f5, 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-tema="xp"] .card-topo {
+  min-height: 42px;
+  margin: 0 -10px 8px;
+  padding: 8px 9px 8px 12px;
+  border-bottom: 2px solid #06328f;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #4aa5ff 0%, #1574ee 18%, #0b57d8 55%, #0a47bd 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+:root[data-tema="xp"] .card-nome {
+  color: #ffffff;
+  font-size: 17px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-tema="xp"] .dot.ok {
+  background: #20c020;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+:root[data-tema="xp"] .status-linha {
+  row-gap: 3px;
+  color: #1b1b1b;
+}
+
+:root[data-tema="xp"] .spark-box {
+  flex: 0 0 auto;
+  margin-left: auto;
+  max-width: 100%;
+  padding: 1px 2px;
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+  background: #ffffff;
+  opacity: 1;
+}
+
+:root[data-tema="xp"] .card-spark {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+:root[data-tema="xp"] .sessao-estado {
+  padding: 2px 7px;
+  border-color: #7ba2e0;
+  border-radius: 4px;
+  background: #f8f5e8;
+  font-weight: 600;
+}
+
+:root[data-tema="xp"] .boost-chip,
+:root[data-tema="xp"] .boost-off {
+  border: 1px solid #b9a67a;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fffdf4 0%, #eee8d6 100%);
+  color: #5b4a00;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+
+:root[data-tema="xp"] .boost-off {
+  border-color: #9ca7b5;
+  color: #666666;
+}
+
+:root[data-tema="xp"] .boost-chip.boost-stream {
+  border-color: #2d8ac2;
+  background: linear-gradient(180deg, #eefaff 0%, #c4e7f8 100%);
+  color: #125a85;
+}
+
+:root[data-tema="xp"] .tw-box {
+  border: 2px solid #c8c2ad;
+  border-radius: 10px;
+  background: #ece9d8;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+:root[data-tema="xp"] .tw-linha {
+  color: var(--ok-texto);
+}
+
+:root[data-tema="xp"] .tw-conectado-chip {
+  border-color: #a9b8c9;
+  border-radius: 6px;
+  background: #f8f6ee;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+
+:root[data-tema="xp"] .card button {
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+:root[data-tema="xp"] .card .card-topo button {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #e8eef7 0%, #b9c6d8 100%);
+  color: #111111;
+  font-size: 15px;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Pokemon: moldura vermelha, pokebola e botoes cinza. */
+:root[data-tema="pokemon"] .card {
+  padding: 0 8px 10px;
+  border: 5px solid #cf1010;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fbfcff 0%, #eef3fb 100%);
+  box-shadow: 0 0 0 2px #8f0b0b, inset 0 0 0 1px #c0c9d8, 0 3px 0 rgba(143, 16, 16, 0.35);
+}
+
+:root[data-tema="pokemon"] .card.ativo {
+  border-color: #e01818;
+  box-shadow: 0 0 0 2px #ffcb05, inset 0 0 0 1px #c0c9d8, 0 3px 0 rgba(143, 16, 16, 0.35);
+}
+
+:root[data-tema="pokemon"] .card-topo {
+  min-height: 42px;
+  margin: 0 -8px 8px;
+  padding: 8px 9px 8px 12px;
+  border-bottom: 3px solid #6f0606;
+  border-radius: 9px 9px 2px 2px;
+  background: linear-gradient(180deg, #e21b1b 0%, #b10b0b 55%, #8a0707 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #2a5f9e;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 24% 100%, 18% 85%, 0 85%);
+}
+
+:root[data-tema="pokemon"] .card-nome {
+  color: #ffffff;
+  font-family: "Trebuchet MS", Verdana, Tahoma, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-tema="pokemon"] .dot,
+:root[data-tema="pokemon"] .dot.ok {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  background: url("pokeball.svg") center / contain no-repeat;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+:root[data-tema="pokemon"] .status-linha {
+  color: #111111;
+}
+
+:root[data-tema="pokemon"] .sessao-estado {
+  padding: 2px 7px;
+  border-color: #3eb549;
+  border-radius: 6px;
+  background: #ecf9ee;
+  font-weight: 600;
+}
+
+:root[data-tema="pokemon"] .spark-box {
+  padding: 1px 3px;
+  border: 2px solid #b51616;
+  border-radius: 3px;
+  background: #ffffff;
+  opacity: 1;
+}
+
+:root[data-tema="pokemon"] .boost-chip,
+:root[data-tema="pokemon"] .boost-off {
+  border-radius: 4px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+
+:root[data-tema="pokemon"] .boost-off {
+  border: 2px solid #aab3c0;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe5ee 100%);
+  color: #77808c;
+}
+
+:root[data-tema="pokemon"] .boost-chip {
+  border: 2px solid #d39a00;
+  background: linear-gradient(180deg, #fff6bf 0%, #f5cf45 100%);
+  color: #5d4300;
+  font-weight: 700;
+}
+
+:root[data-tema="pokemon"] .boost-chip.boost-stream {
+  border-color: #2b93bf;
+  background: linear-gradient(180deg, #e8fafd 0%, #8fd4ec 100%);
+  color: #125b78;
+}
+
+:root[data-tema="pokemon"] .tw-box {
+  border: 3px double #2e3f5f;
+  border-radius: 0;
+  background: #f8fbff;
+  box-shadow: inset 0 0 0 1px #cfd8e6;
+}
+
+:root[data-tema="pokemon"] .tw-linha {
+  color: var(--ok-texto);
+}
+
+:root[data-tema="pokemon"] .tw-conectado-chip {
+  border: 2px solid #3da34a;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+
+:root[data-tema="pokemon"] .card button {
+  padding: 4px 8px;
+  border: 1px solid #55606e;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f5 55%, #cfd6df 100%);
+  color: #111111;
+  font-family: "Trebuchet MS", Verdana, Tahoma, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-tema="pokemon"] .card button:hover:not(:disabled) {
+  border-color: #d01414;
+  filter: none;
+}
+
+:root[data-tema="pokemon"] .card button:active:not(:disabled) {
+  transform: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-tema="pokemon"] .card .card-topo button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid #6f0606;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffffff 0%, #d9e0ea 100%);
+  color: #111111;
+  font-size: 15px;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.apoio-estado {
+  display: none;
+}
+
+/* Sem caixa externa em volta dos cards de conta fora de Escuro, Claro e
+   Windows 95/98: os cards ocupam a largura toda da lista de contas. */
+:root:not([data-tema="escuro"]):not([data-tema="claro"]):not([data-tema="win95"]) .bloco-contas {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 @media (max-width: 760px) {
-  .apoio-rotulo {
+  .apoio-rotulo,
+  .apoio-estado {
     display: none;
   }
 }

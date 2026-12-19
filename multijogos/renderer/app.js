@@ -85,6 +85,8 @@ const compactoCb = el('compacto')
 const autoLivesCb = el('auto-lives')
 const autoLivesMain = el('auto-lives-main')
 const autoLivesNota = el('auto-lives-nota')
+const autoLivesToggle = el('auto-lives-toggle')
+const autoLivesConteudo = el('auto-lives-conteudo')
 const verLivesBtn = el('ver-lives')
 const barraParceiro = el('barra-parceiro')
 const parceiroArea = el('parceiro-area')
@@ -106,7 +108,8 @@ let pendingRender = false
 let historico = []
 
 const TEMA_CHAVE = 'idle:tema'
-const TEMAS = ['escuro', 'claro', 'win95', 'xp', 'pokemon', 'gbc']
+const TEMA_VERSAO_CHAVE = 'idle:tema-versao'
+const TEMAS = ['escuro', 'claro', 'papel-claro', 'papel-escuro', 'win95', 'xp', 'pokemon', 'prompt', 'gbc', 'gbclassic']
 
 const BACKUP_ERROS = {
   json: 'Arquivo JSON inválido.',
@@ -220,8 +223,12 @@ function sparkline(serie) {
 }
 
 function renderCard(conta, indice, total) {
+  const minimizado = cardsMinimizados.has(conta.id)
   const card = document.createElement('div')
-  card.className = 'card' + (conta.id === appState.ativoId ? ' ativo' : '')
+  card.className = 'card' + (conta.id === appState.ativoId ? ' ativo' : '') + (minimizado ? ' minimizado' : '')
+  const corpo = document.createElement('div')
+  corpo.className = 'card-corpo'
+  corpo.hidden = minimizado
 
   const topo = document.createElement('div')
   topo.className = 'card-topo'
@@ -231,9 +238,24 @@ function renderCard(conta, indice, total) {
   nome.className = 'card-nome'
   nome.textContent = conta.rotulo
   nome.title = conta.rotulo
+  const minimizar = botao(minimizado ? '▸' : '▾', T(minimizado ? 'Expandir conta' : 'Minimizar conta'), () => {
+    const fechar = !cardsMinimizados.has(conta.id)
+    alternarCardMinimizado(conta.id)
+    corpo.hidden = fechar
+    card.classList.toggle('minimizado', fechar)
+    minimizar.textContent = fechar ? '▸' : '▾'
+    const rotulo = T(fechar ? 'Expandir conta' : 'Minimizar conta')
+    minimizar.title = rotulo
+    minimizar.setAttribute('aria-label', rotulo)
+    minimizar.setAttribute('aria-expanded', fechar ? 'false' : 'true')
+    informarPerfilUso()
+  })
+  minimizar.className = 'card-minimizar'
+  minimizar.setAttribute('aria-expanded', minimizado ? 'false' : 'true')
   topo.append(
     dot,
     nome,
+    minimizar,
     botao('✎', T('Renomear conta'), () => {
       const novo = window.prompt(T('Nome da conta'), conta.rotulo)
       if (novo && novo.trim()) api.updateConta(conta.id, { rotulo: novo.trim() })
@@ -265,7 +287,7 @@ function renderCard(conta, indice, total) {
   statusLinha.append(atalho)
   const spark = sparkline(serie)
   if (spark) statusLinha.append(spark)
-  card.append(statusLinha)
+  corpo.append(statusLinha)
 
   const hud = conta.hud || null
   if (hud && hud.tela === 'jogo') {
@@ -295,7 +317,7 @@ function renderCard(conta, indice, total) {
       if (extras.gemas != null) moedas.push(T('{0} gemas', num(extras.gemas)))
       linhaHud(dl, T('Extras'), moedas.join(' · '))
     }
-    card.append(dl)
+    corpo.append(dl)
 
     const huntPartes = []
     if (extras.huntAbatesPorHora != null) huntPartes.push(T('{0} abates/h', compacto(extras.huntAbatesPorHora)))
@@ -306,7 +328,7 @@ function renderCard(conta, indice, total) {
       hunt.className = 'card-sessao'
       hunt.textContent = T('Hunt: {0}', huntPartes.join(' · '))
       hunt.title = T('Lido do Hunt Analyzer do jogo')
-      card.append(hunt)
+      corpo.append(hunt)
     }
 
     if (extras.sessaoFonte) {
@@ -321,10 +343,10 @@ function renderCard(conta, indice, total) {
       sessao.textContent = T('Sessão: {0}', partes.length ? partes.join(' · ') : T('sem dados'))
       sessao.title =
         extras.sessaoFonte === 'sessao-salva' ? T('Lida da sessão salva do jogo') : T('Lida do WebSocket')
-      card.append(sessao)
+      corpo.append(sessao)
     }
 
-    if (conta.jogoId === 'pokeidle-io') card.appendChild(blocoTwitch(conta, hud, extras))
+    if (conta.jogoId === 'pokeidle-io') corpo.append(blocoTwitch(conta, hud, extras))
 
     const limites = appState.alertas || {}
     const temRevives = conta.jogoId !== 'pokeidle-world'
@@ -347,23 +369,26 @@ function renderCard(conta, indice, total) {
       const aviso = document.createElement('div')
       aviso.className = 'card-aviso'
       aviso.textContent = '⚠ ' + T('Acabando: {0}', baixos.join(' · '))
-      card.append(aviso)
+      corpo.append(aviso)
     }
   } else if (hud && hud.tela === 'login') {
     const p = document.createElement('p')
     p.className = 'card-sessao'
     p.textContent = T('Faça login no jogo desta conta.')
-    card.append(p)
+    corpo.append(p)
   } else if (hud && hud.tela === 'carregando') {
     const p = document.createElement('p')
     p.className = 'card-sessao'
     p.textContent = T('Carregando o jogo...')
-    card.append(p)
+    corpo.append(p)
   }
 
   const boostsBox = blocoBoosts(conta)
-  if (boostsBox) card.append(boostsBox)
-  if (conta.jogoId === 'pokeidle-world') card.appendChild(blocoLivesWorld(conta))
+  if (boostsBox) corpo.append(boostsBox)
+  if (conta.jogoId === 'pokeidle-world') {
+    const livesBox = blocoLivesWorld(conta)
+    if (livesBox) corpo.append(livesBox)
+  }
 
   const acoes = document.createElement('div')
   acoes.className = 'acoes'
@@ -393,7 +418,8 @@ function renderCard(conta, indice, total) {
       await api.removeConta(conta.id)
     }),
   )
-  card.append(acoes)
+  corpo.append(acoes)
+  card.append(corpo)
   card.title = T('Clique para ver esta conta')
   card.addEventListener('click', (event) => {
     if (!event.target.closest('button') && conta.id !== appState.ativoId) api.focarConta(conta.id)
@@ -571,47 +597,16 @@ function blocoTwitch(conta, hud, extras) {
 // Os botoes de login ficam so na conta principal e somem quando a sessao ja
 // existe; nesse caso o cartao mostra que a rede esta conectada.
 function blocoLivesWorld(conta) {
-  const box = document.createElement('div')
-  box.className = 'tw-box'
-  const titulo = document.createElement('div')
-  titulo.className = 'tw-titulo'
-  titulo.textContent = T('Lives (Poke Idle World)')
-  box.appendChild(titulo)
-
+  // O aviso de lives so aparece nas contas principais, e sem texto de aviso:
+  // ficam apenas os botoes de login e os selos de sessao conectada.
   const contasMundo = (appState.contas || []).filter((c) => c.jogoId === 'pokeidle-world')
   const principalId =
     appState.mainWorldId || (contasMundo[0] && contasMundo[0].id) || ''
-  const principal = conta.id === principalId
-  const autoPrincipal = Boolean(appState.autoLives && appState.mainWorldId === conta.id)
-  const logins = conta.loginsWorld || { twitch: false, kick: false }
-  const linha = document.createElement('p')
-  if (autoPrincipal) {
-    const abertas = Array.isArray(conta.worldLives) ? conta.worldLives : []
-    linha.className = 'tw-linha ' + (abertas.length ? 'tw-bonus' : 'tw-dim')
-    linha.textContent = abertas.length
-      ? T(
-          'Lives automáticas abertas: {0}',
-          abertas
-            .map((r) => (r.platform === 'kick' ? 'Kick' : 'Twitch') + ' ' + r.login)
-            .join(', '),
-        )
-      : logins.twitch && logins.kick
-        ? T('Lives automáticas ligadas. Abra o jogo desta conta para o app abrir as lives oficiais.')
-        : T(
-            'Lives automáticas ligadas. Entre no jogo desta conta e faça login na Twitch ou na Kick para o app abrir as lives oficiais.',
-          )
-  } else if (principal) {
-    linha.className = 'tw-linha tw-dim'
-    linha.textContent = T('Ligue "Abrir lives automaticamente" para assistir às lives oficiais.')
-  } else {
-    linha.className = 'tw-linha tw-dim'
-    linha.textContent = T(
-      'Ligue "Abrir lives automaticamente" e escolha esta conta como principal para assistir às lives oficiais.',
-    )
-  }
-  box.appendChild(linha)
+  if (conta.id !== principalId) return null
 
-  if (!principal) return box
+  const box = document.createElement('div')
+  box.className = 'tw-box'
+  const logins = conta.loginsWorld || { twitch: false, kick: false }
 
   const redes = document.createElement('div')
   redes.className = 'tw-redes'
@@ -642,20 +637,9 @@ function blocoLivesWorld(conta) {
       ),
     )
   }
-  if (logins.twitch && logins.kick) {
-    const conectado = document.createElement('p')
-    conectado.className = 'tw-linha tw-conectado'
-    conectado.textContent = '✓ ' + T('Conectado à Twitch e à Kick.')
-    box.appendChild(conectado)
-  }
   if (redes.childElementCount) box.appendChild(redes)
   if (acoes.childElementCount) box.appendChild(acoes)
-  if (!logins.twitch || !logins.kick) {
-    const nota = document.createElement('p')
-    nota.className = 'tw-linha tw-dim'
-    nota.textContent = T('Entre na Twitch e na Kick uma vez nesta conta. A sessão fica no seu computador.')
-    box.appendChild(nota)
-  }
+  if (!box.childElementCount) return null
   return box
 }
 
@@ -675,7 +659,7 @@ function blocoBoosts(conta) {
   for (const b of lista) {
     if (b.key === 'cast') continue
     const chip = document.createElement('span')
-    chip.className = 'boost-chip'
+    chip.className = 'boost-chip boost-' + b.key
     const nome = T(BOOST_NOMES[b.key] || b.key)
     chip.textContent = (BOOST_ICONES[b.key] || '✨') + ' ' + nome + ' ' + num(b.pct) + '%'
     box.append(chip)
@@ -719,6 +703,8 @@ function mostrarParceiro(animar) {
   if (parceiroTexto) {
     parceiroTexto.textContent = p.texto || ''
     parceiroTexto.hidden = !p.texto
+    parceiroTexto.title = T('Abrir {0} em uma nova janela do navegador', p.nome)
+    parceiroTexto.dataset.link = p.link
   }
   if (parceiroVisitar) {
     parceiroVisitar.textContent = T('Conhecer oferta')
@@ -847,6 +833,63 @@ try {
   alertasAberto = localStorage.getItem(ALERTAS_ABERTO_CHAVE) !== '0'
 } catch {
   // sem armazenamento: comeca aberto
+}
+
+const CARDS_MIN_CHAVE = 'idle:cards-minimizados'
+const cardsMinimizados = (() => {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CARDS_MIN_CHAVE) || '[]')
+    return new Set(Array.isArray(lista) ? lista.filter((id) => typeof id === 'string') : [])
+  } catch {
+    return new Set()
+  }
+})()
+
+function alternarCardMinimizado(id) {
+  if (cardsMinimizados.has(id)) cardsMinimizados.delete(id)
+  else cardsMinimizados.add(id)
+  try {
+    localStorage.setItem(CARDS_MIN_CHAVE, JSON.stringify([...cardsMinimizados]))
+  } catch {
+    // sem armazenamento: vale so nesta sessao
+  }
+}
+
+// Perfil anonimo para as metricas: so tema, idioma e quantidade de cards
+// minimizados. O app principal junta os outros campos e envia uma vez ao dia.
+function informarPerfilUso() {
+  if (!api.enviarPerfil) return
+  const idioma = window.IDLE_I18N && window.IDLE_I18N.idioma ? window.IDLE_I18N.idioma() : 'pt'
+  try {
+    void api
+      .enviarPerfil({
+        tema: document.documentElement.dataset.tema || '',
+        idioma,
+        minimizados: cardsMinimizados.size,
+      })
+      .catch(() => undefined)
+  } catch {
+    // sem perfil: nao atrapalha o app
+  }
+}
+
+const AUTO_LIVES_ABERTO_CHAVE = 'idle:auto-lives-aberto'
+let autoLivesAberto = true
+try {
+  autoLivesAberto = localStorage.getItem(AUTO_LIVES_ABERTO_CHAVE) !== '0'
+} catch {
+  // sem armazenamento: comeca aberto
+}
+
+function aplicarAutoLivesAberto() {
+  if (autoLivesConteudo) autoLivesConteudo.hidden = !autoLivesAberto
+  if (autoLivesToggle) {
+    autoLivesToggle.textContent = autoLivesAberto ? '−' : '+'
+    autoLivesToggle.setAttribute('aria-expanded', autoLivesAberto ? 'true' : 'false')
+    const rotulo = T(autoLivesAberto ? 'Recolher lives automáticas' : 'Expandir lives automáticas')
+    autoLivesToggle.title = rotulo
+    autoLivesToggle.setAttribute('aria-label', rotulo)
+  }
 }
 
 function aplicarAlertasAberto() {
@@ -1122,6 +1165,7 @@ function render() {
   if (somAtivo) escolhidos.push(T('Som'))
   if (alertaTiposResumo) alertaTiposResumo.textContent = escolhidos.length ? escolhidos.join(', ') : T('Nenhum')
   aplicarAlertasAberto()
+  aplicarAutoLivesAberto()
   renderMenuLives()
 
   const doJogo = contasDoJogo(appState.jogoSelecionado)
@@ -1186,6 +1230,12 @@ function converterLimite(input) {
 function temaSalvo() {
   try {
     const salvo = localStorage.getItem(TEMA_CHAVE)
+    // O antigo Game Boy Color virou Prompt; o novo Game Boy Color usa outra chave.
+    if (salvo === 'gbc' && localStorage.getItem(TEMA_VERSAO_CHAVE) !== '2') {
+      localStorage.setItem(TEMA_CHAVE, 'prompt')
+      localStorage.setItem(TEMA_VERSAO_CHAVE, '2')
+      return 'prompt'
+    }
     return TEMAS.includes(salvo) ? salvo : 'escuro'
   } catch {
     return 'escuro'
@@ -1202,9 +1252,11 @@ function trocarTema(tema) {
   aplicarTema(tema)
   try {
     localStorage.setItem(TEMA_CHAVE, document.documentElement.dataset.tema)
+    localStorage.setItem(TEMA_VERSAO_CHAVE, '2')
   } catch {
     // sem armazenamento: vale so nesta sessao
   }
+  informarPerfilUso()
 }
 
 // ---------- dados: CSV e backup ----------
@@ -1287,6 +1339,17 @@ async function iniciar() {
       controle.addEventListener('change', () => api.setAlertas({ [chave]: controle.checked }))
     }
   }
+  if (autoLivesToggle) {
+    autoLivesToggle.addEventListener('click', () => {
+      autoLivesAberto = !autoLivesAberto
+      try {
+        localStorage.setItem(AUTO_LIVES_ABERTO_CHAVE, autoLivesAberto ? '1' : '0')
+      } catch {
+        // sem armazenamento: vale so nesta sessao
+      }
+      aplicarAutoLivesAberto()
+    })
+  }
   if (alertasToggle) {
     alertasToggle.addEventListener('click', () => {
       alertasAberto = !alertasAberto
@@ -1351,9 +1414,26 @@ async function iniciar() {
       if (link) api.abrirLink(link)
     })
   }
+  if (parceiroTexto) {
+    const abrirAnuncio = () => {
+      const link = parceiroTexto.dataset.link
+      if (link) api.abrirLink(link)
+    }
+    parceiroTexto.addEventListener('click', abrirAnuncio)
+    parceiroTexto.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Enter' && evento.key !== ' ') return
+      evento.preventDefault()
+      abrirAnuncio()
+    })
+  }
   ligarDados()
 
-  if (window.IDLE_I18N) window.IDLE_I18N.onChange(() => render())
+  if (window.IDLE_I18N) {
+    window.IDLE_I18N.onChange(() => {
+      render()
+      informarPerfilUso()
+    })
+  }
 
   api.onEstado((novo) => {
     appState = novo
@@ -1379,6 +1459,7 @@ async function iniciar() {
   }
   appState = await api.getEstado()
   render()
+  informarPerfilUso()
 }
 
 void iniciar()

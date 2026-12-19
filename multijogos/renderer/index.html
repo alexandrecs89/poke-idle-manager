@@ -16,7 +16,7 @@
         <div class="parceiro-conteudo">
           <span id="parceiro-grupo" class="parceiro-grupo"></span>
           <strong id="parceiro-nome" class="parceiro-nome"></strong>
-          <span id="parceiro-texto" class="parceiro-texto"></span>
+          <span id="parceiro-texto" class="parceiro-texto" role="link" tabindex="0"></span>
         </div>
         <button type="button" id="parceiro-visitar" class="parceiro-visitar">Conhecer oferta</button>
       </div>
@@ -24,6 +24,7 @@
         <label class="switch apoio-switch" id="apoio-switch" title="Ativar ou desativar o apoio via compartilhamento de banda">
           <input type="checkbox" id="apoio-toggle" role="switch" aria-label="Ativar apoio" />
           <span class="apoio-slot" aria-hidden="true"><span class="apoio-knob"></span></span>
+          <span class="apoio-estado" aria-hidden="true"></span>
           <span class="apoio-rotulo">Ativar apoio</span>
         </label>
         <span class="apoio-mais-wrap" id="apoio-mais-wrap">
@@ -55,24 +56,29 @@
         <div id="jogos" class="lista-jogos"></div>
       </section>
 
-      <section class="bloco">
-        <h2>Lives automáticas</h2>
-        <label class="switch" title="Abre sozinho as lives oficiais ao vivo com pontos na conta principal">
-          <input type="checkbox" id="auto-lives" />
-          <span>Abrir lives automaticamente</span>
-        </label>
-        <label class="tema-linha" title="A conta principal abre as lives oficiais automaticamente">
-          <span>Conta principal</span>
-          <select id="auto-lives-main" aria-label="Conta principal"></select>
-        </label>
-        <p class="nota" id="auto-lives-nota"></p>
-        <button type="button" id="ver-lives" class="ver-lives" title="Mostra as lives abertas no lugar dos jogos" aria-pressed="false">Ver lives</button>
-        <div class="layout-lives">
-          <span class="layout-lives-rotulo">Layout das lives</span>
-          <div class="layouts layouts-tres" role="group" aria-label="Layout das lives">
-            <button type="button" data-layout-live="mosaico" title="Mostra todas as lives juntas">Mosaico</button>
-            <button type="button" data-layout-live="destaque" title="Uma live em destaque">Destaque</button>
-            <button type="button" data-layout-live="unica" title="Uma live por vez">Tela única</button>
+      <section class="bloco auto-lives-bloco">
+        <div class="bloco-cabecalho">
+          <h2>Lives automáticas</h2>
+          <button type="button" id="auto-lives-toggle" class="bloco-toggle" aria-expanded="true" aria-controls="auto-lives-conteudo" title="Recolher lives automáticas">−</button>
+        </div>
+        <div id="auto-lives-conteudo" class="auto-lives-conteudo">
+          <label class="switch" title="Abre sozinho as lives oficiais ao vivo com pontos na conta principal">
+            <input type="checkbox" id="auto-lives" />
+            <span>Abrir lives automaticamente</span>
+          </label>
+          <label class="tema-linha" title="A conta principal abre as lives oficiais automaticamente">
+            <span>Conta principal</span>
+            <select id="auto-lives-main" aria-label="Conta principal"></select>
+          </label>
+          <p class="nota" id="auto-lives-nota"></p>
+          <button type="button" id="ver-lives" class="ver-lives" title="Mostra as lives abertas no lugar dos jogos" aria-pressed="false">Ver lives</button>
+          <div class="layout-lives">
+            <span class="layout-lives-rotulo">Layout das lives</span>
+            <div class="layouts layouts-tres" role="group" aria-label="Layout das lives">
+              <button type="button" data-layout-live="mosaico" title="Mostra todas as lives juntas">Mosaico</button>
+              <button type="button" data-layout-live="destaque" title="Uma live em destaque">Destaque</button>
+              <button type="button" data-layout-live="unica" title="Uma live por vez">Tela única</button>
+            </div>
           </div>
         </div>
       </section>
@@ -109,10 +115,14 @@
           <select id="tema" aria-label="Tema">
             <option value="escuro">Escuro</option>
             <option value="claro">Claro</option>
+            <option value="papel-claro">Papel claro</option>
+            <option value="papel-escuro">Papel escuro</option>
             <option value="win95">Windows 95/98</option>
             <option value="xp">Windows XP</option>
             <option value="pokemon">Pokemon</option>
+            <option value="prompt">Prompt</option>
             <option value="gbc">Game Boy Color</option>
+            <option value="gbclassic">Game Boy Classic</option>
           </select>
         </label>
       </section>
@@ -169,7 +179,7 @@
         </div>
       </section>
 
-      <section class="bloco">
+      <section class="bloco bloco-contas">
         <div class="contas-topo">
           <h2>Contas <span id="contador">0/4</span></h2>
           <button type="button" id="add-conta" class="primary" title="Adicionar conta para o jogo escolhido">

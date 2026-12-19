@@ -4,7 +4,8 @@ import { leitorPokeidleWorld } from './leitor'
 export const jogoPokeidleWorld: AdaptadorJogo = {
   id: 'pokeidle-world',
   nome: 'Poke Idle World',
-  urlJogo: 'https://poke.idleworld.online/play',
+  // Pagina inicial com o link de indicacao do app.
+  urlJogo: 'https://poke.idleworld.online/?ref=QS84C9H',
   host: 'poke.idleworld.online',
   corresponde(url: string): boolean {
     try {

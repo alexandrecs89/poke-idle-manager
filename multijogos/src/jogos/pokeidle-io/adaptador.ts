@@ -4,7 +4,8 @@ import { leitorPokeidleIo } from './leitor'
 export const jogoPokeidleIo: AdaptadorJogo = {
   id: 'pokeidle-io',
   nome: 'Pokeidle.io',
-  urlJogo: 'https://pokeidle.io/app',
+  // Pagina inicial com o link de indicacao do app.
+  urlJogo: 'https://pokeidle.io/?ref=BKD6XEU',
   host: 'pokeidle.io',
   corresponde(url: string): boolean {
     try {

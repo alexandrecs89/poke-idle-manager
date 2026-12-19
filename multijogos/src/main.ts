@@ -59,6 +59,7 @@ import {
   type EstadoAlertas,
 } from './alertas'
 import { calcularLives, type LayoutLives } from './livesLayout'
+import { CONTAR_URL_PADRAO, montarPerfil } from './telemetria'
 import Mellowtel, { setupMellowtelApp } from 'mellowtel-electron'
 import {
   conflitosTwitch,
@@ -200,6 +201,8 @@ interface Runtime {
   castOn: boolean | null
   castAuto: boolean
   castTentativaEm: number
+  // Layout Destaque: a conta esta reduzida na lateral e troca ao clicar.
+  reduzida: boolean
 }
 
 interface TwitchRuntime {
@@ -221,6 +224,7 @@ const GAP = 6
 const ARQUIVO_ESTADO = 'estado.json'
 const ARQUIVO_HISTORICO = 'historico.json'
 const DADOS_URL = process.env.PIM_DADOS_URL || 'https://pokeidlemanager.com/dados.json'
+const ARQUIVO_USO = 'uso.json'
 
 const isSmokeLeitor = process.argv.includes('--smoke-leitor')
 // O canal escondido da Twitch so ganha pontos com o video rodando.
@@ -1049,6 +1053,7 @@ function anexarConta(conta: Conta): void {
     sandbox: true,
     backgroundThrottling: false,
     spellcheck: false,
+    preload: path.join(__dirname, 'preload-conta.js'),
   }
   if (conta.sessao && conta.sessao !== 'default') opcoes.partition = conta.sessao
   const view = new WebContentsView({ webPreferences: opcoes })
@@ -1070,6 +1075,7 @@ function anexarConta(conta: Conta): void {
     castOn: null,
     castAuto: false,
     castTentativaEm: 0,
+    reduzida: false,
   }
   runtimes.set(conta.id, rt)
   // Le os quadros do WebSocket dos dois jogos (sessao, bonus de cast/live).
@@ -1084,9 +1090,13 @@ function anexarConta(conta: Conta): void {
     if (!wc.getURL() || wc.getURL().startsWith('about:')) setStatus(rt, conta, 'carregando')
     publish()
   })
+  wc.on('dom-ready', () => {
+    if (!wc.isDestroyed()) wc.send('conta:reduzida', rt.reduzida)
+  })
   wc.on('did-finish-load', () => {
     rt.retries = 0
     publish()
+    if (wc.getURL().startsWith('about:')) return
     if (conta.jogoId === 'pokeidle-world' && conta.rodando) {
       void salvarTokens(conta, wc)
       void restaurarTokens(conta, wc)
@@ -1135,7 +1145,9 @@ function anexarConta(conta: Conta): void {
     const url = urlDoJogo(conta)
     if (url) {
       if (debuggerPronto) {
-        // Espera o script de captura do WebSocket ser instalado antes da pagina carregar.
+        // O depurador so responde depois que a view oculta tem um renderer;
+        // about:blank cria o renderer sem carregar o jogo antes do script.
+        void wc.loadURL('about:blank').catch(() => undefined)
         void debuggerPronto.then(() => {
           if (wc.isDestroyed()) return
           const atual = contaPorId(conta.id)
@@ -1383,6 +1395,10 @@ function placeViews(): void {
   if (!win) return
   const visiveis = contasVisiveis()
   const rects = layoutRects(visiveis)
+  const principalId =
+    estado.layout === 'destaque' && visiveis.length > 1
+      ? (visiveis.find((c) => c.id === estado.ativoId) ?? visiveis[0]).id
+      : ''
   for (const [id, rt] of runtimes) {
     if (rt.view.webContents.isDestroyed()) continue
     const rect = rects.get(id)
@@ -1392,6 +1408,11 @@ function placeViews(): void {
       rt.view.setVisible(!verLives && !overlayOpen)
     } else {
       rt.view.setVisible(false)
+    }
+    const reduzida = Boolean(principalId && id !== principalId && rect)
+    if (rt.reduzida !== reduzida) {
+      rt.reduzida = reduzida
+      rt.view.webContents.send('conta:reduzida', reduzida)
     }
   }
   posicionarTwitch()
@@ -1776,6 +1797,15 @@ function prepararLiveWebContents(wc: Electron.WebContents, plataforma: LivePlatf
   wc.on('dom-ready', aplicar)
   wc.on('did-finish-load', aplicar)
   wc.on('did-navigate-in-page', aplicar)
+  // O depurador so responde depois que a view oculta tem um renderer;
+  // about:blank cria o renderer sem abrir a live antes do ajuste inicial.
+  try {
+    if (!wc.getURL() || wc.getURL() === 'about:blank') {
+      void wc.loadURL('about:blank').catch(() => undefined)
+    }
+  } catch {
+    // Sem about:blank, o ajuste roda depois da carga.
+  }
   return pronto
 }
 
@@ -1834,6 +1864,7 @@ function anexarTwitchCanal(conta: Conta, desejada: LiveDesejada): void {
   wc.on('media-started-playing', garantirMudo)
   wc.on('did-finish-load', () => {
     garantirMudo()
+    if (wc.getURL().startsWith('about:')) return
     if (peIo) void lerLoginTwitch(conta.id, wc)
   })
   wc.on('did-fail-load', (_event, code, _desc, _url, isMainFrame) => {
@@ -2945,6 +2976,123 @@ function criarJanela(): void {
   })
 }
 
+// ---------- funil e perfil de uso (anonimo) ----------
+
+// So envia quando o app esta empacotado. PIM_TELEMETRIA=0 desliga e =1 liga
+// em testes locais. Sem IP, sem id de usuario, sem nome de conta.
+function telemetriaPermitida(): boolean {
+  if (process.env.PIM_TELEMETRIA === '0') return false
+  if (process.env.PIM_TELEMETRIA === '1') return true
+  return app.isPackaged
+}
+
+interface UsoLocal {
+  instalado?: boolean
+  ultimoUso?: string
+  ultimoPerfil?: string
+}
+
+interface PerfilExtra {
+  tema?: string
+  idioma?: string
+  minimizados?: number
+}
+
+let perfilExtra: PerfilExtra = {}
+let perfilEnviando = false
+
+function arquivoUso(): string {
+  return path.join(app.getPath('userData'), ARQUIVO_USO)
+}
+
+function lerUsoLocal(): UsoLocal {
+  try {
+    const lido = JSON.parse(fs.readFileSync(arquivoUso(), 'utf8')) as UsoLocal
+    return lido && typeof lido === 'object' ? lido : {}
+  } catch {
+    return {}
+  }
+}
+
+function salvarUsoLocal(dados: UsoLocal): void {
+  try {
+    fs.writeFileSync(arquivoUso(), JSON.stringify(dados), 'utf8')
+  } catch {
+    // sem gravacao: tenta de novo na proxima abertura
+  }
+}
+
+async function enviarContagem(
+  tipo: 'instalacao' | 'uso' | 'parceiro' | 'metrica',
+  id: string,
+  dados?: Record<string, string>,
+): Promise<boolean> {
+  if (!telemetriaPermitida()) return false
+  const url = process.env.PIM_CONTAR_URL || CONTAR_URL_PADRAO
+  const corpo: Record<string, unknown> = { tipo, id, origem: 'app' }
+  if (dados) corpo.dados = dados
+  try {
+    const resposta = await net.fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(6000),
+    })
+    return resposta.ok
+  } catch {
+    return false
+  }
+}
+
+// Conta a primeira abertura e um dia de uso, uma vez por dia local.
+function contarFunil(): void {
+  if (!telemetriaPermitida()) return
+  const hoje = new Date().toISOString().slice(0, 10)
+  const uso = lerUsoLocal()
+  if (!uso.instalado) {
+    uso.instalado = true
+    uso.ultimoUso = hoje
+    salvarUsoLocal(uso)
+    void enviarContagem('instalacao', 'app')
+  } else if (uso.ultimoUso !== hoje) {
+    uso.ultimoUso = hoje
+    salvarUsoLocal(uso)
+    void enviarContagem('uso', 'app')
+  }
+}
+
+// Envia um retrato anonimo por dia: versao, sistema, idioma, tema e ajustes.
+async function enviarPerfilUso(): Promise<void> {
+  if (!telemetriaPermitida() || perfilEnviando) return
+  const hoje = new Date().toISOString().slice(0, 10)
+  const uso = lerUsoLocal()
+  if (uso.ultimoPerfil === hoje) return
+  perfilEnviando = true
+  const perfil = montarPerfil({
+    versao: app.getVersion(),
+    so: process.platform,
+    arquitetura: process.arch,
+    idioma: perfilExtra.idioma || app.getLocale(),
+    tema: perfilExtra.tema,
+    contasIo: estado.contas.filter((conta) => conta.jogoId === 'pokeidle-io').length,
+    contasWorld: estado.contas.filter((conta) => conta.jogoId === 'pokeidle-world').length,
+    layout: estado.layout,
+    layoutLives: estado.layoutLives,
+    painel: estado.painelPos,
+    compacto: estado.compacto,
+    autoLives: estado.autoLives,
+    alertas: estado.alertas,
+    apoio: Boolean(mellowtel && mellowtel.getOptInStatus()),
+    minimizados: perfilExtra.minimizados,
+  })
+  const ok = await enviarContagem('metrica', 'app', perfil)
+  perfilEnviando = false
+  if (ok) {
+    uso.ultimoPerfil = hoje
+    salvarUsoLocal(uso)
+  }
+}
+
 // ---------- IPC ----------
 
 function registrarIpc(): void {
@@ -2970,6 +3118,19 @@ function registrarIpc(): void {
     if (typeof id === 'string') focarConta(id)
     return snapshot()
   })
+  ipcMain.on('conta:clique-reduzida', (evento) => {
+    if (estado.layout !== 'destaque') return
+    const entrada = [...runtimes.entries()].find(
+      ([, rt]) => !rt.view.webContents.isDestroyed() && rt.view.webContents === evento.sender,
+    )
+    if (!entrada) return
+    const id = entrada[0]
+    const visiveis = contasVisiveis()
+    const principal = visiveis.find((c) => c.id === estado.ativoId) ?? visiveis[0]
+    if (!principal || principal.id === id) return
+    if (!visiveis.some((c) => c.id === id)) return
+    focarConta(id)
+  })
   ipcMain.handle('conta:reload', (_event, id: unknown) => {
     if (typeof id === 'string') recarregarConta(id)
     return snapshot()
@@ -2986,12 +3147,27 @@ function registrarIpc(): void {
     if (typeof id === 'string') await relogarConta(id)
     return snapshot()
   })
+  ipcMain.handle('app:perfil', (_event, dados: unknown) => {
+    if (dados && typeof dados === 'object') {
+      const d = dados as Record<string, unknown>
+      if (typeof d.tema === 'string') perfilExtra.tema = d.tema.slice(0, 30)
+      if (typeof d.idioma === 'string') perfilExtra.idioma = d.idioma.slice(0, 10)
+      if (typeof d.minimizados === 'number' && Number.isFinite(d.minimizados)) {
+        perfilExtra.minimizados = d.minimizados
+      }
+    }
+    void enviarPerfilUso()
+    return { ok: true }
+  })
   ipcMain.handle('link:abrir', async (_event, url: unknown) => {
     if (typeof url !== 'string' || url.length > 500) return { ok: false }
     if (!/^https?:\/\//i.test(url)) return { ok: false }
-    if (!parceirosSite.some((parceiro) => parceiro.link === url)) return { ok: false }
+    const parceiro = parceirosSite.find((item) => item.link === url)
+    if (!parceiro) return { ok: false }
     try {
       await shell.openExternal(url)
+      const id = String(parceiro.id || '').toLowerCase()
+      if (/^[a-z0-9_-]{1,40}$/.test(id)) void enviarContagem('parceiro', id)
       return { ok: true }
     } catch {
       return { ok: false }
@@ -3325,6 +3501,7 @@ if (isSmokeLeitor) {
     if (!estado.contas.length) salvarEstado()
     registrarIpc()
     startMellowtel()
+    contarFunil()
     criarJanela()
     criarBandeja()
     aplicarManterAtivo()

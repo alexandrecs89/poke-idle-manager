@@ -37,6 +37,8 @@ const api = {
   exportarBackup: () => ipcRenderer.invoke('backup:exportar'),
   importarBackup: () => ipcRenderer.invoke('backup:importar'),
   abrirLink: (url: string) => ipcRenderer.invoke('link:abrir', url),
+  enviarPerfil: (dados: { tema?: string; idioma?: string; minimizados?: number }) =>
+    ipcRenderer.invoke('app:perfil', dados),
   abrirExterno: (url: string) => ipcRenderer.invoke('app:abrir-externo', url),
   setOverlay: (open: boolean) => ipcRenderer.invoke('app:overlay', open),
   mellowtelStatus: () => ipcRenderer.invoke('mellowtel:status'),
