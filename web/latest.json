@@ -1,10 +1,10 @@
 {
   "projeto": "Poke Idle Manager",
-  "version": "0.2.0",
-  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe",
-  "notas": "Versão 0.2.0 com três edições: Multi (PokeIdle.io e Poke Idle World), PIW e PI.IO. O PIW mantém os dados da versão antiga.",
+  "version": "0.2.1",
+  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.1.exe",
+  "notas": "Versão 0.2.1 com menos uso de CPU, verificação de saúde das telas e versões portáteis.",
   "site": "https://pokeidlemanager.com/",
   "changelog": "https://pokeidlemanager.com/changelog.html",
   "downloads": "https://pokeidlemanager.com/downloads.json",
-  "publicadoEm": "2026-12-19"
+  "publicadoEm": "2026-12-20"
 }

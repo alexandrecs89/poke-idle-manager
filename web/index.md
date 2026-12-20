@@ -49,17 +49,21 @@ contato@pokeidlemanager.com. Perfil do criador: https://www.twitch.tv/charles_za
 
 ## Download
 
-Versão 0.2.0 para Windows 10 e 11, 64 bits. As três edições têm instalador de 125,3 MB.
+Versão 0.2.1 para Windows 10 e 11, 64 bits. As três edições têm instalador de 125,3 MB e versão portátil.
 
-- Poke Idle Manager (Multi, principal — PokeIdle.io e Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe
-  SHA-256: `9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0`
-- PIW (só Poke Idle World; mantém os dados da versão antiga): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe
-  SHA-256: `4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f`
-- PI.IO (só PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe
-  SHA-256: `44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422`
+- Poke Idle Manager (Multi, principal — PokeIdle.io e Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe
+  SHA-256: `6f25f68baf89939e75e24452f1357e35603a723af3885e025734d2d9d7979ccc`
+- PIW (só Poke Idle World; mantém os dados da versão antiga): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.1.exe
+  SHA-256: `abdc5f361672eb1d07d5ce213aeaa65505c45c9a98b180c4d4941f432ac2cad5`
+- PI.IO (só PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.1.exe
+  SHA-256: `e48ee56cd59be78242c09dc390acfd93cf48b120c2770a55e3129d159c1eeebb`
+- Versões portáteis (não instalam; é só abrir o .exe):
+  - Multi: https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.2.1.exe
+  - PIW: https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.2.1.exe
+  - PI.IO: https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.2.1.exe
 - Dados dos arquivos em JSON (versão, tamanho, data e SHA-256): https://pokeidlemanager.com/downloads.json
 - O instalador instala no Windows e cria um atalho no menu Iniciar.
-- Para conferir o arquivo, use `Get-FileHash .\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256`.
+- Para conferir o arquivo, use `Get-FileHash .\PokeIdleManager-Multi-Setup-0.2.1.exe -Algorithm SHA256`.
 
 ## Dúvidas comuns
 

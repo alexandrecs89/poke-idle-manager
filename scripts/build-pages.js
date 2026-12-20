@@ -20,7 +20,7 @@ const path = require('node:path');
 
 const webDir = path.resolve(__dirname, '..', 'web');
 const SITE = 'https://pokeidlemanager.com';
-const HOJE = '2026-12-19';
+const HOJE = '2026-12-20';
 
 // Data longa a partir de HOJE, para o aviso "Última atualização" de cada idioma.
 const MESES = {
@@ -283,7 +283,7 @@ PAGINAS.push({
         <a class="card" href="/guide/four-accounts"><b>Até 4 contas em uma janela</b><span>Como abrir, nomear e alternar entre as contas.</span></a>
         <a class="card" href="/guide/xp-per-hour"><b>XP por hora e ouro</b><span>O que cada número do cartão mostra e o que é o histórico de 24 h.</span></a>
         <a class="card" href="/guide/live-bonus"><b>Bônus de live</b><span>As 5 lives, os 2 destaques e os 35% ou 25%.</span></a>
-        <a class="card" href="/guide/install"><b>Instalação e conferência</b><span>Instalador 0.2.0, aviso do Windows e SHA-256.</span></a>
+        <a class="card" href="/guide/install"><b>Instalação e conferência</b><span>Instalador 0.2.1, aviso do Windows e SHA-256.</span></a>
         <a class="card" href="/guide/read-only"><b>O que o app lê</b><span>Leitura só, sem clique, sem senha guardada e sem aposta.</span></a>
       </div>
 
@@ -293,7 +293,7 @@ PAGINAS.push({
         Veja a <a href="/requirements">página de requisitos</a>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Baixar instalador</a>
       </p>
 `,
 });
@@ -356,7 +356,7 @@ PAGINAS.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Baixar instalador</a>
       </p>
 `,
 });
@@ -446,6 +446,13 @@ PAGINAS.push({
   },
   corpo: `
       <p>Esta lista começa na primeira versão pública. Nada é anunciado antes de estar no ar.</p>
+
+      <h2>0.2.1 — 20 de dezembro de 2026</h2>
+      <ul>
+        <li>Menos uso de CPU: leitura do HUD a cada 4 s, leitores mais leves e cartões que só redesenham quando os dados mudam.</li>
+        <li>Verificação de saúde: tela travada ou parada recarrega sozinha, com espera crescente e limite de recargas por conta.</li>
+        <li>Versões portáteis 0.2.1 das três edições publicadas junto com os instaladores.</li>
+      </ul>
 
       <h2>0.2.0 — 19 de dezembro de 2026</h2>
       <ul>
@@ -730,7 +737,7 @@ PAGINAS.push({
         leitura do WebSocket fica em <code>src/main.ts</code>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
       </p>
 `,
@@ -783,7 +790,7 @@ ${listaPassos(fourAccounts.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -840,7 +847,7 @@ ${listaPassos(xpGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -894,7 +901,7 @@ ${listaPassos(bonusGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -913,7 +920,7 @@ const installGuide = {
     { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O instalador tem 125,3 MB.' },
     { titulo: 'Passe pelo aviso do Windows', texto: 'Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.' },
     { titulo: 'Instale', texto: 'O instalador cria o atalho na área de trabalho.' },
-    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256 e compare com o valor do site.' },
+    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.1.exe -Algorithm SHA256 e compare com o valor do site.' },
   ],
 };
 PAGINAS.push({
@@ -935,18 +942,26 @@ ${listaPassos(installGuide.passos)}
       <h2>SHA-256 dos arquivos</h2>
       <div class="box">
         <p>
-          Multi (principal):<br /><code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code>
+          Multi (principal):<br /><code>6f25f68baf89939e75e24452f1357e35603a723af3885e025734d2d9d7979ccc</code>
         </p>
         <p style="margin-top:8px">
-          PIW:<br /><code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code>
+          PIW:<br /><code>abdc5f361672eb1d07d5ce213aeaa65505c45c9a98b180c4d4941f432ac2cad5</code>
         </p>
         <p style="margin-top:8px">
-          PI.IO:<br /><code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code>
+          PI.IO:<br /><code>e48ee56cd59be78242c09dc390acfd93cf48b120c2770a55e3129d159c1eeebb</code>
         </p>
       </div>
       <p>
         Se o valor não bater, apague o arquivo e baixe de novo pelo site. Os mesmos dados
         estão em <a href="/downloads.json">/downloads.json</a>.
+      </p>
+
+      <h2>Versão portátil</h2>
+      <p>
+        As três edições também têm versão portátil (.exe sem instalação):
+        <a href="/downloads/PokeIdleManager-Multi-Portable-0.2.1.exe" download>Multi</a>,
+        <a href="/downloads/PokeIdleManager-PIW-Portable-0.2.1.exe" download>PIW</a> e
+        <a href="/downloads/PokeIdleManager-PIO-Portable-0.2.1.exe" download>PI.IO</a>.
       </p>
 
       <h2>Como remover</h2>
@@ -955,7 +970,7 @@ ${listaPassos(installGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Baixar instalador</a>
       </p>
 `,
 });
@@ -1177,7 +1192,7 @@ function artigoEn(p, tipo = 'Article') {
 
 const DOWNLOADS_EN = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download installer</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Download installer</a>
       </p>`;
 
 const PAGINAS_EN = [];
@@ -1228,35 +1243,45 @@ PAGINAS_EN.push({
 
       <h2>Download</h2>
 
-      <p>Version 0.2.0 for Windows 10 and 11, 64 bits. Poke Idle Manager is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO are separate editions for one game only.</p>
+      <p>Version 0.2.1 for Windows 10 and 11, 64 bits. Poke Idle Manager is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO are separate editions for one game only. Each edition also has a portable version, published on this page.</p>
 
       <div class="box">
         <p class="kicker" style="margin:0 0 4px">Main edition · recommended</p>
         <h3 style="margin-top:0">Poke Idle Manager (Multi) — PokeIdle.io and Poke Idle World</h3>
         <p>The main app serves both games, with up to 4 accounts per game. Use this edition if you play PokeIdle.io, Poke Idle World or both.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download Poke Idle Manager (.exe)</a></p>
-        <p style="margin-top:10px">Size: 125.3 MB (131,363,583 bytes).</p>
-        <p>SHA-256: <code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Download Poke Idle Manager (.exe)</a></p>
+        <p style="margin-top:10px">Size: 125.3 MB (131,365,321 bytes).</p>
+        <p>SHA-256: <code>6f25f68baf89939e75e24452f1357e35603a723af3885e025734d2d9d7979ccc</code></p>
       </div>
 
       <div class="box">
         <h3 style="margin-top:0">PIW — Poke Idle World only</h3>
         <p>Separate edition for Poke Idle World only. Uses the same data folder as the old version and keeps your accounts.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe" download>Download PIW (.exe)</a></p>
-        <p style="margin-top:10px">Size: 125.3 MB (131,363,745 bytes).</p>
-        <p>SHA-256: <code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIW-Setup-0.2.1.exe" download>Download PIW (.exe)</a></p>
+        <p style="margin-top:10px">Size: 125.3 MB (131,365,374 bytes).</p>
+        <p>SHA-256: <code>abdc5f361672eb1d07d5ce213aeaa65505c45c9a98b180c4d4941f432ac2cad5</code></p>
       </div>
 
       <div class="box">
         <h3 style="margin-top:0">PI.IO — PokeIdle.io only</h3>
         <p>Separate edition for PokeIdle.io only.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe" download>Download PI.IO (.exe)</a></p>
-        <p style="margin-top:10px">Size: 125.3 MB (131,363,747 bytes).</p>
-        <p>SHA-256: <code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIO-Setup-0.2.1.exe" download>Download PI.IO (.exe)</a></p>
+        <p style="margin-top:10px">Size: 125.3 MB (131,365,398 bytes).</p>
+        <p>SHA-256: <code>e48ee56cd59be78242c09dc390acfd93cf48b120c2770a55e3129d159c1eeebb</code></p>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0">Portable version (.exe without installation)</h3>
+        <p>No install and no shortcut: just open the file. Same functions as the installer.</p>
+        <p style="margin-top:10px">
+          <a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Portable-0.2.1.exe" download>Multi portable (.exe)</a>
+          <a class="cta ghost" href="/downloads/PokeIdleManager-PIW-Portable-0.2.1.exe" download>PIW portable (.exe)</a>
+          <a class="cta ghost" href="/downloads/PokeIdleManager-PIO-Portable-0.2.1.exe" download>PI.IO portable (.exe)</a>
+        </p>
       </div>
 
       <p style="margin-top:14px">
-        To check a file, run <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code> in PowerShell.
+        To check a file, run <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.1.exe -Algorithm SHA256</code> in PowerShell.
         The Windows SmartScreen may warn on first run, because the app has no paid code signature yet.
         Click "More info" and then "Run anyway". The same data is in
         <a href="/downloads.json">downloads.json</a>.
@@ -1309,7 +1334,7 @@ PAGINAS_EN.push({
         <a class="card" href="/en/guide/four-accounts"><b>Up to 4 accounts in one window</b><span>How to add, name and switch accounts.</span></a>
         <a class="card" href="/en/guide/xp-per-hour"><b>XP per hour and gold</b><span>What each number on the card means.</span></a>
         <a class="card" href="/en/guide/live-bonus"><b>Live bonus</b><span>The 5 lives, the 2 highlights and the 35% or 25%.</span></a>
-        <a class="card" href="/en/guide/install"><b>Install and check</b><span>Installer 0.2.0, Windows warning and SHA-256.</span></a>
+        <a class="card" href="/en/guide/install"><b>Install and check</b><span>Installer 0.2.1, Windows warning and SHA-256.</span></a>
         <a class="card" href="/en/guide/read-only"><b>What the app reads</b><span>Read only, no clicks, no stored password, no betting.</span></a>
       </div>
 
@@ -1430,14 +1455,14 @@ PAGINAS_EN.push({
         <li><b>Download from the site.</b> Download at pokeidlemanager.com. The installer has 125.3 MB.</li>
         <li><b>Pass the Windows warning.</b> Click More info and then Run anyway.</li>
         <li><b>Install.</b> The installer creates the desktop shortcut.</li>
-        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code> and compare with the value below.</li>
+        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.1.exe -Algorithm SHA256</code> and compare with the value below.</li>
       </ol>
 
       <h2>SHA-256 of the files</h2>
       <div class="box">
-        <p>Multi (main):<br /><code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code></p>
-        <p style="margin-top:8px">PIW:<br /><code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code></p>
-        <p style="margin-top:8px">PI.IO:<br /><code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code></p>
+        <p>Multi (main):<br /><code>6f25f68baf89939e75e24452f1357e35603a723af3885e025734d2d9d7979ccc</code></p>
+        <p style="margin-top:8px">PIW:<br /><code>abdc5f361672eb1d07d5ce213aeaa65505c45c9a98b180c4d4941f432ac2cad5</code></p>
+        <p style="margin-top:8px">PI.IO:<br /><code>e48ee56cd59be78242c09dc390acfd93cf48b120c2770a55e3129d159c1eeebb</code></p>
       </div>
       <p>If the value does not match, delete the file and download again. The same data is in <a href="/downloads.json">downloads.json</a>.</p>
 
@@ -1525,7 +1550,7 @@ PAGINAS_EN.push({
       <p>Up to 4 accounts. The app does not help to go past this limit, because the limit comes from the game.</p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download installer</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Download installer</a>
         <a class="cta ghost" href="/en/guides">See the other guides</a>
       </p>
 `,
@@ -1577,7 +1602,7 @@ PAGINAS_EN.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download installer</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Download installer</a>
         <a class="cta ghost" href="/en/guides">See the other guides</a>
       </p>
 `,
@@ -1623,7 +1648,7 @@ PAGINAS_EN.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download installer</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Download installer</a>
         <a class="cta ghost" href="/en/guides">See the other guides</a>
       </p>
 `,
@@ -1640,6 +1665,13 @@ PAGINAS_EN.push({
   jsonld: artigoEn({ url: '/en/changelog', h1: 'Published versions', descricao: 'Version history of the app, with date and changes.' }),
   corpo: `
       <p>The list starts at the first public version. Nothing is announced before it is online.</p>
+
+      <h2>0.2.1 — 20 December 2026</h2>
+      <ul>
+        <li>Lower CPU use: HUD read every 4 s, lighter readers and cards that redraw only when data changes.</li>
+        <li>Health check: a frozen or stalled screen reloads by itself, with a growing wait and a reload limit per account.</li>
+        <li>Portable 0.2.1 builds of the three editions published along with the installers.</li>
+      </ul>
 
       <h2>0.2.0 — 19 December 2026</h2>
       <ul>
@@ -1877,7 +1909,7 @@ function artigoEs(p, tipo = 'Article') {
 
 const DOWNLOADS_ES = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Descargar instalador</a>
       </p>`;
 
 const PAGINAS_ES = [];
@@ -1929,35 +1961,45 @@ PAGINAS_ES.push({
 
       <h2>Descarga</h2>
 
-      <p>Versión 0.2.0 para Windows 10 y 11, 64 bits. Poke Idle Manager es la edición principal y atiende PokeIdle.io y Poke Idle World. PIW y PI.IO son ediciones separadas para un solo juego.</p>
+      <p>Versión 0.2.1 para Windows 10 y 11, 64 bits. Poke Idle Manager es la edición principal y atiende PokeIdle.io y Poke Idle World. PIW y PI.IO son ediciones separadas para un solo juego. Cada edición también tiene versión portátil, publicada en esta página.</p>
 
       <div class="box">
         <p class="kicker" style="margin:0 0 4px">Edición principal · recomendada</p>
         <h3 style="margin-top:0">Poke Idle Manager (Multi) — PokeIdle.io y Poke Idle World</h3>
         <p>La app principal atiende los dos juegos, con hasta 4 cuentas por juego. Usa esta edición si juegas PokeIdle.io, Poke Idle World o los dos.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar Poke Idle Manager (.exe)</a></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Descargar Poke Idle Manager (.exe)</a></p>
         <p style="margin-top:10px">Tamaño: 125,3 MB (131.363.583 bytes).</p>
-        <p>SHA-256: <code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code></p>
+        <p>SHA-256: <code>6f25f68baf89939e75e24452f1357e35603a723af3885e025734d2d9d7979ccc</code></p>
       </div>
 
       <div class="box">
         <h3 style="margin-top:0">PIW — solo Poke Idle World</h3>
         <p>Edición separada para Poke Idle World. Usa la misma carpeta de datos de la versión anterior y conserva tus cuentas.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIW-Setup-0.2.0.exe" download>Descargar PIW (.exe)</a></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIW-Setup-0.2.1.exe" download>Descargar PIW (.exe)</a></p>
         <p style="margin-top:10px">Tamaño: 125,3 MB (131.363.745 bytes).</p>
-        <p>SHA-256: <code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code></p>
+        <p>SHA-256: <code>abdc5f361672eb1d07d5ce213aeaa65505c45c9a98b180c4d4941f432ac2cad5</code></p>
       </div>
 
       <div class="box">
         <h3 style="margin-top:0">PI.IO — solo PokeIdle.io</h3>
         <p>Edición separada solo para PokeIdle.io.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIO-Setup-0.2.0.exe" download>Descargar PI.IO (.exe)</a></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIO-Setup-0.2.1.exe" download>Descargar PI.IO (.exe)</a></p>
         <p style="margin-top:10px">Tamaño: 125,3 MB (131.363.747 bytes).</p>
-        <p>SHA-256: <code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code></p>
+        <p>SHA-256: <code>e48ee56cd59be78242c09dc390acfd93cf48b120c2770a55e3129d159c1eeebb</code></p>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0">Versión portátil (.exe sin instalación)</h3>
+        <p>No instala ni crea atajo: solo abre el archivo. Mismas funciones que el instalador.</p>
+        <p style="margin-top:10px">
+          <a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Portable-0.2.1.exe" download>Multi portátil (.exe)</a>
+          <a class="cta ghost" href="/downloads/PokeIdleManager-PIW-Portable-0.2.1.exe" download>PIW portátil (.exe)</a>
+          <a class="cta ghost" href="/downloads/PokeIdleManager-PIO-Portable-0.2.1.exe" download>PI.IO portátil (.exe)</a>
+        </p>
       </div>
 
       <p style="margin-top:14px">
-        Para comprobar un archivo, ejecuta <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code> en PowerShell.
+        Para comprobar un archivo, ejecuta <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.1.exe -Algorithm SHA256</code> en PowerShell.
         Windows SmartScreen puede avisar en el primer uso, porque la app todavía no tiene firma de código paga.
         Haz clic en "Más información" y luego en "Ejecutar de todas formas". Los mismos datos están en
         <a href="/downloads.json">downloads.json</a>.
@@ -2011,7 +2053,7 @@ PAGINAS_ES.push({
         <a class="card" href="/es/guia/cuatro-cuentas"><b>Hasta 4 cuentas en una ventana</b><span>Cómo añadir, nombrar y cambiar de cuenta.</span></a>
         <a class="card" href="/es/guia/xp-por-hora"><b>XP por hora y oro</b><span>Qué significa cada número de la tarjeta.</span></a>
         <a class="card" href="/es/guia/bono-directo"><b>Bono de directo</b><span>Los 5 directos, los 2 destacados y el 35% o 25%.</span></a>
-        <a class="card" href="/es/guia/instalacion"><b>Instalar y comprobar</b><span>Instalador 0.2.0, aviso de Windows y SHA-256.</span></a>
+        <a class="card" href="/es/guia/instalacion"><b>Instalar y comprobar</b><span>Instalador 0.2.1, aviso de Windows y SHA-256.</span></a>
         <a class="card" href="/es/guia/solo-lectura"><b>Lo que lee la app</b><span>Solo lectura, sin clics, sin contraseña guardada y sin apuestas.</span></a>
       </div>
 
@@ -2135,14 +2177,14 @@ PAGINAS_ES.push({
         <li><b>Descarga del sitio.</b> Descarga en pokeidlemanager.com. El instalador tiene 125,3 MB.</li>
         <li><b>Pasa el aviso de Windows.</b> Haz clic en Más información y luego en Ejecutar de todas formas.</li>
         <li><b>Instala.</b> El instalador crea el acceso directo.</li>
-        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.0.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
+        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.2.1.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
       </ol>
 
       <h2>SHA-256 de los archivos</h2>
       <div class="box">
-        <p>Multi (principal):<br /><code>9bee249e66823b556a48acfeb2dafbebaf644285d4cdbdab2ac82593a25965d0</code></p>
-        <p style="margin-top:8px">PIW:<br /><code>4f7e8d111e4a11f3e7719a1ae8151e6713287e80765bbebca32f83e65fe2d73f</code></p>
-        <p style="margin-top:8px">PI.IO:<br /><code>44cad8ec9d8670d2fa845862b2b3f3aa29f91632082b85f747985df1ae187422</code></p>
+        <p>Multi (principal):<br /><code>6f25f68baf89939e75e24452f1357e35603a723af3885e025734d2d9d7979ccc</code></p>
+        <p style="margin-top:8px">PIW:<br /><code>abdc5f361672eb1d07d5ce213aeaa65505c45c9a98b180c4d4941f432ac2cad5</code></p>
+        <p style="margin-top:8px">PI.IO:<br /><code>e48ee56cd59be78242c09dc390acfd93cf48b120c2770a55e3129d159c1eeebb</code></p>
       </div>
       <p>Si el valor no coincide, borra el archivo y descarga de nuevo. Los mismos datos están en <a href="/downloads.json">downloads.json</a>.</p>
 
@@ -2232,7 +2274,7 @@ PAGINAS_ES.push({
       <p>Hasta 4 cuentas por juego. La app no ayuda a pasar ese límite.</p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Descargar instalador</a>
         <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
       </p>
 `,
@@ -2285,7 +2327,7 @@ PAGINAS_ES.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Descargar instalador</a>
         <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
       </p>
 `,
@@ -2332,7 +2374,7 @@ PAGINAS_ES.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar instalador</a>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe" download>Descargar instalador</a>
         <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
       </p>
 `,
@@ -2350,6 +2392,13 @@ PAGINAS_ES.push({
   jsonld: artigoEs({ url: '/es/changelog', h1: 'Versiones publicadas', descricao: 'Historial de versiones de la app, con la fecha y los cambios.' }),
   corpo: `
       <p>La lista empieza en la primera versión pública. Nada se anuncia antes de estar en línea.</p>
+
+      <h2>0.2.1 — 20 de diciembre de 2026</h2>
+      <ul>
+        <li>Menos uso de CPU: lectura del HUD cada 4 s, lectores más ligeros y tarjetas que solo se redibujan cuando cambian los datos.</li>
+        <li>Verificación de salud: una pantalla trabada o parada se recarga sola, con espera creciente y límite de recargas por cuenta.</li>
+        <li>Versiones portátiles 0.2.1 de las tres ediciones publicadas junto con los instaladores.</li>
+      </ul>
 
       <h2>0.2.0 — 19 de diciembre de 2026</h2>
       <ul>

@@ -81,18 +81,25 @@ async function main() {
   for (const edicao of EDICOES) {
     const { versao, nome, arquivo } = lerVersaoEdicao(edicao)
     versoes.add(versao)
-    const stat = fs.statSync(arquivo)
-    itens.push({
-      nome,
-      tipo: tipoDoNome(nome),
-      edicao: edicao.edicao,
-      jogos: edicao.jogos,
-      url: `${site}/downloads/${encodeURIComponent(nome)}`,
-      bytes: stat.size,
-      megabytes: Math.round((stat.size / 1024 / 1024) * 10) / 10,
-      sha256: await sha256(arquivo),
-      modificado: stat.mtime.toISOString().slice(0, 10),
-    })
+    const nomes = [nome]
+    // A versao portatil da mesma edicao entra junto, quando existe na pasta.
+    const portatil = nome.replace('-Setup-', '-Portable-')
+    if (portatil !== nome && fs.existsSync(path.join(pastaExe, portatil))) nomes.push(portatil)
+    for (const arquivoNome of nomes) {
+      const caminho = path.join(pastaExe, arquivoNome)
+      const stat = fs.statSync(caminho)
+      itens.push({
+        nome: arquivoNome,
+        tipo: tipoDoNome(arquivoNome),
+        edicao: edicao.edicao,
+        jogos: edicao.jogos,
+        url: `${site}/downloads/${encodeURIComponent(arquivoNome)}`,
+        bytes: stat.size,
+        megabytes: Math.round((stat.size / 1024 / 1024) * 10) / 10,
+        sha256: await sha256(caminho),
+        modificado: stat.mtime.toISOString().slice(0, 10),
+      })
+    }
   }
 
   if (versoes.size !== 1) {
