@@ -114,6 +114,9 @@ const PARES_EN = {
   'changelog.html': '/en/changelog',
   'guia-instalacao.html': '/en/guide/install',
   'guia-seguranca.html': '/en/guide/read-only',
+  'guia-4-contas.html': '/en/guide/four-accounts',
+  'guia-xp.html': '/en/guide/xp-per-hour',
+  'guia-bonus-live.html': '/en/guide/live-bonus',
 };
 
 const PARES_ES = {
@@ -770,7 +773,8 @@ ${listaPassos(fourAccounts.passos)}
       <h2>O que cada conta mostra</h2>
       <p>
         Nome, XP por hora, ouro por hora, saldo, poções e bolas. O app também mostra o bônus
-        de live de cada conta. Veja o <a href="/guide/live-bonus">guia do bônus de live</a>.
+        de live de cada conta. Veja o <a href="/guide/xp-per-hour">guia de XP por hora e ouro</a>
+        e o <a href="/guide/live-bonus">guia do bônus de live</a>.
       </p>
 
       <h2>Limite</h2>
@@ -830,10 +834,15 @@ ${listaPassos(xpGuide.passos)}
       <h2>Para que serve</h2>
       <p>
         Serve para comparar as contas e ver qual está rendendo menos. A decisão de mudar de
-        mapa, item ou live continua sendo sua, dentro do jogo.
+        mapa, item ou live continua sendo sua, dentro do jogo. Veja também o
+        <a href="/guide/four-accounts">guia de até 4 contas</a> e o
+        <a href="/guide/live-bonus">guia do bônus de live</a>.
       </p>
 
-      <p><a class="cta ghost" href="/guides">Ver os outros guias</a></p>
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/guides">Ver os outros guias</a>
+      </p>
 `,
 });
 
@@ -879,10 +888,15 @@ ${listaPassos(bonusGuide.passos)}
       <h2>O que o app não faz</h2>
       <p>
         O app não abre live no lugar do jogador dentro do jogo e não clica no jogo. Ele só
-        escolhe a ordem dos canais na lista de lives.
+        escolhe a ordem dos canais na lista de lives. Veja também o
+        <a href="/guide/four-accounts">guia de até 4 contas</a> e o
+        <a href="/guide/xp-per-hour">guia de XP por hora e ouro</a>.
       </p>
 
-      <p><a class="cta ghost" href="/guides">Ver os outros guias</a></p>
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Baixar instalador</a>
+        <a class="cta ghost" href="/guides">Ver os outros guias</a>
+      </p>
 `,
 });
 
@@ -1095,7 +1109,7 @@ function layoutEn(p) {
     <link rel="canonical" href="${canonical}" />
     <link rel="alternate" hreflang="pt-BR" href="${SITE}${p.pt}" />
     <link rel="alternate" hreflang="en" href="${canonical}" />
-    <link rel="alternate" hreflang="es" href="${SITE}${PARES_ES[Object.keys(PARES_EN).find((k) => PARES_EN[k] === p.pt)] || '/es/'}" />
+    <link rel="alternate" hreflang="es" href="${SITE}${PARES_ES[Object.keys(PARES_EN).find((k) => PARES_EN[k] === p.url)] || '/es/'}" />
     <link rel="alternate" hreflang="x-default" href="${SITE}${p.pt}" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
@@ -1172,9 +1186,9 @@ PAGINAS_EN.push({
   arquivo: 'en/index.html',
   url: '/en/',
   pt: '/',
-  titulo: 'Poke Idle Manager — PokeIdle.io and Poke Idle World in one window',
+  titulo: 'Poke Idle Manager — 4 accounts for Poke Idle World and PokeIdle.io',
   descricao:
-    'Free Windows app that shows up to 4 accounts per game from PokeIdle.io and Poke Idle World in one window: XP per hour, gold, items and live bonus. The app only reads the game.',
+    'Free Windows app that shows up to 4 accounts per game of Poke Idle World and PokeIdle.io in one window: XP per hour, gold, items and live bonus. The app only reads the game.',
   kicker: 'English',
   h1: 'PokeIdle.io and Poke Idle World in one window',
   jsonld: {
@@ -1252,6 +1266,11 @@ PAGINAS_EN.push({
       <p>
         <a href="/en/guides">Guides</a>, <a href="/en/requirements">requirements</a>,
         <a href="/en/comparison">comparison</a> and <a href="/en/changelog">changelog</a>.
+        Individual guides: <a href="/en/guide/four-accounts">four accounts</a>,
+        <a href="/en/guide/xp-per-hour">XP per hour</a>,
+        <a href="/en/guide/live-bonus">live bonus</a>,
+        <a href="/en/guide/install">install</a> and
+        <a href="/en/guide/read-only">what the app reads</a>.
         For artificial agents there is a read-only MCP server at <a href="/mcp">/mcp</a> and a
         guide at <a href="/llms.txt">llms.txt</a>.
       </p>
@@ -1470,7 +1489,7 @@ PAGINAS_EN.push({
 PAGINAS_EN.push({
   arquivo: 'en/guia-4-contas.html',
   url: '/en/guide/four-accounts',
-  pt: '/guide/four-accounts',
+  pt: '/guia-4-contas.html',
   titulo: 'Guide: up to 4 accounts per game in one window',
   descricao: 'Step by step to open up to 4 accounts per game in the Poke Idle Manager, choose the view and switch between accounts.',
   kicker: 'Guide',
@@ -1498,7 +1517,8 @@ PAGINAS_EN.push({
       <h2>What each account shows</h2>
       <p>
         Name, XP per hour, gold per hour, balance, potions and balls. The app also shows the
-        live bonus of each account. See the <a href="/en/guide/live-bonus">live bonus guide</a>.
+        live bonus of each account. See the <a href="/en/guide/xp-per-hour">XP per hour guide</a>
+        and the <a href="/en/guide/live-bonus">live bonus guide</a>.
       </p>
 
       <h2>Limit</h2>
@@ -1514,7 +1534,7 @@ PAGINAS_EN.push({
 PAGINAS_EN.push({
   arquivo: 'en/guia-xp.html',
   url: '/en/guide/xp-per-hour',
-  pt: '/guide/xp-per-hour',
+  pt: '/guia-xp.html',
   titulo: 'Guide: XP per hour, gold and 24 h history',
   descricao: 'What each number on the account card shows in the Poke Idle Manager: XP per hour, gold per hour, balance, items and 24 hour history.',
   kicker: 'Guide',
@@ -1551,17 +1571,22 @@ PAGINAS_EN.push({
       <h2>What it is for</h2>
       <p>
         Use it to compare the accounts and see which one gains less. The decision to change
-        map, item or live stream is still yours, inside the game.
+        map, item or live stream is still yours, inside the game. See also the
+        <a href="/en/guide/four-accounts">four accounts guide</a> and the
+        <a href="/en/guide/live-bonus">live bonus guide</a>.
       </p>
 
-      <p><a class="cta ghost" href="/en/guides">See the other guides</a></p>
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download installer</a>
+        <a class="cta ghost" href="/en/guides">See the other guides</a>
+      </p>
 `,
 });
 
 PAGINAS_EN.push({
   arquivo: 'en/guia-bonus-live.html',
   url: '/en/guide/live-bonus',
-  pt: '/guide/live-bonus',
+  pt: '/guia-bonus-live.html',
   titulo: 'Guide: live bonus — 35% and 25%',
   descricao: 'How the Poke Idle World live bonus works and how the app shows the bonus of each account: 5 live streams, 2 highlights, 35% or 25%.',
   kicker: 'Guide',
@@ -1592,10 +1617,15 @@ PAGINAS_EN.push({
       <h2>What the app does not do</h2>
       <p>
         The app does not open live streams in your place inside the game and does not click in
-        the game. It only chooses the order of the channels in the live stream list.
+        the game. It only chooses the order of the channels in the live stream list. See also the
+        <a href="/en/guide/four-accounts">four accounts guide</a> and the
+        <a href="/en/guide/xp-per-hour">XP per hour guide</a>.
       </p>
 
-      <p><a class="cta ghost" href="/en/guides">See the other guides</a></p>
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Download installer</a>
+        <a class="cta ghost" href="/en/guides">See the other guides</a>
+      </p>
 `,
 });
 
@@ -1857,9 +1887,9 @@ PAGINAS_ES.push({
   url: '/es/',
   pt: '/',
   en: '/en/',
-  titulo: 'Poke Idle Manager — PokeIdle.io y Poke Idle World en una ventana',
+  titulo: 'Poke Idle Manager — 4 cuentas de Poke Idle World y PokeIdle.io',
   descricao:
-    'App gratis para Windows que muestra hasta 4 cuentas por juego de PokeIdle.io y Poke Idle World en una ventana: XP por hora, oro, ítems y bono de directo. La app solo lee el juego.',
+    'App gratis para Windows 10 y 11 que muestra hasta 4 cuentas por juego de Poke Idle World y PokeIdle.io en una ventana: XP por hora, oro, ítems y bono de directo. Solo lee el juego.',
   kicker: 'Español',
   h1: 'PokeIdle.io y Poke Idle World en una ventana',
   jsonld: {
@@ -1937,6 +1967,11 @@ PAGINAS_ES.push({
       <p>
         <a href="/es/guias">Guías</a>, <a href="/es/requisitos">requisitos</a>,
         <a href="/es/comparacion">comparación</a> y <a href="/es/changelog">cambios</a>.
+        Guías individuales: <a href="/es/guia/cuatro-cuentas">cuatro cuentas</a>,
+        <a href="/es/guia/xp-por-hora">XP por hora</a>,
+        <a href="/es/guia/bono-directo">bono de directo</a>,
+        <a href="/es/guia/instalacion">instalación</a> y
+        <a href="/es/guia/solo-lectura">lo que lee la app</a>.
         Para agentes de IA hay un servidor MCP de solo lectura en <a href="/mcp">/mcp</a> y
         una guía en <a href="/llms.txt">llms.txt</a>.
       </p>
@@ -2160,7 +2195,7 @@ PAGINAS_ES.push({
 PAGINAS_ES.push({
   arquivo: 'es/guia-cuatro-cuentas.html',
   url: '/es/guia/cuatro-cuentas',
-  pt: '/guide/four-accounts',
+  pt: '/guia-4-contas.html',
   en: '/en/guide/four-accounts',
   titulo: 'Guía: hasta 4 cuentas por juego en una ventana',
   descricao: 'Paso a paso para abrir hasta 4 cuentas por juego en el Poke Idle Manager, elegir la vista y cambiar entre las cuentas.',
@@ -2189,7 +2224,8 @@ PAGINAS_ES.push({
       <h2>Qué muestra cada cuenta</h2>
       <p>
         Nombre, XP por hora, oro por hora, saldo, pociones y bolas. La app también muestra el bono
-        de directo de cada cuenta. Mira la <a href="/es/guia/bono-directo">guía del bono de directo</a>.
+        de directo de cada cuenta. Mira la <a href="/es/guia/xp-por-hora">guía de XP por hora y oro</a>
+        y la <a href="/es/guia/bono-directo">guía del bono de directo</a>.
       </p>
 
       <h2>Límite</h2>
@@ -2205,7 +2241,7 @@ PAGINAS_ES.push({
 PAGINAS_ES.push({
   arquivo: 'es/guia-xp.html',
   url: '/es/guia/xp-por-hora',
-  pt: '/guide/xp-per-hour',
+  pt: '/guia-xp.html',
   en: '/en/guide/xp-per-hour',
   titulo: 'Guía: XP por hora, oro e historial de 24 h',
   descricao: 'Qué muestra cada número de la tarjeta de cuenta en el Poke Idle Manager: XP por hora, oro por hora, saldo, ítems e historial de 24 horas.',
@@ -2243,17 +2279,22 @@ PAGINAS_ES.push({
       <h2>Para qué sirve</h2>
       <p>
         Sirve para comparar las cuentas y ver cuál gana menos. La decisión de cambiar de mapa,
-        ítem o directo sigue siendo tuya, dentro del juego.
+        ítem o directo sigue siendo tuya, dentro del juego. Mira también la
+        <a href="/es/guia/cuatro-cuentas">guía de hasta 4 cuentas</a> y la
+        <a href="/es/guia/bono-directo">guía del bono de directo</a>.
       </p>
 
-      <p><a class="cta ghost" href="/es/guias">Ver las otras guías</a></p>
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar instalador</a>
+        <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
+      </p>
 `,
 });
 
 PAGINAS_ES.push({
   arquivo: 'es/guia-bono-directo.html',
   url: '/es/guia/bono-directo',
-  pt: '/guide/live-bonus',
+  pt: '/guia-bonus-live.html',
   en: '/en/guide/live-bonus',
   titulo: 'Guía: bono de directo — 35% y 25%',
   descricao: 'Cómo funciona el bono de directo de Poke Idle World y cómo la app muestra el bono de cada cuenta: 5 directos, 2 destacados, 35% o 25%.',
@@ -2285,10 +2326,15 @@ PAGINAS_ES.push({
       <h2>Lo que la app no hace</h2>
       <p>
         La app no abre directos en tu lugar dentro del juego y no hace clic en el juego.
-        Solo elige el orden de los canales en la lista de directos.
+        Solo elige el orden de los canales en la lista de directos. Mira también la
+        <a href="/es/guia/cuatro-cuentas">guía de hasta 4 cuentas</a> y la
+        <a href="/es/guia/xp-por-hora">guía de XP por hora y oro</a>.
       </p>
 
-      <p><a class="cta ghost" href="/es/guias">Ver las otras guías</a></p>
+      <p>
+        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.2.0.exe" download>Descargar instalador</a>
+        <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
+      </p>
 `,
 });
 
@@ -2459,7 +2505,7 @@ for (const pagina of PAGINAS) {
 }
 
 // Páginas PT escritas à mão: o build atualiza a linha "Última atualização" com HOJE.
-const PAGINAS_A_MAO = ['contato.html', 'privacidade.html', 'sobre.html', 'termos.html'];
+const PAGINAS_A_MAO = ['index.html', 'contato.html', 'privacidade.html', 'sobre.html', 'termos.html'];
 for (const arquivo of PAGINAS_A_MAO) {
   const caminho = path.join(webDir, arquivo);
   const texto = fs.readFileSync(caminho, 'utf8');

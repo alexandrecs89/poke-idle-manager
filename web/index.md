@@ -2,11 +2,18 @@
 
 PokeIdle.io e Poke Idle World em uma janela só.
 
+Última atualização: 19 de dezembro de 2026.
+
 Poke Idle Manager é um programa grátis para Windows. Ele mostra até 4 contas por jogo
 de PokeIdle.io e Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de
 live. O app só lê o jogo. Toda ação é sua.
 
 - [Guias](https://pokeidlemanager.com/guias.html)
+- [Até 4 contas em uma janela](https://pokeidlemanager.com/guide/four-accounts)
+- [XP por hora e ouro](https://pokeidlemanager.com/guide/xp-per-hour)
+- [Bônus de live](https://pokeidlemanager.com/guide/live-bonus)
+- [Instalação e conferência](https://pokeidlemanager.com/guide/install)
+- [O que o app lê do jogo](https://pokeidlemanager.com/guide/read-only)
 - [Requisitos](https://pokeidlemanager.com/requisitos.html)
 - [Comparação](https://pokeidlemanager.com/comparacao.html)
 - [Changelog](https://pokeidlemanager.com/changelog.html)
