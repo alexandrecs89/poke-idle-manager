@@ -107,6 +107,10 @@ const atualizacaoTexto = el('atualizacao-texto')
 const atualizacaoAcao = el('atualizacao-acao')
 const verificarAtualizacaoBtn = el('verificar-atualizacao')
 let layoutVisualAtual = ''
+// Cartoes ja montados por conta: so sao redesenhados quando os dados mudam.
+const cardsCache = new Map()
+let vazioCard = null
+let historicoRev = 0
 
 let appState = null
 let pointerDown = false
@@ -228,6 +232,33 @@ function sparkline(serie) {
   caixa.title = T('XP por hora nas últimas 24 h: mínimo {0}, máximo {1}', compacto(min), compacto(max))
   caixa.append(svg)
   return caixa
+}
+
+function idiomaAtual() {
+  return window.IDLE_I18N && window.IDLE_I18N.idioma ? window.IDLE_I18N.idioma() : 'pt'
+}
+
+// Tudo que renderCard le para montar o cartao entra na assinatura. Se nada
+// mudou, o cartao anterior e reaproveitado sem recriar elementos nem ouvintes.
+function assinaturaCard(conta, indice, total) {
+  const contasMundo = (appState.contas || [])
+    .filter((c) => c.jogoId === 'pokeidle-world')
+    .map((c) => c.id)
+  return JSON.stringify([
+    conta,
+    indice,
+    total,
+    idiomaAtual(),
+    historicoRev,
+    appState.ativoId,
+    appState.alertas,
+    appState.autoLives,
+    appState.mainId,
+    appState.mainWorldId,
+    appState.twitchCanais && appState.twitchCanais[conta.id],
+    appState.twitchConflitos,
+    contasMundo,
+  ])
 }
 
 function renderCard(conta, indice, total) {
@@ -1191,16 +1222,37 @@ function render() {
   limiteNota.textContent =
     doJogo.length >= appState.max ? T('Limite de {0} contas neste jogo atingido.', appState.max) : ''
 
-  listaContas.textContent = ''
-  if (!doJogo.length) {
-    const vazio = document.createElement('div')
-    vazio.className = 'vazio'
-    vazio.textContent = T('Nenhuma conta neste jogo. Clique em + Conta e faça o login no jogo.')
-    listaContas.append(vazio)
+  const idsAtuais = new Set((appState.contas || []).map((c) => c.id))
+  for (const id of [...cardsCache.keys()]) {
+    if (!idsAtuais.has(id)) cardsCache.delete(id)
   }
-  doJogo.forEach((conta, indice) => {
-    listaContas.append(renderCard(conta, indice, doJogo.length))
-  })
+  const desejados = []
+  if (!doJogo.length) {
+    const chaveVazio = idiomaAtual()
+    if (!vazioCard || vazioCard.chave !== chaveVazio) {
+      const vazio = document.createElement('div')
+      vazio.className = 'vazio'
+      vazio.textContent = T('Nenhuma conta neste jogo. Clique em + Conta e faça o login no jogo.')
+      vazioCard = { chave: chaveVazio, node: vazio }
+    }
+    desejados.push(vazioCard.node)
+  } else {
+    doJogo.forEach((conta, indice) => {
+      const assinatura = assinaturaCard(conta, indice, doJogo.length)
+      const salvo = cardsCache.get(conta.id)
+      if (salvo && salvo.assinatura === assinatura) {
+        desejados.push(salvo.node)
+        return
+      }
+      const node = renderCard(conta, indice, doJogo.length)
+      cardsCache.set(conta.id, { assinatura, node })
+      desejados.push(node)
+    })
+  }
+  const atuais = [...listaContas.children]
+  const mudouLista =
+    atuais.length !== desejados.length || desejados.some((node, i) => atuais[i] !== node)
+  if (mudouLista) listaContas.replaceChildren(...desejados)
   renderAtualizacao()
   renderAvisos()
 }
@@ -1561,6 +1613,7 @@ async function iniciar() {
   api.onAlertaSom(() => tocarAlertaSom())
   api.onHistorico((pontos) => {
     historico = Array.isArray(pontos) ? pontos : []
+    historicoRev += 1
     render()
   })
 

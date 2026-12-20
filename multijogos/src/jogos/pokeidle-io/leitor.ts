@@ -66,6 +66,10 @@ const LEITOR = String.raw`
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return false;
     try {
+      // checkVisibility le o estado sem criar o objeto de estilo calculado.
+      if (typeof el.checkVisibility === 'function') {
+        return el.checkVisibility({ checkVisibilityCSS: true, visibilityProperty: true });
+      }
       const style = window.getComputedStyle(el);
       if (style.display === 'none' || style.visibility === 'hidden') return false;
     } catch (error) {

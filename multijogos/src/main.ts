@@ -220,7 +220,9 @@ interface TwitchRuntime {
   canal: string
 }
 
-const INTERVALO_LEITURA_MS = 2000
+// 4 s: metade das leituras do HUD em relacao a 2 s. Alertas e status podem
+// demorar ate 2 s a mais para aparecer, o que nao muda o funcionamento.
+const INTERVALO_LEITURA_MS = 4000
 const INTERVALO_AUTO_LIVES_MS = 5 * 60_000
 const MAX_CONTAS = 4
 // Pokeidle.io: no maximo 2 lives oficiais simultaneas por plataforma contam pontos.
@@ -1707,7 +1709,10 @@ const FORCAR_QUALIDADE_KICK_SCRIPT = `(() => {
     };
     const aplicar = () => {
       try {
-        if (window.__idleMultiKickTentativas >= 4) return;
+        if (window.__idleMultiKickTentativas >= 4) {
+          window.__idleMultiKickParar = true;
+          return;
+        }
         if (window.__idleMultiKickBaixaEm && Date.now() - window.__idleMultiKickBaixaEm < 5000) return;
         const video = pegarVideo();
         if (!video) return;
@@ -1751,7 +1756,15 @@ const FORCAR_QUALIDADE_KICK_SCRIPT = `(() => {
         }
       } catch (e) {}
     };
-    setInterval(aplicar, 5000);
+    // Quando a qualidade ja esta na menor (ou apos 4 tentativas), o timer para.
+    const timer = setInterval(() => {
+      if (window.__idleMultiKickParar) {
+        clearInterval(timer);
+        return;
+      }
+      aplicar();
+      if (window.__idleMultiKickTentativas >= 4) clearInterval(timer);
+    }, 5000);
     setTimeout(aplicar, 1500);
     setTimeout(aplicar, 5000);
   } catch (e) {}
@@ -3743,7 +3756,9 @@ if (isSmokeLeitor) {
     // Guarda uma amostra a cada 5 min para o grafico e o CSV de 24 h.
     setTimeout(tirarAmostra, 15000)
     setInterval(tirarAmostra, 5 * 60_000)
-    setInterval(salvarTokensDeTodas, 10000)
+    // Copia de seguranca do token: a troca de pagina ja salva na hora; o timer
+    // so cobre mudancas feitas pelo proprio jogo sem navegacao.
+    setInterval(salvarTokensDeTodas, 60000)
   })
 
   app.on('before-quit', () => {

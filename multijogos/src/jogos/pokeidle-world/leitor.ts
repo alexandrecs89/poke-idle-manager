@@ -65,6 +65,10 @@ const LEITOR = String.raw`
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return false;
     try {
+      // checkVisibility le o estado sem criar o objeto de estilo calculado.
+      if (typeof el.checkVisibility === 'function') {
+        return el.checkVisibility({ checkVisibilityCSS: true, visibilityProperty: true });
+      }
       const style = window.getComputedStyle(el);
       if (style.display === 'none' || style.visibility === 'hidden') return false;
     } catch (error) {
@@ -106,7 +110,7 @@ const LEITOR = String.raw`
     primeiroVisivel('input[type="password"]') ||
       /^\/(login|register|forgot-password)/i.test(location.pathname) ||
       [...document.querySelectorAll('button, a')].some(
-        (el) => visible(el) && /^(log ?in|entrar|iniciar sesi[oó]n)$/i.test(norm(el.textContent)),
+        (el) => /^(log ?in|entrar|iniciar sesi[oó]n)$/i.test(norm(el.textContent)) && visible(el),
       ),
   );
   let tela = 'carregando';
@@ -205,9 +209,11 @@ const LEITOR = String.raw`
   if (carteira) ouro = parseNumber(textOf(carteira));
   if (ouro === null) {
     for (const el of document.querySelectorAll('span, div, p, b, strong, small, em, label')) {
-      if (!visible(el)) continue;
       const t = textOf(el);
+      // O filtro de texto vem antes de visible(): evita medir estilo e layout
+      // de quase todos os elementos da pagina.
       if (!t || t.length > 22 || !GOLD.test(t) || LIVE_COINS.test(t)) continue;
+      if (!visible(el)) continue;
       const value = valueNear(el);
       if (value !== null && !LIVE_COINS.test(textOf(el.parentElement))) {
         ouro = value;
@@ -247,11 +253,12 @@ const LEITOR = String.raw`
   }
 
   // Itens visiveis no inventario aberto e no painel de captura.
+  // A lista de slots visiveis e montada uma vez e reaproveitada nas tres buscas.
+  const slotsVisiveis = [...document.querySelectorAll('.inv-slot')].filter(visible);
   const sumSlots = (pattern) => {
-    const slots = [...document.querySelectorAll('.inv-slot')].filter(visible);
-    if (!slots.length) return null;
+    if (!slotsVisiveis.length) return null;
     let total = null;
-    for (const slot of slots) {
+    for (const slot of slotsVisiveis) {
       const icon = slot.querySelector('.inv-ico');
       const label = norm(
         (icon && (icon.getAttribute('alt') || icon.getAttribute('aria-label'))) ||
