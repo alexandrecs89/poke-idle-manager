@@ -198,6 +198,15 @@ interface Runtime {
   retries: number
   timer: NodeJS.Timeout | null
   lendo: boolean
+  // Saude da tela: leitura presa, falhas seguidas e tempo sem novidade no HUD.
+  leituraSeq: number
+  lendoDesde: number
+  falhasLeitura: number
+  ultimoHudTexto: string
+  ultimaMudancaHud: number
+  ultimoQuadroEm: number
+  recargasSaude: number
+  ultimaRecargaSaude: number
   sessaoWs: SessaoWs
   boosts: BoostInfo[]
   boostsEm: number | null
@@ -223,6 +232,19 @@ interface TwitchRuntime {
 // 4 s: metade das leituras do HUD em relacao a 2 s. Alertas e status podem
 // demorar ate 2 s a mais para aparecer, o que nao muda o funcionamento.
 const INTERVALO_LEITURA_MS = 4000
+const INTERVALO_SAUDE_MS = 30_000
+// Leitura que nao volta em 20 s indica renderer sem resposta.
+const LIMITE_LEITURA_PRESA_MS = 20_000
+// Cinco leituras seguidas com erro (cerca de 20 s) tambem contam como travada.
+const LIMITE_FALHAS_LEITURA = 5
+// Sem mudanca no HUD e sem nenhum quadro do WebSocket por 15 min: recarrega.
+const LIMITE_PARADO_MS = 15 * 60_000
+// Limite de recargas automaticas por conta. Para tela parada a espera dobra
+// a cada recarga: 30 min depois da 1a, 60 min depois da 2a.
+const MAX_RECARGAS_SAUDE = 3
+const ESPERA_SAUDE_BASE_MS = 15 * 60_000
+// HUD mudando depois desse tempo devolve as recargas automaticas da conta.
+const JANELA_RESET_RECARGAS_MS = 5 * 60_000
 const INTERVALO_AUTO_LIVES_MS = 5 * 60_000
 const MAX_CONTAS = 4
 // Pokeidle.io: no maximo 2 lives oficiais simultaneas por plataforma contam pontos.
@@ -252,6 +274,7 @@ const twitchLoginWins = new Set<BrowserWindow>()
 const liveLoginWins = new Set<BrowserWindow>()
 const avisosTwitch = new Set<string>()
 let leituraTimer: NodeJS.Timeout | null = null
+let saudeTimer: NodeJS.Timeout | null = null
 let loginsWorldTimer: NodeJS.Timeout | null = null
 let salvarTimer: NodeJS.Timeout | null = null
 let publishTimer: NodeJS.Timeout | null = null
@@ -991,6 +1014,7 @@ function registrarWs(rt: Runtime, conta: Conta, wc: Electron.WebContents): Promi
     ) {
       return
     }
+    if (metodo === 'Network.webSocketFrameReceived') rt.ultimoQuadroEm = Date.now()
     const quadro = (params as { response?: { opcode?: number; payloadData?: string } }).response
     if (!quadro) return
     const recebido = metodo === 'Network.webSocketFrameReceived'
@@ -1087,6 +1111,14 @@ function anexarConta(conta: Conta): void {
     retries: 0,
     timer: null,
     lendo: false,
+    leituraSeq: 0,
+    lendoDesde: 0,
+    falhasLeitura: 0,
+    ultimoHudTexto: '',
+    ultimaMudancaHud: Date.now(),
+    ultimoQuadroEm: Date.now(),
+    recargasSaude: 0,
+    ultimaRecargaSaude: 0,
     sessaoWs: novaSessaoWs(),
     boosts: [],
     boostsEm: null,
@@ -1116,6 +1148,10 @@ function anexarConta(conta: Conta): void {
   })
   wc.on('did-finish-load', () => {
     rt.retries = 0
+    rt.falhasLeitura = 0
+    rt.ultimoHudTexto = ''
+    rt.ultimaMudancaHud = Date.now()
+    rt.ultimoQuadroEm = Date.now()
     publish()
     if (wc.getURL().startsWith('about:')) return
     if (conta.jogoId === 'pokeidle-world' && conta.rodando) {
@@ -2549,10 +2585,30 @@ async function lerConta(contaId: string): Promise<void> {
   const jogo = jogoDe(conta.jogoId)
   if (!jogo) return
   rt.lendo = true
+  rt.lendoDesde = Date.now()
+  const seq = ++rt.leituraSeq
   try {
     const hud = (await rt.view.webContents.executeJavaScript(
       jogo.scriptLeitura({ debug: Boolean(process.env.PIM_DEBUG_LEITURA) }),
     )) as HudJogo
+    // A conta pode ter sido recarregada pela verificacao de saude durante a leitura.
+    if (seq !== rt.leituraSeq || !runtimes.has(contaId)) return
+    rt.falhasLeitura = 0
+    const textoHud = JSON.stringify(hud)
+    if (textoHud !== rt.ultimoHudTexto) {
+      rt.ultimoHudTexto = textoHud
+      rt.ultimaMudancaHud = Date.now()
+      // Atividade real depois do periodo de espera zera o limite de recargas.
+      // So age quando ha recargas gastas: com o contador zerado, uma tela que
+      // oscila nao reinicia o estado a cada mudanca de HUD.
+      if (
+        rt.recargasSaude > 0 &&
+        Date.now() - rt.ultimaRecargaSaude > JANELA_RESET_RECARGAS_MS
+      ) {
+        rt.recargasSaude = 0
+        rt.ultimaRecargaSaude = 0
+      }
+    }
     if (conta.jogoId === 'pokeidle-io') {
       aplicarSessaoWs(rt, hud)
       atualizarTwitch(conta, hud)
@@ -2573,10 +2629,69 @@ async function lerConta(contaId: string): Promise<void> {
     gravarHud(payload)
     publish()
   } catch (erro) {
+    if (seq === rt.leituraSeq) rt.falhasLeitura += 1
     const payload = { contaId: conta.id, jogoId: conta.jogoId, erro: String(erro), em: new Date().toISOString() }
     gravarHud(payload)
   } finally {
-    rt.lendo = false
+    if (seq === rt.leituraSeq) {
+      rt.lendo = false
+      rt.lendoDesde = 0
+    }
+  }
+}
+
+// Recarrega a tela de uma conta travada, sem mexer nas outras contas.
+// Respeita o limite por conta e, para tela parada, a espera crescente.
+function recarregarPorSaude(
+  conta: Conta,
+  rt: Runtime,
+  motivo: string,
+  tipo: 'parada' | 'falha',
+): void {
+  if (rt.timer || rt.view.webContents.isDestroyed()) return
+  if (rt.recargasSaude >= MAX_RECARGAS_SAUDE) return
+  const agora = Date.now()
+  // Espera crescente so para tela parada, onde o sinal pode ser falso.
+  const espera = ESPERA_SAUDE_BASE_MS * 2 ** rt.recargasSaude
+  if (tipo === 'parada' && agora - rt.ultimaRecargaSaude < espera) return
+  rt.recargasSaude += 1
+  rt.ultimaRecargaSaude = agora
+  rt.falhasLeitura = 0
+  rt.ultimaMudancaHud = agora
+  rt.ultimoQuadroEm = agora
+  avisar(`${conta.rotulo}: ${motivo}. Recarregando a tela.`)
+  setStatus(rt, conta, 'travada')
+  agendarReconexao(conta.id, 3000)
+}
+
+// Confere de tempos em tempos se alguma tela parou de responder ou de andar.
+// So recarrega quando os sinais sao claros, para nao interromper o jogo normal.
+function verificarSaude(): void {
+  const agora = Date.now()
+  for (const [id, rt] of runtimes) {
+    const conta = contaPorId(id)
+    if (!conta || !conta.rodando || rt.view.webContents.isDestroyed()) continue
+    if (rt.timer) continue
+    if (rt.lendo && rt.lendoDesde > 0 && agora - rt.lendoDesde > LIMITE_LEITURA_PRESA_MS) {
+      rt.leituraSeq += 1
+      rt.lendo = false
+      rt.lendoDesde = 0
+      recarregarPorSaude(conta, rt, 'a leitura parou de responder', 'falha')
+      continue
+    }
+    if (rt.status !== 'ok') continue
+    if (rt.falhasLeitura >= LIMITE_FALHAS_LEITURA) {
+      recarregarPorSaude(conta, rt, 'a leitura falhou varias vezes', 'falha')
+      continue
+    }
+    const hud = estado.huds[id]
+    if (!hud || hud.tela !== 'jogo') continue
+    if (
+      agora - rt.ultimaMudancaHud > LIMITE_PARADO_MS &&
+      agora - rt.ultimoQuadroEm > LIMITE_PARADO_MS
+    ) {
+      recarregarPorSaude(conta, rt, 'a tela ficou parada', 'parada')
+    }
   }
 }
 
@@ -2728,6 +2843,9 @@ function recarregarConta(id: string): void {
   const conta = contaPorId(id)
   const rt = runtimes.get(id)
   if (!conta || !rt || rt.view.webContents.isDestroyed()) return
+  // Recarga manual devolve as recargas automaticas da conta.
+  rt.recargasSaude = 0
+  rt.ultimaRecargaSaude = 0
   const url = urlDoJogo(conta)
   if (url) void rt.view.webContents.loadURL(url)
 }
@@ -2897,6 +3015,8 @@ async function sairApp(): Promise<void> {
   quitting = true
   if (leituraTimer) clearInterval(leituraTimer)
   leituraTimer = null
+  if (saudeTimer) clearInterval(saudeTimer)
+  saudeTimer = null
   if (salvarTimer) clearTimeout(salvarTimer)
   if (publishTimer) clearTimeout(publishTimer)
   salvarEstado()
@@ -3741,6 +3861,7 @@ if (isSmokeLeitor) {
       if (conta.rodando) anexarConta(conta)
     }
     iniciarLeitura()
+    saudeTimer = setInterval(verificarSaude, INTERVALO_SAUDE_MS)
     void verificarLoginsWorld()
     loginsWorldTimer = setInterval(() => void verificarLoginsWorld(), 15000)
     void carregarParceirosSite()
