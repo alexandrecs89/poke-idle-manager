@@ -2,7 +2,7 @@
   "servidor": {
     "name": "poke-idle-manager",
     "title": "Poke Idle Manager",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "description": "Read-only facts about Poke Idle Manager: app info, downloads, FAQ and site pages.",
     "websiteUrl": "https://pokeidlemanager.com/",
     "icons": [
@@ -25,9 +25,9 @@
     {
       "name": "pim_links_de_download",
       "title": "Links de download",
-      "description": "Retorna os links dos três instaladores 0.2.1 do app (Multi, PIW e PI.IO), das versões portáteis e os códigos SHA-256 para conferir os arquivos.",
+      "description": "Retorna os links dos três instaladores 0.2.2 do app (Multi, PIW e PI.IO), das versões portáteis e os códigos SHA-256 para conferir os arquivos.",
       "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
-      "texto": "Multi (PokeIdle.io + Poke Idle World, principal): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.1.exe\nSHA-256: 6f25f68baf89939e75e24452f1357e35603a723af3885e025734d2d9d7979ccc\nPIW (Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.1.exe\nSHA-256: abdc5f361672eb1d07d5ce213aeaa65505c45c9a98b180c4d4941f432ac2cad5\nPI.IO (PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.1.exe\nSHA-256: e48ee56cd59be78242c09dc390acfd93cf48b120c2770a55e3129d159c1eeebb\nPortáteis: https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.2.1.exe , https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.2.1.exe , https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.2.1.exe"
+      "texto": "Multi (PokeIdle.io + Poke Idle World, principal): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.2.exe\nSHA-256: 27b5f7e5d3c46f8c7e17bdd3ce3dfeb5c378615346a63e608567b52292393654\nPIW (Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.2.exe\nSHA-256: 139bbbe95d88484140e6e1dcd2779ef8ef6eb0e1680db0dce3dea631b32556b6\nPI.IO (PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.2.exe\nSHA-256: a011611473c208bc80ef15b24cbcdf1c91cfa67d950523670146c0c09cc88a69\nPortáteis: https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.2.2.exe , https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.2.2.exe , https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.2.2.exe"
     },
     {
       "name": "pim_duvidas_frequentes",
