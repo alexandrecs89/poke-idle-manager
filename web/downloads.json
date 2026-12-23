@@ -1,89 +1,89 @@
 {
   "projeto": "Poke Idle Manager",
   "site": "https://pokeidlemanager.com/",
-  "versao": "0.2.4",
+  "versao": "0.2.5",
   "sistema": "Windows 10, Windows 11",
   "preco": "grátis",
   "atualizadoEm": "2026-12-23",
   "arquivos": [
     {
-      "nome": "PokeIdleManager-Multi-Setup-0.2.4.exe",
+      "nome": "PokeIdleManager-Multi-Setup-0.2.5.exe",
       "tipo": "instalador",
       "edicao": "Multi",
       "jogos": [
         "PokeIdle.io",
         "Poke Idle World"
       ],
-      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.4.exe",
-      "bytes": 131383849,
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.5.exe",
+      "bytes": 131384030,
       "megabytes": 125.3,
-      "sha256": "7d23b2ad78682f7d072172f52a0bbb30e9349cf59ed74a6469aa3293e1bcbce3",
+      "sha256": "3d67c892b2691bb0d1f32a6a3890184e53eaa34e944a628e70d02ce6f1048787",
       "modificado": "2026-12-23"
     },
     {
-      "nome": "PokeIdleManager-Multi-Portable-0.2.4.exe",
+      "nome": "PokeIdleManager-Multi-Portable-0.2.5.exe",
       "tipo": "portatil",
       "edicao": "Multi",
       "jogos": [
         "PokeIdle.io",
         "Poke Idle World"
       ],
-      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.2.4.exe",
-      "bytes": 118965890,
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.2.5.exe",
+      "bytes": 118964715,
       "megabytes": 113.5,
-      "sha256": "7f8435e43a083b6c5d59d8ca33af125839b999ece4cfa2b86ee41b533846e193",
+      "sha256": "2251fdd97f148054860a8434baeafe4447f5a200482f0e7cf182b26608b1581d",
       "modificado": "2026-12-23"
     },
     {
-      "nome": "PokeIdleManager-PIW-Setup-0.2.4.exe",
+      "nome": "PokeIdleManager-PIW-Setup-0.2.5.exe",
       "tipo": "instalador",
       "edicao": "PIW",
       "jogos": [
         "Poke Idle World"
       ],
-      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.4.exe",
-      "bytes": 131383875,
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.5.exe",
+      "bytes": 131384023,
       "megabytes": 125.3,
-      "sha256": "c6585389050c6e1e5a42ed1b4b74a58a4b10101173062283c61309d71890e592",
+      "sha256": "2ba66d798ffb7f131408fad7f7df304a570f0ab278480462258998be827f3093",
       "modificado": "2026-12-23"
     },
     {
-      "nome": "PokeIdleManager-PIW-Portable-0.2.4.exe",
+      "nome": "PokeIdleManager-PIW-Portable-0.2.5.exe",
       "tipo": "portatil",
       "edicao": "PIW",
       "jogos": [
         "Poke Idle World"
       ],
-      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.2.4.exe",
-      "bytes": 118966424,
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.2.5.exe",
+      "bytes": 118965877,
       "megabytes": 113.5,
-      "sha256": "96f5b1096b87f835d16c43f732eb8c6159c4828d1683c85023148a08346a6bae",
+      "sha256": "85ad7351742394236346f163426d653627ced1df15552faf1085c7775834e74e",
       "modificado": "2026-12-23"
     },
     {
-      "nome": "PokeIdleManager-PIO-Setup-0.2.4.exe",
+      "nome": "PokeIdleManager-PIO-Setup-0.2.5.exe",
       "tipo": "instalador",
       "edicao": "PI.IO",
       "jogos": [
         "PokeIdle.io"
       ],
-      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.4.exe",
-      "bytes": 131383978,
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.5.exe",
+      "bytes": 131384029,
       "megabytes": 125.3,
-      "sha256": "405990073fa8d99690d52de87a492ed0dfcb12573deb48b2fd2f1f6ead56108a",
+      "sha256": "6970ed1d6568b987697595664208608844e381b737b75a20cbe840df71f351a2",
       "modificado": "2026-12-23"
     },
     {
-      "nome": "PokeIdleManager-PIO-Portable-0.2.4.exe",
+      "nome": "PokeIdleManager-PIO-Portable-0.2.5.exe",
       "tipo": "portatil",
       "edicao": "PI.IO",
       "jogos": [
         "PokeIdle.io"
       ],
-      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.2.4.exe",
-      "bytes": 118967888,
+      "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.2.5.exe",
+      "bytes": 118964885,
       "megabytes": 113.5,
-      "sha256": "7edb6a7ebe681565e022372c19dcd9c869ad6a3151130ab2527ffaa189be3d25",
+      "sha256": "021fdc104ac7aedb6b7da98bbdaaa706bb9b9542f070845dcca9bebc1f92d18a",
       "modificado": "2026-12-23"
     }
   ]

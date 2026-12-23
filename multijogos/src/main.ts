@@ -30,6 +30,10 @@ if (app.isPackaged) {
   loadEnvFile(path.join(app.getAppPath(), '..', '.env'))
 }
 
+// Nome exibido pelo Windows na barra de titulo e nos dialogos nativos, inclusive
+// os do Mellowtel (o SDK usa app.getName() quando nao passa um titulo).
+app.setName(EDICAO.nome)
+
 // Reduz prompts inesperados do SO durante o trabalho em segundo plano do SDK.
 try {
   setupMellowtelApp()

@@ -216,7 +216,7 @@ export function criarJanela(): void {
     minHeight: 600,
     show: false,
     backgroundColor: '#14161c',
-    title: EDICAO.nome,
+    title: `${EDICAO.nome} v${app.getVersion()}`,
     icon: iconeApp(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -226,6 +226,9 @@ export function criarJanela(): void {
     },
   })
   S.win.removeMenu()
+  // O renderer usa document.title = nome do app; sem isso o Windows trocaria o
+  // titulo e a versao sumiria da barra de titulo.
+  S.win.on('page-title-updated', (event) => event.preventDefault())
   // Atalhos com o painel em foco: os mesmos das views do jogo.
   S.win.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return

@@ -4,7 +4,7 @@ Programa grátis para Windows 10 e 11 que mostra contas de **PokeIdle.io** e
 **Poke Idle World** em uma janela só: XP por hora, ouro, itens, bônus de live
 e aviso de queda.
 
-Versão atual: **0.2.4**, em três edições:
+Versão atual: **0.2.5**, em três edições:
 
 - **Poke Idle Manager (Multi)** — edição principal, com PokeIdle.io e Poke
   Idle World no mesmo app.
@@ -54,7 +54,7 @@ https://pokeidlemanager.com/privacy
 
 ## Onde fica o código
 
-- `multijogos/` — app atual (0.2.4), com as três edições.
+- `multijogos/` — app atual (0.2.5), com as três edições.
 - `web/` e `scripts/` — site, páginas, guias e scripts de publicação.
 - `backups/app-antigo-0.1.13/` — cópia local do app antigo 0.1.x e dos
   binários 0.1.0. Não faz parte do repositório.

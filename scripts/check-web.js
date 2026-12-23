@@ -70,7 +70,7 @@ for (const page of ['index.html', 'privacidade.html', '404.html']) {
     if (!ok) fails.push(`${url}: status ${res.status}, esperado ${expect}`)
     console.log(`${ok ? 'OK  ' : 'FALHA'} ${url} -> ${res.status}, ${body.length} caracteres`)
   }
-  for (const file of ['/downloads/PokeIdleManager-Multi-Setup-0.2.4.exe', '/downloads/PokeIdleManager-PIW-Setup-0.2.4.exe', '/downloads/PokeIdleManager-PIO-Setup-0.2.4.exe', '/downloads/PokeIdleManager-Multi-Portable-0.2.4.exe', '/downloads/PokeIdleManager-PIW-Portable-0.2.4.exe', '/downloads/PokeIdleManager-PIO-Portable-0.2.4.exe']) {
+  for (const file of ['/downloads/PokeIdleManager-Multi-Setup-0.2.5.exe', '/downloads/PokeIdleManager-PIW-Setup-0.2.5.exe', '/downloads/PokeIdleManager-PIO-Setup-0.2.5.exe', '/downloads/PokeIdleManager-Multi-Portable-0.2.5.exe', '/downloads/PokeIdleManager-PIW-Portable-0.2.5.exe', '/downloads/PokeIdleManager-PIO-Portable-0.2.5.exe']) {
     const res = await fetch(base + file, { method: 'HEAD' })
     const size = Number(res.headers.get('content-length'))
     const ok = res.status === 200 && size > 50_000_000
