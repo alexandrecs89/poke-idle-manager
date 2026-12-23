@@ -91,7 +91,7 @@ async function main() {
     '/guide/live-bonus': 'Bônus de live',
     '/guide/install': 'Instalação e conferência',
     '/guide/read-only': 'O que o app lê',
-    '/en/': 'Poke Idle World accounts in one window',
+    '/en/': 'PokeIdle.io and Poke Idle World in one window',
   };
   for (const [atalho, texto] of Object.entries(PAGINAS_NOVAS)) {
     const res = await get(base + atalho);

@@ -13,6 +13,12 @@ export interface Edicao {
   appId: string
   // Nome da pasta em %APPDATA% usada para os dados desta edicao.
   pastaDados: string
+  // Pastas de versoes antigas (0.1.x e 0.2.x) que sao movidas para pastaDados
+  // no primeiro uso. A ordem e a prioridade.
+  pastasAntigas: string[]
+  // GUID do instalador NSIS. Mantem o mesmo GUID das versoes 0.2.x para a
+  // atualizacao substituir o app instalado mesmo com o appId novo.
+  nsisGuid: string
   // Prefixo dos arquivos do instalador e do portatil.
   artefato: string
   // Nome do executavel e da pasta padrao de instalacao (sem parenteses).

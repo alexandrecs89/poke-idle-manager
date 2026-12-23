@@ -71,24 +71,26 @@ function lerVersaoEdicao(edicao) {
   if (!fs.existsSync(arquivo)) {
     throw new Error('falta o instalador publicacao-site/downloads/' + nome + ' citado em ' + edicao.json)
   }
-  return { versao, nome, arquivo }
+  return { versao, nome, arquivo, jsonPath }
 }
 
 async function main() {
   const itens = []
   const versoes = new Set()
 
+  const versoesJson = []
   for (const edicao of EDICOES) {
-    const { versao, nome, arquivo } = lerVersaoEdicao(edicao)
+    const { versao, nome, arquivo, jsonPath } = lerVersaoEdicao(edicao)
     versoes.add(versao)
     const nomes = [nome]
     // A versao portatil da mesma edicao entra junto, quando existe na pasta.
     const portatil = nome.replace('-Setup-', '-Portable-')
     if (portatil !== nome && fs.existsSync(path.join(pastaExe, portatil))) nomes.push(portatil)
+    let setupItem = null
     for (const arquivoNome of nomes) {
       const caminho = path.join(pastaExe, arquivoNome)
       const stat = fs.statSync(caminho)
-      itens.push({
+      const item = {
         nome: arquivoNome,
         tipo: tipoDoNome(arquivoNome),
         edicao: edicao.edicao,
@@ -98,8 +100,18 @@ async function main() {
         megabytes: Math.round((stat.size / 1024 / 1024) * 10) / 10,
         sha256: await sha256(caminho),
         modificado: stat.mtime.toISOString().slice(0, 10),
-      })
+      }
+      itens.push(item)
+      if (arquivoNome === nome) setupItem = item
     }
+    // O JSON de atualizacao da edicao leva o SHA-256 do instalador. O app
+    // confere o arquivo baixado antes de instalar.
+    const latest = JSON.parse(fs.readFileSync(jsonPath, 'utf8'))
+    latest.version = versao
+    latest.url = setupItem.url
+    latest.sha256 = setupItem.sha256
+    latest.bytes = setupItem.bytes
+    versoesJson.push({ json: edicao.json, jsonPath, latest })
   }
 
   if (versoes.size !== 1) {
@@ -118,7 +130,15 @@ async function main() {
   }
 
   fs.writeFileSync(path.join(webDir, 'downloads.json'), JSON.stringify(dados, null, 2) + '\n')
+  // Grava os JSONs de atualizacao com sha256 em publicacao-site/ (para o
+  // deploy) e em web/ (conferencia local e ZIPs do site).
+  for (const { json, jsonPath, latest } of versoesJson) {
+    const texto = JSON.stringify(latest, null, 2) + '\n'
+    fs.writeFileSync(jsonPath, texto)
+    fs.writeFileSync(path.join(webDir, json), texto)
+  }
   console.log('OK   downloads.json (' + itens.length + ' arquivo(s), versão ' + versao + ')')
+  console.log('OK   latest-principal.json, latest.json e latest-pio.json com sha256')
   for (const item of itens) console.log('     ' + item.edicao + ': ' + item.nome + ' — ' + item.megabytes + ' MB')
 }
 

@@ -276,6 +276,15 @@ const LEITOR = String.raw`
     ? norm(hudLog.firstElementChild.textContent || '')
     : null;
   if (ultimoLog) extras.ultimoLog = ultimoLog;
+  const eventos = [];
+  if (hudLog && visible(hudLog)) {
+    for (const item of hudLog.children) {
+      if (eventos.length >= 12) break;
+      if (!visible(item)) continue;
+      const t = norm(item.textContent || '');
+      if (t) eventos.push(t.slice(0, 180));
+    }
+  }
 
   const hudHunt = elementAt('#hud-hunt');
   let mapa = null;
@@ -421,6 +430,7 @@ const LEITOR = String.raw`
     equipe: equip,
     mapa,
     extras,
+    eventos,
     twitch,
     debug,
   };

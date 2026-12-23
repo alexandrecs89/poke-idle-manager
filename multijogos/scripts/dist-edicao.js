@@ -37,6 +37,8 @@ const config = {
   directories: { ...(base.directories || {}), output: 'release/' + pedido },
   nsis: {
     ...(base.nsis || {}),
+    // GUID das versoes 0.2.x: o appId novo nao muda a identidade do instalador.
+    ...(edicao.nsisGuid ? { guid: edicao.nsisGuid } : {}),
     shortcutName: edicao.nome,
     artifactName: edicao.artefato + '-Setup-${version}.${ext}',
   },

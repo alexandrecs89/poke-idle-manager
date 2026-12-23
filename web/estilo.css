@@ -39,6 +39,34 @@ body {
 a { color: var(--brick); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { color: var(--ink); }
 
+/* Foco de teclado visível em todos os elementos interativos. */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--brick);
+  outline-offset: 3px;
+}
+footer a:focus-visible { outline-color: var(--amber); }
+.nav-download:focus-visible { outline-color: var(--ink); }
+
+/* Link injetado por /tema.js antes do cabeçalho; só aparece com foco. */
+.pular {
+  position: fixed;
+  left: 8px;
+  top: -80px;
+  z-index: 1000;
+  font-family: "Arial Narrow", "Segoe UI", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--paper-2) !important;
+  background: var(--ink);
+  border: 2px solid var(--brick);
+  padding: 9px 13px;
+  text-decoration: none;
+}
+.pular:focus { top: 8px; }
+
 h1, h2, h3, h4, .brand strong, nav, .btn, .cta, .kicker, th, figcaption, .mock,
 .bar strong, footer, .date, .mock-row, .mock-sub {
   font-family: "Arial Narrow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -121,6 +149,7 @@ nav a:hover { border-bottom-color: var(--brick); color: var(--brick) !important;
 .btn:hover, .cta:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); border-color: var(--ink) !important; }
 .btn.primary, .cta:not(.ghost) { background: var(--brick) !important; color: var(--paper-2) !important; }
 .btn.primary:hover, .cta:not(.ghost):hover { filter: none !important; }
+.btn:focus-visible, .cta:focus-visible, .card:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .btn.ghost, .cta.ghost { background: var(--paper-2) !important; color: var(--ink) !important; }
 
 /* ------------------------------------------------------------ seções */
@@ -350,6 +379,70 @@ footer nav a:hover { color: var(--paper-2) !important; border-bottom-color: var(
 .dl.strong { background: var(--paper-2) !important; border-color: var(--ink) !important; }
 .dl span, .dl small { color: var(--ink-soft) !important; }
 :root[data-tema="escuro"] .dl { box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5); }
+
+/* Banner do Discord: chamativo, no traço do site (papel, tinta e borda grossa). */
+.discord-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 8px;
+  padding: 18px 22px;
+  background: #5865f2;
+  color: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  font-family: "Arial Narrow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+.discord-ico {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #5865f2;
+  border: 2px solid var(--ink);
+}
+.discord-ico svg { display: block; width: 34px; height: 34px; }
+.discord-texto { flex: 1; min-width: 0; }
+.discord-kicker {
+  margin: 0 0 2px !important;
+  color: #e3e6ff !important;
+  font-size: 11px !important;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.discord-banner h2 {
+  margin: 0 0 4px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  color: #fff !important;
+  font-size: 22px !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+}
+.discord-banner p {
+  margin: 0 !important;
+  color: #eef0ff !important;
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+.discord-btn {
+  flex: none;
+  background: #fff !important;
+  color: #2b2f8f !important;
+  border-color: var(--ink) !important;
+  box-shadow: 4px 4px 0 var(--ink);
+  text-align: center;
+}
+.discord-btn:hover { background: var(--ink) !important; color: var(--paper-2) !important; }
+:root[data-tema="escuro"] .discord-banner { box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.55); }
+
+@media (max-width: 700px) {
+  .discord-banner { flex-direction: column; align-items: flex-start; padding: 16px; }
+  .discord-btn { width: 100%; box-sizing: border-box; }
+}
 
 /* Telas estreitas: botões um por linha e mock dentro da largura. */
 @media (max-width: 620px) {

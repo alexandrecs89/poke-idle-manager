@@ -32,8 +32,8 @@
       footer { border-top:1px solid var(--line); padding: 20px 0 40px; font-size: 12px; color: var(--muted); }
       @media (max-width: 520px) { h1 { font-size: 22px; } }
     </style>
-    <link rel="stylesheet" href="/estilo.css?v=6" />
-  <script src="/tema.js?v=2" defer></script>
+    <link rel="stylesheet" href="/estilo.css?v=7" />
+  <script src="/tema.js?v=3" defer></script>
   </head>
   <body>
     <header>
@@ -45,7 +45,7 @@
 
     <main class="wrap">
       <h1>Privacidade e cookies</h1>
-      <p class="date">Última atualização: 20 de dezembro de 2026.</p>
+      <p class="date">Última atualização: 23 de dezembro de 2026.</p>
 
       <p>Esta página explica como o site pokeidlemanager.com e o programa Poke Idle Manager tratam seus dados. O texto é curto porque o projeto coleta pouco.</p>
 
@@ -53,10 +53,16 @@
       <p>O Poke Idle Manager roda no seu computador. Fora a conta opcional da plataforma e as contagens descritas abaixo, ele não envia seus dados para nós.</p>
       <ul>
         <li>O login do jogo acontece na página oficial do jogo. O programa não vê nem guarda o e-mail ou a senha do jogo.</li>
-        <li>O programa guarda a sessão que o jogo cria em uma pasta local do seu usuário do Windows.</li>
+        <li>O programa guarda a sessão que o jogo cria em uma pasta local do seu usuário do Windows. Cada edição tem a sua pasta em %APPDATA%: `poke-idle-manager-multi`, `poke-idle-manager-piw` ou `poke-idle-manager-pio`.</li>
         <li>XP, ouro, itens e bônus são lidos do próprio jogo e ficam só no seu computador.</li>
-        <li>O histórico de 30 dias fica em um arquivo local e pode ser apagado por você a qualquer momento.</li>
+        <li>O histórico de 24 horas fica em um arquivo local e pode ser apagado por você a qualquer momento.</li>
+        <li>O uso de CPU e de memória do app e de cada conta é lido do próprio Windows, na hora, e aparece só na tela. Nada disso é enviado para nós.</li>
+        <li>O resumo do que aconteceu enquanto a janela ficou escondida ou minimizada (quedas, voltas e recargas) fica só na memória do app e some quando você fecha o programa.</li>
+        <li>A recarga por conta só recarrega a página do jogo no seu computador quando a memória da conta passa do limite que você escolher. O padrão é desligado.</li>
+        <li>A opção de abrir com o Windows registra o app na inicialização do seu Windows. Você pode desligar isso no próprio app.</li>
+        <li>O modo transmissão só esconde os nomes das contas na tela, nos avisos e no Discord. Os dados salvos não mudam.</li>
       </ul>
+      <p>Os avisos no Discord são opcionais e vêm desligados. Se você colar um endereço de webhook do Discord no app, ele fica guardado só no arquivo local estado.json, no seu computador. Esse endereço não vai no backup exportado e não é enviado para nós. Com o webhook ligado, o app manda para o Discord as mensagens de aviso (por exemplo, conta caída, item acabando e recarregamento), como um texto simples. O envio segue as regras do próprio Discord. Sem webhook, nada é enviado ao Discord.</p>
 
       <h2>2. Apoio opcional por compartilhamento de banda</h2>
       <p>O programa oferece, desligado por padrão, um apoio opcional feito com o serviço Mellowtel. Se você ligar, parte da sua banda que não está em uso é compartilhada com consentimento, e isso gera uma receita pequena para o projeto. Você pode desligar quando quiser no próprio programa. Os termos e a política desse serviço estão em <a href="https://www.mellowtel.com/terms-and-conditions" target="_blank" rel="noopener">mellowtel.com</a>.</p>
@@ -77,6 +83,7 @@
       <p>Fora a conta opcional descrita acima, o site é um conjunto de páginas sem banco de dados externo. Os únicos formulários são os de confirmar e-mail e trocar a senha da conta da plataforma. A hospedagem (Hostinger) pode guardar registros técnicos de acesso, como endereço IP e data, para segurança e funcionamento do serviço. Não usamos esses dados para perfil.</p>
       <p>Para mostrar anúncios que valem só em alguns países, o site e o app consultam um serviço público (Cloudflare) para saber o país da sua conexão. O país é usado só na hora de montar a página. Não guardamos o país nem o seu IP.</p>
       <p>O app envia duas contagens anônimas ao site: uma na primeira abertura e outra uma vez por dia, quando você abre o programa. A contagem não tem IP, cookie, nome nem identificador de usuário. Ela serve só para saber quantas instalações continuam em uso.</p>
+      <p>Uma vez por dia o app também envia um perfil anônimo de uso, só com valores de listas fixas: versão do app, sistema, idioma, tema, layout, quantidade de contas por jogo (só o número), se os alertas e o apoio estão ligados e quantos cartões estão minimizados. Não tem nome de conta, nome de jogador, token, link nem texto livre. O endereço do webhook do Discord também não entra nesse envio. O envio só acontece no app instalado e não tem identificador de usuário.</p>
 
       <h2>6. Cookies</h2>
       <p>O site não cria cookies próprios. O login da conta da plataforma fica guardado no arquivo conta.json no seu computador, com o seu e-mail e o token de sessão. Não usamos cookie para isso. Podem existir cookies dos parceiros de afiliado, como descrito no item 3.</p>

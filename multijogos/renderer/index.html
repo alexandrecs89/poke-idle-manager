@@ -8,6 +8,9 @@
     />
     <title>Poke Idle Manager</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="estilos-layout.css" />
+    <link rel="stylesheet" href="estilos-temas.css" />
+    <link rel="stylesheet" href="estilos-cards.css" />
   </head>
   <body>
     <header id="barra-parceiro" class="barra-parceiro" aria-label="Parceiro">
@@ -61,6 +64,17 @@
         <div id="jogos" class="lista-jogos"></div>
       </section>
 
+      <section class="bloco bloco-contas">
+        <div class="contas-topo">
+          <h2>Contas <span id="contador">0/4</span></h2>
+          <button type="button" id="add-conta" class="primary" title="Adicionar conta para o jogo escolhido">
+            + Conta
+          </button>
+        </div>
+        <p class="nota" id="limite-nota"></p>
+        <div id="contas" class="lista-contas"></div>
+      </section>
+
       <section class="bloco auto-lives-bloco">
         <div class="bloco-cabecalho">
           <h2>Lives automáticas</h2>
@@ -74,6 +88,13 @@
           <label class="tema-linha" title="A conta principal abre as lives oficiais automaticamente">
             <span>Conta principal</span>
             <select id="auto-lives-main" aria-label="Conta principal"></select>
+          </label>
+          <label class="tema-linha" title="Limita quantas lives oficiais ficam abertas escondidas (3 gasta menos CPU)">
+            <span>Limite de lives</span>
+            <select id="lives-maximo" aria-label="Limite de lives">
+              <option value="3">3 (econômico)</option>
+              <option value="5">5 (máximo)</option>
+            </select>
           </label>
           <p class="nota" id="auto-lives-nota"></p>
           <button type="button" id="ver-lives" class="ver-lives" title="Mostra as lives abertas no lugar dos jogos" aria-pressed="false">Ver lives</button>
@@ -113,8 +134,44 @@
         </div>
       </section>
 
+      <section class="bloco" id="bloco-desempenho">
+        <h2>Desempenho</h2>
+        <div class="desempenho-monitor" id="desempenho-monitor" aria-live="polite">
+          <div class="desempenho-cartao">
+            <span class="desempenho-rotulo">CPU da máquina</span>
+            <strong class="desempenho-valor" id="desempenho-cpu">—</strong>
+            <span class="desempenho-sub" id="desempenho-cpu-sub"></span>
+          </div>
+          <div class="desempenho-cartao">
+            <span class="desempenho-rotulo">Memória do app</span>
+            <strong class="desempenho-valor" id="desempenho-memoria">—</strong>
+            <span class="desempenho-sub" id="desempenho-memoria-sub"></span>
+          </div>
+          <div class="desempenho-cartao" id="desempenho-gpu-cartao">
+            <span class="desempenho-rotulo">Processo GPU</span>
+            <strong class="desempenho-valor" id="desempenho-gpu">—</strong>
+            <span class="desempenho-sub" id="desempenho-gpu-sub"></span>
+          </div>
+        </div>
+        <p class="nota desempenho-aviso" id="desempenho-aviso" hidden></p>
+        <div class="desempenho-grupos" id="desempenho-grupos"></div>
+        <p class="nota desempenho-titulo">Recarga automática</p>
+        <label class="tema-linha" title="Recarrega as páginas dos jogos quando a memória do processo GPU passar deste limite (0 desliga)">
+          <span>Reload por memória GPU (MB)</span>
+          <input type="number" id="memoria-gpu-limite" min="0" max="16384" step="256" aria-label="Limite de memória GPU" />
+        </label>
+        <label class="tema-linha" title="Recarrega só a conta quando a memória dela passar deste limite (0 desliga)">
+          <span>Reload por conta (MB)</span>
+          <input type="number" id="memoria-conta-limite" min="0" max="8192" step="256" aria-label="Limite de memória por conta" />
+        </label>
+      </section>
+
       <section class="bloco">
         <h2>Aparência</h2>
+        <label class="switch" title="Esconde os nomes das contas na tela, nos avisos e no Discord">
+          <input type="checkbox" id="modo-transmissao" />
+          <span>Modo transmissão</span>
+        </label>
         <label class="tema-linha" title="Escolher o tema visual">
           <span>Tema</span>
           <select id="tema" aria-label="Tema">
@@ -181,18 +238,11 @@
               </div>
             </div>
           </div>
+          <label class="tema-linha" title="Receba avisos também no Discord (webhook opcional)">
+            <span>Webhook do Discord</span>
+            <input type="text" id="discord-webhook" inputmode="url" placeholder="https://discord.com/api/webhooks/..." aria-label="Webhook do Discord" />
+          </label>
         </div>
-      </section>
-
-      <section class="bloco bloco-contas">
-        <div class="contas-topo">
-          <h2>Contas <span id="contador">0/4</span></h2>
-          <button type="button" id="add-conta" class="primary" title="Adicionar conta para o jogo escolhido">
-            + Conta
-          </button>
-        </div>
-        <p class="nota" id="limite-nota"></p>
-        <div id="contas" class="lista-contas"></div>
       </section>
 
       <section class="bloco">
@@ -205,6 +255,14 @@
         </div>
       </section>
 
+      <section class="bloco resumo-bloco" id="resumo-bloco" hidden>
+        <div class="bloco-cabecalho">
+          <h2>Enquanto você estava fora</h2>
+          <button type="button" id="resumo-fechar" class="limpar-avisos" title="Fechar resumo">Fechar</button>
+        </div>
+        <div id="resumo-conteudo" class="resumo-conteudo"></div>
+      </section>
+
       <section class="bloco avisos-bloco">
         <div class="bloco-cabecalho">
           <h2>Avisos</h2>
@@ -213,10 +271,25 @@
         <div id="avisos" class="avisos"><p class="nota dim">Sem avisos.</p></div>
       </section>
 
+      <section class="bloco" id="bloco-apoio">
+        <h2>Apoio</h2>
+        <label class="switch" id="apoio-config-switch" title="Ativar ou desativar o apoio via compartilhamento de banda">
+          <input type="checkbox" id="apoio-config-toggle" role="switch" aria-label="Ativar apoio (Mellowtel)" />
+          <span>Ativar apoio (Mellowtel)</span>
+        </label>
+        <p class="nota">O app usa um pouco da sua internet que está sem uso, com o serviço Mellowtel. Isso gera uma receita pequena para o projeto. Nada é compartilhado sem você ligar. Você desliga quando quiser neste mesmo botão.</p>
+        <p class="nota">Termos e privacidade do apoio: <a href="https://www.mellowtel.com/terms-and-conditions" class="apoio-link" data-url="https://www.mellowtel.com/terms-and-conditions">Termos</a> · <a href="https://www.mellowtel.com/privacy-policy" class="apoio-link" data-url="https://www.mellowtel.com/privacy-policy">Privacidade</a></p>
+        <button type="button" id="apoio-gerenciar" title="Abrir os ajustes de consentimento do apoio">Gerenciar consentimento</button>
+      </section>
+
       <section class="bloco opcoes">
         <label class="switch" title="Impede o Windows de suspender o app">
           <input type="checkbox" id="manter-ativo" />
           <span>Manter ativo</span>
+        </label>
+        <label class="switch" title="Abre o app quando o Windows iniciar">
+          <input type="checkbox" id="abrir-com-windows" />
+          <span>Abrir com o Windows</span>
         </label>
         <button type="button" id="sair" class="danger" title="Fechar o app por completo">Sair</button>
       </section>
@@ -240,6 +313,9 @@
     </div>
     </div>
     <script src="i18n.js"></script>
+    <script src="app-base.js"></script>
+    <script src="app-cards.js"></script>
+    <script src="app-panel.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

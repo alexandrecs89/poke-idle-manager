@@ -1,0 +1,1047 @@
+/* Ajustes por tema que nao cabem so nos tokens. */
+/* Windows 95/98 classico: botoes cinza com bisel; selecionado e pressionado
+   ficam afundados em cinza, nunca em azul. */
+:root[data-tema="win95"] button {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+:root[data-tema="win95"] button:hover:not(:disabled) {
+  border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 0 0 0 1px #000000, inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+/* Botao selecionado/pressionado continua afundado ao passar o mouse. */
+:root[data-tema="win95"] button.ativo:hover:not(:disabled),
+:root[data-tema="win95"] .ver-lives.ativo:hover:not(:disabled),
+:root[data-tema="win95"] .live-item.ativa:hover:not(:disabled) {
+  border-color: #404040 #ffffff #ffffff #404040;
+  background: #c0c0c0;
+  color: #000000;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #ffffff;
+}
+
+:root[data-tema="win95"] button:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -5px;
+}
+
+:root[data-tema="win95"] button:active:not(:disabled),
+:root[data-tema="win95"] button.ativo,
+:root[data-tema="win95"] .live-item.ativa,
+:root[data-tema="win95"] .ver-lives.ativo {
+  border-color: #404040 #ffffff #ffffff #404040;
+  background: #c0c0c0;
+  color: #000000;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #ffffff;
+}
+
+:root[data-tema="win95"] button.primary {
+  border-color: #ffffff #404040 #404040 #ffffff;
+  background: #c0c0c0;
+  color: #000000;
+  font-weight: 700;
+}
+
+:root[data-tema="win95"] button:disabled {
+  opacity: 1;
+  color: #808080;
+  text-shadow: 1px 1px 0 #ffffff;
+}
+
+:root[data-tema="win95"] button.danger {
+  border-color: #ffffff #404040 #404040 #ffffff;
+  color: #800000;
+}
+
+/* Checkbox classico do Windows 95: caixa branca fundida e marca preta. */
+:root[data-tema="win95"] input[type="checkbox"]:not([role="switch"]) {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: inset 1px 1px 0 #404040;
+  cursor: pointer;
+}
+
+:root[data-tema="win95"] input[type="checkbox"]:not([role="switch"]):checked {
+  background: #ffffff url("check-win95.svg") center / 9px 9px no-repeat;
+}
+
+:root[data-tema="win95"] input[type="checkbox"]:not([role="switch"]):focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: 1px;
+}
+
+:root[data-tema="win95"] input[type="checkbox"]:not([role="switch"]):disabled {
+  background-color: #c0c0c0;
+}
+
+/* Windows XP (Luna): barra de titulo azul, painel bege, botoes arredondados
+   e tarefa azul no rodape. Texto sempre escuro sobre fundo claro. */
+:root[data-tema="xp"] body {
+  background: linear-gradient(180deg, #2f86e8 0%, #6fb7ff 46%, #62ad3a 47%, #3d7f25 100%);
+}
+
+:root[data-tema="xp"] #painel {
+  background: #ece9d8;
+  border-right: 3px solid #0054e3;
+  box-shadow: inset 1px 0 0 #ffffff;
+}
+
+:root[data-tema="xp"] #palco {
+  background: linear-gradient(180deg, #2f86e8 0%, #7cc0ff 55%, #62ad3a 56%, #3d7f25 100%);
+}
+
+:root[data-tema="xp"] .topo {
+  position: relative;
+  margin: -14px -14px 4px;
+  padding: 8px 12px;
+  background: linear-gradient(
+    180deg,
+    #0997ff 0%,
+    #0053ee 10%,
+    #0050ee 45%,
+    #0066ff 60%,
+    #0066ff 90%,
+    #005bff 95%,
+    #003dd7 96%,
+    #003dd7 100%
+  );
+  border: 1px solid #003dd7;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+:root[data-tema="xp"] .topo h1 {
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 700;
+  text-shadow: 1px 1px 2px #00227a;
+}
+
+:root[data-tema="xp"] .topo p {
+  color: #dcebff;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-tema="xp"] .bloco {
+  padding: 8px 9px;
+  border: 1px solid #7ba2e0;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 52, 150, 0.12);
+}
+
+:root[data-tema="xp"] .bloco h2,
+:root[data-tema="xp"] .contas-topo h2 {
+  color: #0b3fa3;
+}
+
+:root[data-tema="xp"] button {
+  border: 1px solid #003c74;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f0ea 55%, #dcd6c9 100%);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 #ffffff, 1px 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-tema="xp"] button:hover:not(:disabled) {
+  border-color: #e59700;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 4px rgba(255, 170, 0, 0.8);
+}
+
+:root[data-tema="xp"] button:active:not(:disabled) {
+  background: linear-gradient(180deg, #dcd6c9 0%, #f1f0ea 100%);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-tema="xp"] button.primary {
+  background: linear-gradient(180deg, #ffcf70 0%, #f4a935 55%, #e08a12 100%);
+  border-color: #a35c00;
+  color: #3a2200;
+}
+
+:root[data-tema="xp"] select,
+:root[data-tema="xp"] input:not([type="checkbox"]) {
+  border: 1px solid #7f9db9;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #000000;
+}
+
+:root[data-tema="xp"] .card.ativo {
+  border-color: #0054e3;
+  box-shadow: 0 0 0 2px #f8cf6a;
+}
+
+:root[data-tema="xp"] .avisos {
+  background: #ffffe1;
+  border-color: #7f9db9;
+}
+
+/* Rodape estilo barra de tarefas do XP, com botao verde. */
+:root[data-tema="xp"] .bloco.opcoes {
+  padding: 6px 8px;
+  border: 1px solid #003dd7;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3f8cf3 0%, #245edb 8%, #1941a5 95%, #17388e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+:root[data-tema="xp"] .bloco.opcoes .switch {
+  color: #ffffff;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-tema="xp"] #sair {
+  background: linear-gradient(180deg, #8de06b 0%, #3fa32a 45%, #2b7f1c 100%);
+  border-color: #1f5f13;
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* Pokemon: faixa amarela com pokebola, blocos em quadros, botoes em pílula
+   e cartoes com borda azul. */
+:root[data-tema="pokemon"] body {
+  background: linear-gradient(180deg, #8fd0f5 0%, #d9eefc 60%, #f5e9a8 100%);
+}
+
+:root[data-tema="pokemon"] #painel {
+  background:
+    url("pokeball-faint.svg") 0 0 / 92px 92px repeat,
+    linear-gradient(180deg, #eaf4ff 0%, #d3e7fb 100%);
+}
+
+:root[data-tema="pokemon"] .topo {
+  position: relative;
+  margin: -14px -14px 0;
+  padding: 12px 56px 12px 14px;
+  background: linear-gradient(180deg, #ffd93b 0%, #ffcb05 100%);
+  border-bottom: 4px solid #2a75bb;
+  border-radius: 0 0 12px 12px;
+}
+
+:root[data-tema="pokemon"] .topo::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  transform: translateY(-50%);
+  background: url("pokeball.svg") center / contain no-repeat;
+}
+
+:root[data-tema="pokemon"] .topo h1 {
+  font-family: "Arial Black", Impact, "Trebuchet MS", sans-serif;
+  font-size: 21px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #2a75bb;
+  -webkit-text-stroke: 0.5px #1b4f85;
+  text-shadow: 1.5px 1.5px 0 #ffffff, 3px 3px 0 rgba(27, 79, 133, 0.3);
+}
+
+:root[data-tema="pokemon"] .topo p {
+  color: #1b4f85;
+  font-weight: 600;
+}
+
+:root[data-tema="pokemon"] .bloco {
+  padding: 10px;
+  border: 2px solid #d3e2f5;
+  border-top: 3px solid #2a75bb;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+  box-shadow: 0 3px 0 rgba(42, 117, 187, 0.25);
+}
+
+:root[data-tema="pokemon"] .bloco h2,
+:root[data-tema="pokemon"] .contas-topo h2 {
+  color: #1b4f85;
+}
+
+:root[data-tema="pokemon"] .bloco h2::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background: url("pokeball.svg") center / contain no-repeat;
+}
+
+:root[data-tema="pokemon"] .card {
+  border: 2px solid #c6d2e3;
+  border-left: 5px solid #2a75bb;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f8ff 100%);
+}
+
+:root[data-tema="pokemon"] .card.ativo {
+  border-color: #ee1515;
+  box-shadow: 0 0 0 2px rgba(255, 203, 5, 0.8);
+}
+
+:root[data-tema="pokemon"] button {
+  border: 2px solid #1b4f85;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4b9be0 0%, #2a75bb 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 0 rgba(27, 79, 133, 0.45);
+}
+
+:root[data-tema="pokemon"] button:hover:not(:disabled) {
+  border-color: #ffcb05;
+  filter: brightness(1.08);
+}
+
+:root[data-tema="pokemon"] button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+:root[data-tema="pokemon"] button.primary {
+  background: linear-gradient(180deg, #ff5a4f 0%, #ee1515 100%);
+  border-color: #8f1010;
+  color: #ffffff;
+}
+
+:root[data-tema="pokemon"] button.danger {
+  background: linear-gradient(180deg, #ffffff 0%, #ffe6e6 100%);
+  border-color: #ee1515;
+  color: #c02020;
+}
+
+:root[data-tema="pokemon"] .lista-jogos button.ativo,
+:root[data-tema="pokemon"] .layouts button.ativo,
+:root[data-tema="pokemon"] .ver-lives.ativo {
+  background: linear-gradient(180deg, #ffe066 0%, #ffcb05 100%);
+  border-color: #b8860b;
+  color: #3a2a00;
+}
+
+:root[data-tema="pokemon"] select,
+:root[data-tema="pokemon"] input:not([type="checkbox"]) {
+  border: 2px solid #a9bbd4;
+  border-radius: 8px;
+  background: #f7fbff;
+}
+
+:root[data-tema="pokemon"] input[type="checkbox"] {
+  accent-color: #ee1515;
+}
+
+:root[data-tema="pokemon"] .avisos {
+  background: #fffbe6;
+  border-color: #c6d2e3;
+}
+
+/* Cabecalho sem margem negativa quando o painel fica em cima ou embaixo. */
+:root[data-tema="xp"] body[data-painel="superior"] .topo,
+:root[data-tema="xp"] body[data-painel="inferior"] .topo,
+:root[data-tema="pokemon"] body[data-painel="superior"] .topo,
+:root[data-tema="pokemon"] body[data-painel="inferior"] .topo {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+:root[data-tema="pokemon"] body[data-painel="superior"] .topo,
+:root[data-tema="pokemon"] body[data-painel="inferior"] .topo {
+  width: 190px;
+  padding-right: 10px;
+}
+
+:root[data-tema="pokemon"] body[data-painel="superior"] .topo h1,
+:root[data-tema="pokemon"] body[data-painel="inferior"] .topo h1 {
+  font-size: 16px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+:root[data-tema="pokemon"] body[data-painel="superior"] .topo::after,
+:root[data-tema="pokemon"] body[data-painel="inferior"] .topo::after {
+  display: none;
+}
+
+:root[data-tema="prompt"] button {
+  border-width: 2px;
+}
+
+:root[data-tema="prompt"] .bloco h2 {
+  color: #306230;
+}
+
+:root[data-tema="prompt"] .card.ativo {
+  box-shadow: inset 0 0 0 2px #306230;
+}
+
+/* Alertas: cabecalho com botao de recolher e menu dropdown de tipos. */
+.bloco-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bloco-cabecalho h2 {
+  margin: 0;
+}
+
+.bloco-toggle {
+  min-width: 24px;
+  padding: 2px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.alertas-conteudo[hidden],
+.auto-lives-conteudo[hidden] {
+  display: none;
+}
+
+.alerta-item[hidden] {
+  display: none;
+}
+
+.alerta-tipos {
+  position: relative;
+}
+
+.alerta-tipos-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 6px;
+  text-align: left;
+  font-size: 12px;
+}
+
+.alerta-seta {
+  flex: 0 0 auto;
+  font-size: 10px;
+}
+
+.alerta-tipos-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--borda-2);
+  border-radius: var(--raio);
+  background: var(--card);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.alerta-tipos-menu[hidden] {
+  display: none;
+}
+
+.alerta-tipos-menu.para-cima {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.alerta-tipo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 4px;
+  font-size: 12px;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.alerta-tipo input {
+  margin: 0;
+  accent-color: var(--acento);
+}
+
+/* Avisos: hora em cada linha e botao Limpar. */
+.avisos-bloco .bloco-cabecalho {
+  margin-bottom: 6px;
+}
+
+.limpar-avisos {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.aviso-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.aviso-hora {
+  flex: 0 0 auto;
+  padding-top: 1px;
+  font-family: ui-monospace, "Consolas", "Courier New", monospace;
+  font-size: 10px;
+  color: var(--texto-3);
+}
+
+.aviso-texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Apoio via Mellowtel: switch e explicacao na barra superior. */
+.apoio-box {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: #f2f5fb;
+  font-size: 12px;
+}
+
+.apoio-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+.apoio-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.apoio-slot {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 0.15s ease;
+}
+
+.apoio-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.apoio-switch input:checked + .apoio-slot {
+  border-color: var(--acento);
+  background: var(--acento);
+}
+
+.apoio-switch input:checked + .apoio-slot .apoio-knob {
+  transform: translateX(16px);
+}
+
+.apoio-switch input:focus-visible + .apoio-slot {
+  outline: 2px solid #ffd766;
+  outline-offset: 2px;
+}
+
+.apoio-switch input:disabled + .apoio-slot {
+  opacity: 0.45;
+}
+
+.apoio-switch input:disabled ~ .apoio-rotulo {
+  opacity: 0.55;
+}
+
+.apoio-mais-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.apoio-mais {
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: #ffd766;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  box-shadow: none;
+}
+
+.apoio-mais:hover:not(:disabled) {
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.apoio-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px;
+  border: 1px solid var(--borda-2);
+  border-radius: var(--raio);
+  background: var(--card);
+  color: var(--texto);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.apoio-pop[hidden] {
+  display: none;
+}
+
+.apoio-pop strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.apoio-pop p {
+  margin: 0 0 6px;
+}
+
+.apoio-pop p:last-child {
+  margin-bottom: 0;
+}
+
+.apoio-link {
+  color: var(--acento);
+}
+
+/* Apoio por tema: o switch acompanha o visual escolhido. */
+:root[data-tema="win95"] .barra-parceiro {
+  background: #c0c0c0;
+  border-bottom: 2px solid #808080;
+  box-shadow: inset 0 -1px 0 #ffffff, 0 1px 0 #000000;
+  color: #000000;
+}
+
+:root[data-tema="win95"] .parceiro-selo {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000000;
+  box-shadow: none;
+}
+
+:root[data-tema="win95"] .parceiro-grupo,
+:root[data-tema="win95"] .parceiro-nome,
+:root[data-tema="win95"] .parceiro-texto {
+  color: #000000;
+}
+
+:root[data-tema="win95"] .parceiro-visitar,
+:root[data-tema="win95"] button.parceiro-visitar {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000000;
+  font-weight: 700;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+:root[data-tema="win95"] button.parceiro-visitar:hover:not(:disabled) {
+  border-color: #ffffff #404040 #404040 #ffffff;
+  filter: none;
+  box-shadow: 0 0 0 1px #000000, inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+:root[data-tema="win95"] .apoio-box {
+  color: #000000;
+}
+
+:root[data-tema="win95"] .apoio-slot {
+  width: 42px;
+  height: 20px;
+  border: 2px solid;
+  border-color: #404040 #ffffff #ffffff #404040;
+  border-radius: 0;
+  background: #c00000;
+  box-shadow: inset 1px 1px 0 #7a0000;
+}
+
+:root[data-tema="win95"] .apoio-knob {
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 12px;
+  border: 1px solid #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  box-shadow: inset -1px -1px 0 #808080;
+}
+
+:root[data-tema="win95"] .apoio-switch input:checked + .apoio-slot {
+  border-color: #404040 #ffffff #ffffff #404040;
+  background: #008000;
+  box-shadow: inset 1px 1px 0 #004000;
+}
+
+:root[data-tema="win95"] .apoio-switch input:checked + .apoio-slot .apoio-knob {
+  transform: translateX(20px);
+}
+
+:root[data-tema="win95"] .apoio-estado {
+  display: inline-block;
+  min-width: 24px;
+  font-weight: 700;
+  color: #800000;
+}
+
+:root[data-tema="win95"] .apoio-switch input:checked ~ .apoio-estado {
+  color: #006000;
+}
+
+:root[data-tema="win95"] .apoio-estado::after {
+  content: "OFF";
+}
+
+:root[data-tema="win95"] .apoio-switch input:checked ~ .apoio-estado::after {
+  content: "ON";
+}
+
+:root[data-tema="win95"] .apoio-switch input:focus-visible + .apoio-slot {
+  outline: 1px dotted #000000;
+  outline-offset: 2px;
+}
+
+:root[data-tema="win95"] button.apoio-mais {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #000000;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+:root[data-tema="win95"] .apoio-pop {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000000;
+  box-shadow: 1px 1px 0 #000000;
+}
+
+:root[data-tema="win95"] .apoio-link {
+  color: #000080;
+}
+
+:root[data-tema="win95"] .aviso-hora {
+  color: #3a3a3a;
+}
+
+:root[data-tema="xp"] .barra-parceiro {
+  background: linear-gradient(180deg, #3f8cf3 0%, #245edb 12%, #1941a5 100%);
+  border-bottom: 2px solid #003dd7;
+  color: #ffffff;
+}
+
+:root[data-tema="xp"] .parceiro-selo {
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffcf70 0%, #e08a12 100%);
+  color: #3a2200;
+}
+
+:root[data-tema="xp"] .parceiro-grupo {
+  color: #ffe7a0;
+}
+
+:root[data-tema="xp"] .parceiro-nome {
+  color: #ffffff;
+}
+
+:root[data-tema="xp"] .parceiro-texto {
+  color: #dcebff;
+}
+
+:root[data-tema="xp"] button.parceiro-visitar {
+  border: 1px solid #003c74;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f0ea 55%, #dcd6c9 100%);
+  color: #000000;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 #ffffff, 1px 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-tema="xp"] .apoio-box {
+  color: #ffffff;
+}
+
+:root[data-tema="xp"] .apoio-slot {
+  width: 40px;
+  border: 1px solid #8a1a12;
+  background: linear-gradient(180deg, #f0837c 0%, #c94038 100%);
+}
+
+:root[data-tema="xp"] .apoio-knob {
+  border: 1px solid #7f9db9;
+  background: #ffffff;
+}
+
+:root[data-tema="xp"] .apoio-switch input:checked + .apoio-slot {
+  border-color: #1f5f13;
+  background: linear-gradient(180deg, #8de06b 0%, #3fa32a 45%, #2b7f1c 100%);
+}
+
+:root[data-tema="xp"] .apoio-switch input:checked + .apoio-slot .apoio-knob {
+  transform: translateX(18px);
+}
+
+:root[data-tema="xp"] .apoio-estado {
+  display: inline-block;
+  min-width: 24px;
+  font-weight: 700;
+  color: #ffd0cc;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-tema="xp"] .apoio-switch input:checked ~ .apoio-estado {
+  color: #c8ffc0;
+}
+
+:root[data-tema="xp"] .apoio-estado::after {
+  content: "OFF";
+}
+
+:root[data-tema="xp"] .apoio-switch input:checked ~ .apoio-estado::after {
+  content: "ON";
+}
+
+:root[data-tema="xp"] button.apoio-mais {
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: #ffe7a0;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+:root[data-tema="xp"] .apoio-pop {
+  border: 2px solid #003c74;
+  border-radius: 6px;
+  background: #f1efe2;
+  color: #000000;
+}
+
+:root[data-tema="xp"] .apoio-link {
+  color: #0000cc;
+}
+
+:root[data-tema="pokemon"] .barra-parceiro {
+  background: linear-gradient(180deg, #ffd93b 0%, #ffcb05 100%);
+  border-bottom: 4px solid #2a75bb;
+  color: #1b4f85;
+}
+
+:root[data-tema="pokemon"] .parceiro-selo {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff5a4f 0%, #ee1515 100%);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px #ffffff, 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-tema="pokemon"] .parceiro-grupo {
+  color: #8f1010;
+}
+
+:root[data-tema="pokemon"] .parceiro-nome,
+:root[data-tema="pokemon"] .parceiro-texto {
+  color: #1b4f85;
+}
+
+:root[data-tema="pokemon"] button.parceiro-visitar {
+  border: 2px solid #8f1010;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff5a4f 0%, #ee1515 100%);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(143, 16, 16, 0.35);
+}
+
+:root[data-tema="pokemon"] .apoio-box {
+  color: #1b4f85;
+}
+
+:root[data-tema="pokemon"] .apoio-slot {
+  width: 40px;
+  height: 22px;
+  border: 2px solid #1b4f85;
+  background: #ffffff;
+}
+
+:root[data-tema="pokemon"] .apoio-knob {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #1b4f85;
+  background: #ffffff;
+}
+
+:root[data-tema="pokemon"] .apoio-switch input:checked + .apoio-slot {
+  border-color: #8f5a00;
+  background: linear-gradient(180deg, #ffe066 0%, #ffcb05 100%);
+}
+
+:root[data-tema="pokemon"] .apoio-switch input:checked + .apoio-slot .apoio-knob {
+  border-color: #8f5a00;
+  transform: translateX(17px);
+}
+
+:root[data-tema="pokemon"] .apoio-switch input:focus-visible + .apoio-slot {
+  outline: 2px solid #ee1515;
+}
+
+:root[data-tema="pokemon"] button.apoio-mais {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1b4f85;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+:root[data-tema="pokemon"] .apoio-pop {
+  border: 2px solid #2a75bb;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1b2a41;
+  box-shadow: 0 4px 0 rgba(42, 117, 187, 0.25);
+}
+
+:root[data-tema="pokemon"] .apoio-pop strong {
+  color: #1b4f85;
+}
+
+:root[data-tema="pokemon"] .apoio-link {
+  color: #1b6fc4;
+}
+
+:root[data-tema="prompt"] .barra-parceiro {
+  background: #9bbc0f;
+  border-bottom: 2px solid #0f380f;
+  box-shadow: none;
+  color: #0f380f;
+}
+
+:root[data-tema="prompt"] .parceiro-selo {
+  border: 2px solid #0f380f;
+  border-radius: 0;
+  background: #8bac0f;
+  color: #0f380f;
+  box-shadow: none;
+}
+
+:root[data-tema="prompt"] .parceiro-grupo,
+:root[data-tema="prompt"] .parceiro-nome,
+:root[data-tema="prompt"] .parceiro-texto {
+  color: #0f380f;
+}
+
+:root[data-tema="prompt"] button.parceiro-visitar {
+  border: 2px solid #0f380f;
+  border-radius: 0;
+  background: #8bac0f;
+  color: #0f380f;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+:root[data-tema="prompt"] .apoio-box {
+  color: #0f380f;
+}
+
+:root[data-tema="prompt"] .apoio-slot {
+  width: 42px;
+  border: 2px solid #0f380f;
+  border-radius: 0;
+  background: #9bbc0f;
+}
+
+:root[data-tema="prompt"] .apoio-knob {
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  background: #0f380f;
+  box-shadow: none;
+}
+
+:root[data-tema="prompt"] .apoio-switch input:checked + .apoio-slot {
+  border-color: #0f380f;
+  background: #306230;
+}
+
+:root[data-tema="prompt"] .apoio-switch input:checked + .apoio-slot .apoio-knob {
+  background: #9bbc0f;
+  transform: translateX(20px);
+}
+
+:root[data-tema="prompt"] .apoio-switch input:focus-visible + .apoio-slot {
+  outline: 2px solid #0f380f;
+}
+
+:root[data-tema="prompt"] button.apoio-mais {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #0f380f;
+  text-decoration: underline;
+}
+
+:root[data-tema="prompt"] .apoio-pop {
+  border: 2px solid #0f380f;
+  border-radius: 0;
+  background: #9bbc0f;
+  color: #0f380f;
+  box-shadow: none;
+}
+
+:root[data-tema="prompt"] .apoio-link {
+  color: #0f380f;
+}
+

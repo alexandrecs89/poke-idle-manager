@@ -54,7 +54,9 @@ for (const page of ['index.html', 'privacidade.html', '404.html']) {
   for (const match of text.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
     const target = match[1]
     const destino = atalhos[target] || (target === '/' ? '/index.html' : target)
-    const disk = path.join(root, destino)
+    const disk = destino.startsWith('/downloads/')
+      ? path.join(root, '..', 'publicacao-site', destino)
+      : path.join(root, destino)
     if (!fs.existsSync(disk)) fails.push(`${page}: link sem arquivo -> ${target}`)
   }
 }
@@ -68,7 +70,7 @@ for (const page of ['index.html', 'privacidade.html', '404.html']) {
     if (!ok) fails.push(`${url}: status ${res.status}, esperado ${expect}`)
     console.log(`${ok ? 'OK  ' : 'FALHA'} ${url} -> ${res.status}, ${body.length} caracteres`)
   }
-  for (const file of ['/downloads/PokeIdleManager-Multi-Setup-0.2.2.exe', '/downloads/PokeIdleManager-PIW-Setup-0.2.2.exe', '/downloads/PokeIdleManager-PIO-Setup-0.2.2.exe', '/downloads/PokeIdleManager-Multi-Portable-0.2.2.exe', '/downloads/PokeIdleManager-PIW-Portable-0.2.2.exe', '/downloads/PokeIdleManager-PIO-Portable-0.2.2.exe']) {
+  for (const file of ['/downloads/PokeIdleManager-Multi-Setup-0.2.4.exe', '/downloads/PokeIdleManager-PIW-Setup-0.2.4.exe', '/downloads/PokeIdleManager-PIO-Setup-0.2.4.exe', '/downloads/PokeIdleManager-Multi-Portable-0.2.4.exe', '/downloads/PokeIdleManager-PIW-Portable-0.2.4.exe', '/downloads/PokeIdleManager-PIO-Portable-0.2.4.exe']) {
     const res = await fetch(base + file, { method: 'HEAD' })
     const size = Number(res.headers.get('content-length'))
     const ok = res.status === 200 && size > 50_000_000

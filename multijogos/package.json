@@ -1,6 +1,6 @@
 {
   "name": "poke-idle-multijogos",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "private": true,
   "author": "Poke Idle Manager",
   "license": "GPL-3.0-only",
@@ -9,7 +9,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && electron .",
-    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-boosts.js && node scripts/test-parceiros.js && node scripts/test-alertas.js && node scripts/test-lives-layout.js && node scripts/test-leitor.js && node scripts/test-migracao.js && node scripts/test-atualizacao.js",
+    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-boosts.js && node scripts/test-parceiros.js && node scripts/test-alertas.js && node scripts/test-recursos.js && node scripts/test-lives-layout.js && node scripts/test-leitor.js && node scripts/test-migracao.js && node scripts/test-pasta-dados.js && node scripts/test-backup-automatico.js && node scripts/test-navegacao.js && node scripts/test-atualizacao.js && node scripts/test-atualizacao-fluxo.js && node scripts/test-novidades-fluxo.js && node scripts/test-versoes.js && node scripts/test-i18n.js",
+    "test:login": "npm run build && node scripts/test-login.js",
+    "check:versoes": "node scripts/check-versoes.js",
+    "check": "npm run test && node ../scripts/check-dados.js",
     "icon": "node scripts/make-icon.js",
     "dist": "npm run dist:principal",
     "dist:principal": "node scripts/dist-edicao.js principal",
@@ -17,7 +20,7 @@
     "dist:pio": "node scripts/dist-edicao.js pio"
   },
   "build": {
-    "appId": "online.idleworld.pokeidlemanager",
+    "appId": "online.idleworld.pokeidlemanager.multi",
     "productName": "Poke Idle Manager",
     "electronVersion": "45.7.0",
     "directories": {

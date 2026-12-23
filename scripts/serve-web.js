@@ -161,8 +161,12 @@ http.createServer((req, res) => {
   if (file === '/mcp/server-card' || file === '/mcp/server-card/') file = '/server-card.json'
 
   if (file.endsWith('/')) file += 'index.html'
-  const full = path.join(root, file)
-  if (!full.startsWith(root) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+  // Instaladores e portateis ficam em publicacao-site/downloads/ (pasta enviada pelo deploy).
+  const downloads = path.resolve(root, '..', 'publicacao-site', 'downloads')
+  const full = file.startsWith('/downloads/') && fs.existsSync(path.join(downloads, path.basename(file)))
+    ? path.join(downloads, path.basename(file))
+    : path.join(root, file)
+  if ((!full.startsWith(root) && !full.startsWith(downloads)) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' })
     return res.end(fs.readFileSync(path.join(root, '404.html')))
   }

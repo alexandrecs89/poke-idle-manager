@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [website, multi-idle]
+    branches: [main, website, multi-idle]
   workflow_dispatch:
 
 permissions:

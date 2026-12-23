@@ -1,67 +1,13 @@
 {
   "name": "poke-idle-manager",
-  "version": "0.1.13",
+  "version": "0.2.4",
   "private": true,
   "author": "Poke Idle Manager",
   "license": "GPL-3.0-only",
-  "description": "Gerenciador de contas do Poke Idle World em uma janela so",
-  "main": "dist/main.js",
+  "description": "Site, paginas e scripts de publicacao do Poke Idle Manager",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "start": "npm run build && electron .",
-    "smoke": "npm run build && electron . --smoke",
-    "test": "npm run build && node scripts/test-auto-bonus.js && node scripts/test-country.js",
-    "test:country": "npm run build && node scripts/test-country.js",
-    "test:conta": "npm run build && node scripts/test-conta-app.js",
-    "country-test": "npm run build && electron . --country-test",
-    "icon": "node scripts/make-icon.js",
-    "dist": "npm run build && npm run icon && electron-builder --win nsis portable",
     "check:dados": "node scripts/check-dados.js",
     "links": "node scripts/checar-links.js"
-  },
-  "build": {
-    "appId": "online.idleworld.pokemanager",
-    "productName": "Poke Idle Manager",
-    "directories": {
-      "output": "release",
-      "buildResources": "build"
-    },
-    "files": [
-      "dist/**/*",
-      "renderer/**/*",
-      "src/assets/tray.png",
-      "package.json"
-    ],
-    "win": {
-      "icon": "build/icon.png",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "shortcutName": "Poke Idle Manager"
-    },
-    "appx": {
-      "identityName": "PokeIdleManager",
-      "applicationId": "PokeIdleManager",
-      "displayName": "Poke Idle Manager",
-      "publisherDisplayName": "Poke Idle Manager"
-    }
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

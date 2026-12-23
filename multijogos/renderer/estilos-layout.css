@@ -1,0 +1,211 @@
+/* Posicao do painel: esquerda, direita, superior ou inferior. */
+body[data-painel="direita"] #conteudo {
+  flex-direction: row-reverse;
+}
+
+body[data-painel="direita"] #painel {
+  border-right: 0;
+  border-left: 1px solid var(--borda);
+}
+
+body[data-painel="superior"] #conteudo,
+body[data-painel="inferior"] #conteudo {
+  flex-direction: column;
+}
+
+body[data-painel="inferior"] #conteudo {
+  flex-direction: column-reverse;
+}
+
+body[data-painel="superior"] #painel,
+body[data-painel="inferior"] #painel {
+  width: 100%;
+  flex: 0 0 auto;
+  height: auto;
+  max-height: 240px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 10px 14px;
+  overflow: auto;
+  border-right: 0;
+}
+
+body[data-painel="superior"] #painel {
+  border-bottom: 1px solid var(--borda);
+}
+
+body[data-painel="inferior"] #painel {
+  border-top: 1px solid var(--borda);
+}
+
+body[data-painel="superior"] #painel > *,
+body[data-painel="inferior"] #painel > * {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+body[data-painel="superior"] .topo,
+body[data-painel="inferior"] .topo {
+  width: 160px;
+}
+
+body[data-painel="superior"] .bloco h2,
+body[data-painel="inferior"] .bloco h2 {
+  margin-bottom: 4px;
+}
+
+body[data-painel="superior"] .lista-jogos,
+body[data-painel="inferior"] .lista-jogos {
+  width: 170px;
+}
+
+body[data-painel="superior"] .layouts,
+body[data-painel="inferior"] .layouts {
+  grid-template-columns: repeat(4, minmax(70px, 1fr));
+}
+
+body[data-painel="superior"] .tema-linha,
+body[data-painel="inferior"] .tema-linha {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+body[data-painel="superior"] .alertas-barra,
+body[data-painel="inferior"] .alertas-barra {
+  width: 210px;
+}
+
+body[data-painel="superior"] .layouts,
+body[data-painel="inferior"] .layouts,
+body[data-painel="superior"] .layout-extra,
+body[data-painel="inferior"] .layout-extra {
+  width: 300px;
+}
+
+body[data-painel="superior"] .lista-contas,
+body[data-painel="inferior"] .lista-contas {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+body[data-painel="superior"] .lista-contas .card,
+body[data-painel="inferior"] .lista-contas .card {
+  flex: 0 0 260px;
+  width: 260px;
+}
+
+body[data-painel="superior"] .contas-topo,
+body[data-painel="inferior"] .contas-topo {
+  margin-bottom: 4px;
+}
+
+body[data-painel="superior"] .dados-grade,
+body[data-painel="inferior"] .dados-grade {
+  width: 170px;
+}
+
+body[data-painel="superior"] .avisos,
+body[data-painel="inferior"] .avisos {
+  width: 220px;
+  max-height: 120px;
+}
+
+body[data-painel="superior"] #painel.minimizado,
+body[data-painel="inferior"] #painel.minimizado {
+  width: 100%;
+  flex: 0 0 auto;
+  height: 34px;
+  max-height: 34px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 3px;
+  overflow: hidden;
+}
+
+body[data-painel="superior"] #area-jogo,
+body[data-painel="inferior"] #area-jogo {
+  width: 100%;
+}
+
+body[data-painel="superior"] #palco,
+body[data-painel="inferior"] #palco {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+/* Lista compacta: cards menores. */
+body[data-compacto="1"] .lista-contas {
+  gap: 5px;
+}
+
+body[data-compacto="1"] .card {
+  padding: 6px 7px;
+}
+
+body[data-compacto="1"] .card-nome {
+  font-size: 12px;
+}
+
+body[data-compacto="1"] .status-linha {
+  margin: 2px 0 3px;
+  font-size: 10.5px;
+}
+
+body[data-compacto="1"] .hud {
+  gap: 1px 8px;
+  margin-bottom: 4px;
+  font-size: 10.5px;
+}
+
+body[data-compacto="1"] .card-sessao {
+  margin-bottom: 3px;
+  font-size: 10px;
+}
+
+body[data-compacto="1"] .acoes button {
+  padding: 2px 5px;
+  font-size: 10px;
+}
+
+body[data-compacto="1"] .card-spark {
+  width: 72px;
+  height: 16px;
+}
+
+#palco {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--palco);
+}
+
+/* Menu lateral minimizado: fica so uma faixa com o botao de restaurar. */
+#painel.minimizado {
+  width: 34px;
+  flex: 0 0 34px;
+  padding: 8px 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+#painel.minimizado > :not(#restaurar-menu) {
+  display: none !important;
+}
+
+#painel.minimizado #restaurar-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+

@@ -2,7 +2,7 @@
 
 PokeIdle.io e Poke Idle World em uma janela só.
 
-Última atualização: 19 de dezembro de 2026.
+Última atualização: 23 de dezembro de 2026.
 
 Poke Idle Manager é um programa grátis para Windows. Ele mostra até 4 contas por jogo
 de PokeIdle.io e Poke Idle World em uma janela: XP por hora, ouro, itens e bônus de
@@ -49,21 +49,21 @@ contato@pokeidlemanager.com. Perfil do criador: https://www.twitch.tv/charles_za
 
 ## Download
 
-Versão 0.2.2 para Windows 10 e 11, 64 bits. As três edições têm instalador de 125,3 MB e versão portátil.
+Versão 0.2.4 para Windows 10 e 11, 64 bits. As três edições têm instalador de 125,3 MB e versão portátil.
 
-- Poke Idle Manager (Multi, principal — PokeIdle.io e Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.2.exe
-  SHA-256: `27b5f7e5d3c46f8c7e17bdd3ce3dfeb5c378615346a63e608567b52292393654`
-- PIW (só Poke Idle World; mantém os dados da versão antiga): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.2.exe
-  SHA-256: `139bbbe95d88484140e6e1dcd2779ef8ef6eb0e1680db0dce3dea631b32556b6`
-- PI.IO (só PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.2.exe
-  SHA-256: `a011611473c208bc80ef15b24cbcdf1c91cfa67d950523670146c0c09cc88a69`
+- Poke Idle Manager (Multi, principal — PokeIdle.io e Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.2.4.exe
+  SHA-256: `7d23b2ad78682f7d072172f52a0bbb30e9349cf59ed74a6469aa3293e1bcbce3`
+- PIW (só Poke Idle World; mantém os dados da versão antiga): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.4.exe
+  SHA-256: `c6585389050c6e1e5a42ed1b4b74a58a4b10101173062283c61309d71890e592`
+- PI.IO (só PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.2.4.exe
+  SHA-256: `405990073fa8d99690d52de87a492ed0dfcb12573deb48b2fd2f1f6ead56108a`
 - Versões portáteis (não instalam; é só abrir o .exe):
-  - Multi: https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.2.2.exe
-  - PIW: https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.2.2.exe
-  - PI.IO: https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.2.2.exe
+  - Multi: https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.2.4.exe
+  - PIW: https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.2.4.exe
+  - PI.IO: https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.2.4.exe
 - Dados dos arquivos em JSON (versão, tamanho, data e SHA-256): https://pokeidlemanager.com/downloads.json
 - O instalador instala no Windows e cria um atalho no menu Iniciar.
-- Para conferir o arquivo, use `Get-FileHash .\PokeIdleManager-Multi-Setup-0.2.2.exe -Algorithm SHA256`.
+- Para conferir o arquivo, use `Get-FileHash .\PokeIdleManager-Multi-Setup-0.2.4.exe -Algorithm SHA256`.
 
 ## Dúvidas comuns
 

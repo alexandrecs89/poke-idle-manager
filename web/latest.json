@@ -1,10 +1,6 @@
 {
-  "projeto": "Poke Idle Manager",
-  "version": "0.2.2",
-  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.2.exe",
-  "notas": "Versão 0.2.2: contas do Poke Idle World abrem direto no jogo.",
-  "site": "https://pokeidlemanager.com/",
-  "changelog": "https://pokeidlemanager.com/changelog.html",
-  "downloads": "https://pokeidlemanager.com/downloads.json",
-  "publicadoEm": "2026-12-20"
+  "version": "0.2.4",
+  "url": "https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.2.4.exe",
+  "sha256": "c6585389050c6e1e5a42ed1b4b74a58a4b10101173062283c61309d71890e592",
+  "bytes": 131383875
 }

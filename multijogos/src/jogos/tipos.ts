@@ -63,6 +63,8 @@ export interface HudJogo {
   equipe: PokemonEquipe[]
   mapa: string | null
   extras: Record<string, number | string | null>
+  // Linhas visiveis de log/evento do jogo (usadas para eventos raros).
+  eventos?: string[]
   twitch?: TwitchHud | null
   debug?: unknown
 }

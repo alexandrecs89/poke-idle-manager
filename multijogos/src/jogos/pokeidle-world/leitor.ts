@@ -285,6 +285,17 @@ const LEITOR = String.raw`
     bolas = total;
   }
 
+  // Linhas visiveis de log/evento do jogo, se a pagina mostrar alguma.
+  const eventos = [];
+  for (const el of document.querySelectorAll(
+    '.phud-log, .game-log, #hud-log, .event-toast, .evento-raro, [data-evento-raro]',
+  )) {
+    if (eventos.length >= 12) break;
+    if (!visible(el)) continue;
+    const t = norm(el.textContent || '');
+    if (t) eventos.push(t.slice(0, 180));
+  }
+
   const extras = {};
   if (analisador) extras.analisador = 1;
   if (abatesPorHora !== null) extras.huntAbatesPorHora = abatesPorHora;
@@ -308,6 +319,7 @@ const LEITOR = String.raw`
     equipe,
     mapa,
     extras,
+    eventos,
   };
 })()
 `
