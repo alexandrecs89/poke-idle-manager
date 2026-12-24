@@ -258,6 +258,36 @@ function blocoTwitch(conta, hud, extras) {
   const login = (tw && tw.login) || conta.twitchLogin || ''
   const pct = (tw && tw.pct) || 15
   const situacao = tw ? tw.situacao : 'desconhecido'
+  const autoPrincipal = Boolean(appState.autoLives && appState.mainId === conta.id)
+  // No Pokeidle.io o bonus de live e de cada conta: cada conta tem o proprio
+  // vinculo com a Twitch e a propria sessao. Sem vinculo e sem login, o cartao
+  // mostra so uma linha compacta com o botao de entrar.
+  const vinculada = Boolean((tw && tw.vinculado) || login)
+  const compacto = !conta.twitchLogin && !vinculada && !autoPrincipal
+
+  if (compacto) {
+    box.classList.add('tw-compacto')
+    const estado = document.createElement('p')
+    estado.className = 'tw-linha ' + (situacao === 'sem-vinculo' || (tw && tw.vinculado === false) ? '' : 'tw-dim')
+    estado.textContent =
+      situacao === 'sem-vinculo' || (tw && tw.vinculado === false)
+        ? T('Não vinculada. Use "Vincular Twitch" no jogo. O vínculo é para sempre.')
+        : T('Sem dados da Twitch no jogo.')
+    box.appendChild(estado)
+    const nota = document.createElement('p')
+    nota.className = 'tw-linha tw-dim'
+    nota.textContent = T('O bônus é por conta: cada conta precisa do seu próprio vínculo e login na Twitch.')
+    box.appendChild(nota)
+    const acoes = document.createElement('div')
+    acoes.className = 'tw-acoes'
+    acoes.appendChild(
+      botao(T('Entrar na Twitch'), T('Abrir a Twitch nesta conta para fazer login'), () =>
+        api.loginTwitch(conta.id),
+      ),
+    )
+    box.appendChild(acoes)
+    return box
+  }
 
   const estado = document.createElement('p')
   estado.className = 'tw-linha'
@@ -298,7 +328,6 @@ function blocoTwitch(conta, hud, extras) {
   }
   box.appendChild(bonus)
 
-  const autoPrincipal = Boolean(appState.autoLives && appState.mainId === conta.id)
   const canais = (appState.twitchCanais && appState.twitchCanais[conta.id]) || (tw && tw.canais) || []
   if (autoPrincipal) {
     const abertas = Array.isArray(conta.twitchLives) ? conta.twitchLives : []

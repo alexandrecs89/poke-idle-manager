@@ -2,7 +2,6 @@ import { app, BrowserWindow, Menu, Tray, nativeImage, powerSaveBlocker } from 'e
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { EDICAO } from './edicao'
-import Mellowtel from 'mellowtel-electron'
 import { AUSENCIA_MINIMA_MS, isSmoke } from './config'
 import { cicloLayout, fecharConta, focarConta, placeViews } from './contas'
 import { agendarSalvar, boundsDaJanelaVisiveis, contasDoJogo, publish, salvarEstado } from './dados'
@@ -50,24 +49,27 @@ export function mostrarJanela(): void {
   S.win.focus()
 }
 
-export function criarBandeja(): void {
-  const candidatos = [
-    path.join(app.getAppPath(), 'src', 'assets', 'tray.png'),
-    path.join(__dirname, '..', 'src', 'assets', 'tray.png'),
-  ]
-  let icon = nativeImage.createEmpty()
+// Le o PNG pelo fs (que enxerga dentro do app.asar) e monta a imagem pelo
+// buffer. nativeImage.createFromPath devolve imagem vazia para caminho dentro
+// do asar, e o app ficava com o icone padrao do Electron.
+function carregarImagem(candidatos: string[]): Electron.NativeImage {
   for (const arquivo of candidatos) {
     try {
       if (!fs.existsSync(arquivo)) continue
-      const imagem = nativeImage.createFromPath(arquivo)
-      if (!imagem.isEmpty()) {
-        icon = imagem
-        break
-      }
+      const imagem = nativeImage.createFromBuffer(fs.readFileSync(arquivo))
+      if (!imagem.isEmpty()) return imagem
     } catch {
       // Tenta o proximo caminho.
     }
   }
+  return nativeImage.createEmpty()
+}
+
+export function criarBandeja(): void {
+  const icon = carregarImagem([
+    path.join(app.getAppPath(), 'src', 'assets', 'tray.png'),
+    path.join(__dirname, '..', 'src', 'assets', 'tray.png'),
+  ])
   try {
     tray = new Tray(icon)
   } catch {
@@ -128,6 +130,12 @@ export function startMellowtel(): void {
     return
   }
   try {
+    // O SDK so e carregado agora, depois de o app fixar a pasta de dados da
+    // edicao: no primeiro uso ele grava consentimento e identificador nela.
+    // Importar antes disso faria todas as edicoes usarem a pasta antiga.
+    const { default: Mellowtel } = require('mellowtel-electron') as {
+      default: new (key: string, options?: { disableLogs?: boolean }) => import('mellowtel-electron').default
+    }
     S.mellowtel = new Mellowtel(key, { disableLogs: false })
     if (S.mellowtel.getOptInStatus()) void S.mellowtel.init()
   } catch (erro) {
@@ -189,19 +197,12 @@ export async function sairApp(): Promise<void> {
   app.quit()
 }
 
-function iconeApp(): string | undefined {
-  const candidatos = [
+function iconeApp(): Electron.NativeImage | undefined {
+  const imagem = carregarImagem([
     path.join(app.getAppPath(), 'src', 'assets', 'icon.png'),
     path.join(__dirname, '..', 'src', 'assets', 'icon.png'),
-  ]
-  for (const arquivo of candidatos) {
-    try {
-      if (fs.existsSync(arquivo)) return arquivo
-    } catch {
-      // Tenta o proximo caminho.
-    }
-  }
-  return undefined
+  ])
+  return imagem.isEmpty() ? undefined : imagem
 }
 
 export function criarJanela(): void {

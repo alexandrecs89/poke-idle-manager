@@ -1,4 +1,5 @@
 import { app, net } from 'electron'
+import { randomBytes } from 'node:crypto'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { CONTAR_URL_PADRAO, montarPerfil } from './telemetria'
@@ -6,12 +7,17 @@ import type { EstadoSalvo } from './tipos'
 
 // Funil e perfil de uso (anonimo).
 // So envia quando o app esta empacotado. PIM_TELEMETRIA=0 desliga e =1 liga
-// em testes locais. Sem IP, sem id de usuario, sem nome de conta.
+// em testes locais. Sem IP, sem nome de conta. Cada instalacao recebe um ID
+// aleatorio unico (24 caracteres hexadecimais), guardado so em uso.json e
+// usado so para juntar as contagens da mesma instalacao no painel.
 interface UsoLocal {
+  id?: string
   instalado?: boolean
   ultimoUso?: string
   ultimoPerfil?: string
 }
+
+const ID_USUARIO = /^[a-f0-9]{24}$/
 
 interface PerfilExtra {
   tema?: string
@@ -69,6 +75,16 @@ export function criarPerfilUso(deps: DepsPerfilUso): PerfilUso {
     }
   }
 
+  // Cria o ID aleatorio na primeira vez e reaproveita depois.
+  function obterIdUsuario(): string {
+    const uso = lerUsoLocal()
+    if (typeof uso.id === 'string' && ID_USUARIO.test(uso.id)) return uso.id
+    const id = randomBytes(12).toString('hex')
+    uso.id = id
+    salvarUsoLocal(uso)
+    return id
+  }
+
   async function enviarContagem(
     tipo: 'instalacao' | 'uso' | 'parceiro' | 'metrica',
     id: string,
@@ -76,7 +92,7 @@ export function criarPerfilUso(deps: DepsPerfilUso): PerfilUso {
   ): Promise<boolean> {
     if (!telemetriaPermitida()) return false
     const url = process.env.PIM_CONTAR_URL || CONTAR_URL_PADRAO
-    const corpo: Record<string, unknown> = { tipo, id, origem: 'app' }
+    const corpo: Record<string, unknown> = { tipo, id, origem: 'app', usuario: obterIdUsuario() }
     if (dados) corpo.dados = dados
     try {
       const resposta = await net.fetch(url, {

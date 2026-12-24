@@ -261,6 +261,12 @@
   filter: none;
 }
 
+:is([data-tema="papel-claro"], [data-tema="papel-escuro"]) .discord-banner {
+  border-radius: 0;
+  border-color: var(--tinta);
+  box-shadow: none;
+}
+
 /* ===== Modelos de card por tema ===== */
 
 :root[data-tema="gbc"] {

@@ -90,6 +90,14 @@ if (!conferir) {
 }
 
 if (!falhas) {
+  const icone = spawnSync(process.execPath, [path.join('scripts', 'check-icone.js')], {
+    cwd: raiz,
+    stdio: 'inherit',
+  })
+  ok(icone.status === 0, 'scripts/check-icone.js')
+}
+
+if (!falhas) {
   const downloads = JSON.parse(fs.readFileSync(path.join(webDir, 'downloads.json'), 'utf8'))
   const arquivos = Array.isArray(downloads.arquivos) ? downloads.arquivos : []
   ok(downloads.versao === versao, 'web/downloads.json na versao ' + versao)
@@ -147,7 +155,7 @@ if (falhas) {
 console.log('\nRelease local OK: versao ' + versao + ' nas tres edicoes.')
 if (!conferir) {
   console.log('Proximos passos (com confirmacao):')
-  console.log('  node scripts/deploy-web.js --all')
+  console.log('  node scripts/build-pages.js  (atualizar hashes do site)')
   console.log('  node scripts/preparar-release.js')
   console.log('  gh release create v' + versao + ' release-publico/* --title "' + versao + '" --notes-file release-publico/NOTAS-DA-VERSAO.md')
 }

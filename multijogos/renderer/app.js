@@ -303,6 +303,20 @@ async function iniciar() {
   if (verLivesBtn)
     verLivesBtn.addEventListener('click', () => api.setVerLives(!(appState && appState.vendoLives)))
   el('sair').addEventListener('click', () => api.sair())
+  if (discordBanner) {
+    discordBanner.addEventListener('click', () => api.abrirLink('https://discord.gg/wRPk4fh2h'))
+  }
+  // O banner do Discord tem a mesma largura e altura da area do apoio.
+  if (discordBanner && apoioBox) {
+    const ajustarDiscord = () => {
+      const r = apoioBox.getBoundingClientRect()
+      if (r.width > 0) discordBanner.style.width = Math.round(r.width) + 'px'
+      if (r.height > 0) discordBanner.style.height = Math.round(r.height) + 'px'
+    }
+    new ResizeObserver(ajustarDiscord).observe(apoioBox)
+    window.addEventListener('resize', ajustarDiscord)
+    ajustarDiscord()
+  }
   if (parceiroVisitar) {
     parceiroVisitar.addEventListener('click', () => {
       const link = parceiroVisitar.dataset.link

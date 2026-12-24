@@ -1122,6 +1122,54 @@ input:focus-visible {
   opacity: 0;
 }
 
+/* Banner do Discord na esquerda da barra. O JS iguala largura e altura
+   as medidas da area do apoio, no outro lado da barra. */
+.discord-banner {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid #8b95ff;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #5865f2 0%, #4752c4 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.discord-banner:hover {
+  filter: brightness(1.08);
+}
+
+.discord-banner:focus-visible {
+  outline: 2px solid #ffd766;
+  outline-offset: 2px;
+}
+
+.discord-icone {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.discord-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .parceiro-area {
   flex: 1 1 auto;
   min-width: 0;

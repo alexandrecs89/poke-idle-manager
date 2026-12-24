@@ -331,6 +331,10 @@
       'Each account has its own Twitch session. Log in to Twitch to unlock the hidden channel.',
       'Cada cuenta tiene su propia sesión de Twitch. Inicia sesión en Twitch para desbloquear el canal oculto.',
     ],
+    'O bônus é por conta: cada conta precisa do seu próprio vínculo e login na Twitch.': [
+      'The bonus is per account: each account needs its own Twitch link and login.',
+      'El bono es por cuenta: cada cuenta necesita su propio vínculo e inicio de sesión en Twitch.',
+    ],
     'A Twitch "{0}" também está em: {1}.': [
       '⚠ The Twitch "{0}" is also in: {1}.',
       '⚠ La Twitch "{0}" también está en: {1}.',
@@ -342,6 +346,11 @@
     // Sessao, bonus, hunt e parceiros
     Parceiros: ['Partners', 'Socios'],
     Parceiro: ['Partner', 'Socio'],
+    'Entre no nosso Discord': ['Join our Discord', 'Entra en nuestro Discord'],
+    'Abrir o Discord do Poke Idle Manager em uma nova janela do navegador': [
+      'Open the Poke Idle Manager Discord in a new browser window',
+      'Abrir el Discord de Poke Idle Manager en una nueva ventana del navegador',
+    ],
     'Conhecer oferta': ['See offer', 'Ver oferta'],
     Visitar: ['Visit', 'Visitar'],
     'Abrir {0} em uma nova janela do navegador': [

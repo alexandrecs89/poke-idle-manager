@@ -78,9 +78,11 @@ let avisoSeq = 0
 const avisoLista = []
 function adicionarAviso(textoAviso, ...args) {
   avisoSeq += 1
-  avisoLista.push({ id: avisoSeq, texto: textoAviso, args, em: Date.now() })
-  while (avisoLista.length > 8) avisoLista.shift()
+  // Aviso novo entra no topo; os antigos descem e o mais antigo sai no fim.
+  avisoLista.unshift({ id: avisoSeq, texto: textoAviso, args, em: Date.now() })
+  while (avisoLista.length > 8) avisoLista.pop()
   renderAvisos()
+  if (avisosBox) avisosBox.scrollTop = 0
 }
 
 function horaDoAviso(ms) {

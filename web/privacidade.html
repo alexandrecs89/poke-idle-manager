@@ -45,7 +45,7 @@
 
     <main class="wrap">
       <h1>Privacidade e cookies</h1>
-      <p class="date">Última atualização: 23 de dezembro de 2026.</p>
+      <p class="date">Última atualização: 24 de dezembro de 2026.</p>
 
       <p>Esta página explica como o site pokeidlemanager.com e o programa Poke Idle Manager tratam seus dados. O texto é curto porque o projeto coleta pouco.</p>
 
@@ -82,8 +82,9 @@
       <h2>5. O que este site coleta</h2>
       <p>Fora a conta opcional descrita acima, o site é um conjunto de páginas sem banco de dados externo. Os únicos formulários são os de confirmar e-mail e trocar a senha da conta da plataforma. A hospedagem (Hostinger) pode guardar registros técnicos de acesso, como endereço IP e data, para segurança e funcionamento do serviço. Não usamos esses dados para perfil.</p>
       <p>Para mostrar anúncios que valem só em alguns países, o site e o app consultam um serviço público (Cloudflare) para saber o país da sua conexão. O país é usado só na hora de montar a página. Não guardamos o país nem o seu IP.</p>
-      <p>O app envia duas contagens anônimas ao site: uma na primeira abertura e outra uma vez por dia, quando você abre o programa. A contagem não tem IP, cookie, nome nem identificador de usuário. Ela serve só para saber quantas instalações continuam em uso.</p>
-      <p>Uma vez por dia o app também envia um perfil anônimo de uso, só com valores de listas fixas: versão do app, sistema, idioma, tema, layout, quantidade de contas por jogo (só o número), se os alertas e o apoio estão ligados e quantos cartões estão minimizados. Não tem nome de conta, nome de jogador, token, link nem texto livre. O endereço do webhook do Discord também não entra nesse envio. O envio só acontece no app instalado e não tem identificador de usuário.</p>
+      <p>O app envia duas contagens anônimas ao site: uma na primeira abertura e outra uma vez por dia, quando você abre o programa. A contagem não tem IP, cookie, nome nem e-mail. Ela serve só para saber quantas instalações continuam em uso.</p>
+      <p>Para juntar as contagens da mesma instalação, o app cria na primeira abertura um ID aleatório único (24 letras e números hexadecimais) e o guarda só no seu computador, no arquivo uso.json. Esse ID não é ligado ao seu nome, e-mail, IP, conta da plataforma ou conta do jogo. Apagar o arquivo uso.json gera um ID novo na próxima abertura.</p>
+      <p>Uma vez por dia o app também envia um perfil anônimo de uso, só com valores de listas fixas: versão do app, sistema, idioma, tema, layout, quantidade de contas por jogo (só o número), se os alertas e o apoio estão ligados e quantos cartões estão minimizados. Esse envio usa o mesmo ID aleatório. Não tem nome de conta, nome de jogador, token, link nem texto livre. O endereço do webhook do Discord também não entra nesse envio. O envio só acontece no app instalado.</p>
 
       <h2>6. Cookies</h2>
       <p>O site não cria cookies próprios. O login da conta da plataforma fica guardado no arquivo conta.json no seu computador, com o seu e-mail e o token de sessão. Não usamos cookie para isso. Podem existir cookies dos parceiros de afiliado, como descrito no item 3.</p>

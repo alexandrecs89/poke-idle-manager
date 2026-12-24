@@ -1,7 +1,6 @@
 import { app, BrowserWindow, dialog } from 'electron'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
-import { setupMellowtelApp } from 'mellowtel-electron'
 import { listarJogos, obterJogo, type AdaptadorJogo, type HudJogo } from './jogos'
 import { EDICAO } from './edicao'
 import { loadEnvFile } from './env'
@@ -35,7 +34,12 @@ if (app.isPackaged) {
 app.setName(EDICAO.nome)
 
 // Reduz prompts inesperados do SO durante o trabalho em segundo plano do SDK.
+// Carrega so o helper de flags: importar o pacote inteiro aqui criaria o
+// armazenamento do SDK antes de o app trocar a pasta de dados.
 try {
+  const { setupMellowtelApp } = require('mellowtel-electron/dist/utils/app-setup') as {
+    setupMellowtelApp: () => void
+  }
   setupMellowtelApp()
 } catch {
   // Sem o helper o app segue normalmente.
