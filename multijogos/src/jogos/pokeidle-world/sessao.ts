@@ -43,6 +43,19 @@ export function refreshTokenDe(tokens: TokensWorld | null): string {
   return tokens && typeof tokens.refreshToken === 'string' ? tokens.refreshToken : ''
 }
 
+// Diz se a copia salva da sessao ainda pode ser usada. O refreshToken vale 7
+// dias; depois disso o jogo nao consegue renovar e fica preso na mensagem de
+// sessao invalida. Sem exp legivel, o token e aceito.
+export function tokensUtilizaveis(bruto: string): boolean {
+  const tokens = lerTokens(bruto)
+  if (!tokens) return false
+  const refresh = refreshTokenDe(tokens)
+  const access = accessTokenDe(tokens)
+  if (!refresh && !access) return false
+  if (refresh) return !tokenExpirado(refresh)
+  return !tokenExpirado(access)
+}
+
 // Le o campo exp de um JWT. Token opaco ou sem exp devolve false.
 export function tokenExpirado(token: string, agora: number = Date.now()): boolean {
   const partes = String(token || '').split('.')

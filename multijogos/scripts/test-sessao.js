@@ -10,6 +10,7 @@ const {
   buscarParceirosWorld,
   ErroWorld,
   tokenExpirado,
+  tokensUtilizaveis,
 } = require(path.resolve(__dirname, '..', 'dist', 'jogos', 'pokeidle-world', 'sessao.js'))
 
 let falhas = 0
@@ -34,6 +35,16 @@ conferir('token ausente vira vazio', accessTokenDe({}) === '')
 conferir('token vencido', tokenExpirado(jwtComExp(1000), 2000_000) === true)
 conferir('token valido', tokenExpirado(jwtComExp(2000), 1000_000) === false)
 conferir('token opaco nao expira', tokenExpirado('abc.def', Date.now()) === false)
+
+const agoraSeg = Math.floor(Date.now() / 1000)
+const futuro = jwtComExp(agoraSeg + 3600)
+const passado = jwtComExp(agoraSeg - 3600)
+conferir('tokens validos', tokensUtilizaveis(JSON.stringify({ accessToken: passado, refreshToken: futuro })) === true)
+conferir('refresh vencido nao serve', tokensUtilizaveis(JSON.stringify({ accessToken: futuro, refreshToken: passado })) === false)
+conferir('sem refresh, access vencido nao serve', tokensUtilizaveis(JSON.stringify({ accessToken: passado })) === false)
+conferir('sem tokens nao serve', tokensUtilizaveis(JSON.stringify({})) === false)
+conferir('json invalido nao serve', tokensUtilizaveis('nao e json') === false)
+conferir('token opaco vale', tokensUtilizaveis(JSON.stringify({ accessToken: 'abc', refreshToken: 'def' })) === true)
 
 function resposta(status, corpo) {
   return {

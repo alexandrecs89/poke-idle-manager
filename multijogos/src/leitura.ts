@@ -3,7 +3,7 @@ import { type HudJogo } from './jogos'
 import { avaliarAlertas, type ChaveAlerta } from './alertas'
 import type { Conta, Runtime, Status } from './tipos'
 import { ESPERA_RECUPERACAO_LOGIN_MS, ESPERA_SAUDE_BASE_MS, INTERVALO_LEITURA_MS, JANELA_RESET_RECARGAS_MS, LIMITE_FALHAS_LEITURA, LIMITE_LEITURA_PRESA_MS, LIMITE_LEITURA_SUSPEITA_MS, LIMITE_PARADO_MS, MAX_RECARGAS_SAUDE } from './config'
-import { agendarReconexao, aplicarSessaoWs, recuperarConta, setStatus } from './contas'
+import { agendarReconexao, aplicarSessaoWs, limparSessaoInvalidaWorld, recuperarConta, setStatus } from './contas'
 import { agendarSalvar, avisar, avisarAlerta, avisarEventoRaro, contaPorId, enviarDiscord, jogoDe, publish, rotuloPublico } from './dados'
 import { detectarEventosRaros, type TipoEventoRaro } from './eventosRaros'
 import { atualizarTwitch } from './lives'
@@ -207,6 +207,11 @@ async function lerConta(contaId: string): Promise<void> {
     if (status) {
       setStatus(rt, conta, status)
       if (status === 'login') recuperarConta(conta.id, 'precisa de login', ESPERA_RECUPERACAO_LOGIN_MS)
+    }
+    // O jogo recusou a sessao salva e ficou preso no erro: limpa a copia e
+    // volta para o login, em vez de restaurar os mesmos tokens de novo.
+    if (conta.jogoId === 'pokeidle-world' && hud.extras && hud.extras.sessaoErro === 1) {
+      void limparSessaoInvalidaWorld(conta.id)
     }
     if (conta.nomeAuto && hud.jogador && hud.jogador !== conta.rotulo) {
       conta.rotulo = hud.jogador

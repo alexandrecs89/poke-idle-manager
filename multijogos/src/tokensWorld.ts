@@ -1,5 +1,6 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+import { tokensUtilizaveis } from './jogos/pokeidle-world/sessao'
 import type { Conta, Runtime } from './tipos'
 
 // Copia da sessao do Poke Idle World entre reinicios.
@@ -87,6 +88,11 @@ export function criarTokensWorld(deps: DepsTokensWorld): TokensWorld {
     if (bruto.length < 20) return
     // A conta pode ter sido removida durante a leitura do sessionStorage.
     if (!deps.contaPorId(conta.id)) return
+    // Sessao vencida nao e guardada: so faria o jogo preso no erro de sessao.
+    if (!tokensUtilizaveis(bruto)) {
+      apagarTokens(conta.id)
+      return
+    }
     const rt = deps.runtimeDe(conta.id)
     if (rt) pararRestauracao(rt)
     try {
@@ -111,13 +117,21 @@ export function criarTokensWorld(deps: DepsTokensWorld): TokensWorld {
   async function restaurarTokens(conta: Conta, wc: Electron.WebContents): Promise<void> {
     if (conta.jogoId !== 'pokeidle-world' || !deps.contaPorId(conta.id)) return
     const rt = deps.runtimeDe(conta.id)
-    if (!rt || rt.restaurando || wc.isDestroyed()) return
+    if (!rt || wc.isDestroyed()) return
+    let atual = ''
     try {
-      const atual = String(await wc.executeJavaScript(`sessionStorage.getItem('${TOKENS_KEY}') || ''`))
-      if (atual.length >= 20) return
+      atual = String(await wc.executeJavaScript(`sessionStorage.getItem('${TOKENS_KEY}') || ''`))
     } catch {
       return
     }
+    // Esta carga veio de uma restauracao. Se o jogo apagou os tokens, a
+    // sessao nao valeu: descarta a copia para nao restaurar de novo.
+    if (rt.restaurando) {
+      if (atual.length < 20) apagarTokens(conta.id)
+      pararRestauracao(rt)
+      return
+    }
+    if (atual.length >= 20) return
     if (!deps.contaPorId(conta.id)) return
     let salvo = ''
     const arquivo = arquivoTokens(conta.id)
@@ -128,6 +142,11 @@ export function criarTokensWorld(deps: DepsTokensWorld): TokensWorld {
       return
     }
     if (salvo.length < 20) return
+    // Tokens vencidos nao voltam para o jogo: apaga e deixa a tela de login.
+    if (!tokensUtilizaveis(salvo)) {
+      apagarTokens(conta.id)
+      return
+    }
     rt.restaurando = true
     // Se a carga nao terminar em 10 s, libera para tentar de novo depois.
     rt.restauracaoTimer = setTimeout(() => {

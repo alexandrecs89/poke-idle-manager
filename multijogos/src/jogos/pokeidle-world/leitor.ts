@@ -113,9 +113,13 @@ const LEITOR = String.raw`
         (el) => /^(log ?in|entrar|iniciar sesi[oó]n)$/i.test(norm(el.textContent)) && visible(el),
       ),
   );
+  // Sessao recusada pelo servidor: a tela do jogo mostra so o erro
+  // ("Sessao invalida ou expirada") e nao oferece o formulario de login.
+  const erroEl = primeiroVisivel('.cc-error');
+  const sessaoErro = Boolean(erroEl && /sess[aã]o|session/i.test(textOf(erroEl)));
   let tela = 'carregando';
   if (hudVisivel) tela = 'jogo';
-  else if (loginVisivel) tela = 'login';
+  else if (loginVisivel || sessaoErro) tela = 'login';
 
   let jogador = null;
   for (const selector of ['.phud-tname', '.hud-name', '.hud-trainer-txt']) {
@@ -297,6 +301,7 @@ const LEITOR = String.raw`
   }
 
   const extras = {};
+  if (sessaoErro) extras.sessaoErro = 1;
   if (analisador) extras.analisador = 1;
   if (abatesPorHora !== null) extras.huntAbatesPorHora = abatesPorHora;
   if (huntSaldo !== null) extras.huntSaldo = huntSaldo;

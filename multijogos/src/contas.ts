@@ -889,6 +889,38 @@ async function encerrarSessao(id: string): Promise<void> {
   publish()
 }
 
+// Sessao do Poke Idle World recusada pelo servidor: apaga a copia salva, tira
+// os tokens da pagina e recarrega o jogo. Sem tokens, o jogo abre o login.
+const ultimaLimpezaSessao = new Map<string, number>()
+export async function limparSessaoInvalidaWorld(contaId: string): Promise<void> {
+  const conta = contaPorId(contaId)
+  if (!conta || conta.jogoId !== 'pokeidle-world') return
+  const agora = Date.now()
+  if (agora - (ultimaLimpezaSessao.get(contaId) || 0) < 15000) return
+  ultimaLimpezaSessao.set(contaId, agora)
+  apagarTokens(contaId)
+  const rt = S.runtimes.get(contaId)
+  if (!rt || rt.view.webContents.isDestroyed()) return
+  pararRestauracao(rt)
+  try {
+    await rt.view.webContents.executeJavaScript(
+      `try { sessionStorage.removeItem('${TOKENS_KEY}') } catch (e) {}`,
+    )
+  } catch {
+    // A pagina pode estar em transicao.
+  }
+  rt.recuperacoesEstado = 0
+  rt.recuperacaoPausada = false
+  rt.retries = 0
+  delete S.estado.huds[contaId]
+  salvarEstado()
+  if (conta.rodando) {
+    const url = urlDoJogo(conta)
+    if (url) void rt.view.webContents.loadURL(url)
+  }
+  publish()
+}
+
 export async function limparSessao(id: string): Promise<void> {
   const conta = contaPorId(id)
   if (!conta) return
