@@ -9,14 +9,14 @@ import { estadoAlertasInicial } from './alertas'
 import { EDICAO } from './edicao'
 import { criarTokensWorld, TOKENS_KEY } from './tokensWorld'
 import type { Conta, Rect, Runtime, SessaoWs, Status } from './tipos'
-import { bloquearViewDoJogo } from './navegacao'
+import { bloquearViewDoJogo, ehLoginGoogle } from './navegacao'
 import { contaPrincipalAuto } from './twitch'
 import { ESPERA_RECARGA_CONTA_MS, ESPERA_RECARGA_MEMORIA_MS, ESPERA_RECUPERACAO_MAX_MS, ESPERA_RECUPERACAO_MS, ESPERA_RECUPERACAO_TRAVADA_MS, GAP, MAX_CONTAS, MAX_RECUPERACOES_ESTADO } from './config'
 import { avisar, contaPorId, contasDoJogo, enviarDiscord, jogoDe, limparHistoricoDeContas, notificarSistema, numeroSeguro, publicarAgora, publish, rotuloPublico, salvarEstado, textoLimitado } from './dados'
 import { cpuPercentualDe, deveRecarregarPorMemoria, esperaRecuperacaoMs, memoriaMbDe } from './recursos'
 import { registrarEvento } from './resumo'
 import { aplicarCastWorld } from './leitura'
-import { aplicarAutoLives, fecharTwitch, posicionarTwitch, syncTwitch, verificarLoginsWorld } from './lives'
+import { aplicarAutoLives, chromeUserAgent, fecharTwitch, posicionarTwitch, syncTwitch, verificarLoginsWorld } from './lives'
 import { S } from './runtime'
 
 // ---------- sessao do Pokeidle.io pelo WebSocket (somente leitura) ----------
@@ -299,7 +299,41 @@ export function anexarConta(conta: Conta): void {
     conta.sessao && conta.sessao !== 'default'
       ? session.fromPartition(conta.sessao)
       : session.defaultSession
-  bloquearViewDoJogo(wc, sesConta, (url) => jogo.corresponde(url))
+  // O Poke Idle World usa o botao do Google Identity Services, que abre um
+  // popup em accounts.google.com. A janela do jogo nao tem o Electron no
+  // user agent para o Google nao barrar o login como navegador embutido.
+  if (conta.jogoId === 'pokeidle-world') {
+    try {
+      sesConta.setUserAgent(chromeUserAgent())
+    } catch {
+      // Sem trocar o user agent, o jogo e o login continuam como antes.
+    }
+  }
+  bloquearViewDoJogo(wc, sesConta, (url) => jogo.corresponde(url), {
+    loginGoogle: conta.jogoId === 'pokeidle-world',
+  })
+  // A janela do login Google fica presa as contas Google e ao jogo, sem
+  // abrir outras janelas.
+  wc.on('did-create-window', (janela, detalhes) => {
+    if (conta.jogoId !== 'pokeidle-world' || !ehLoginGoogle(detalhes.url)) {
+      try {
+        janela.destroy()
+      } catch {
+        // A janela ja fechou.
+      }
+      return
+    }
+    try {
+      janela.removeMenu()
+    } catch {
+      // Sem menu do sistema.
+    }
+    bloquearViewDoJogo(
+      janela.webContents,
+      sesConta,
+      (url) => ehLoginGoogle(url) || jogo.corresponde(url),
+    )
+  })
   const rt: Runtime = {
     view,
     status: 'carregando',

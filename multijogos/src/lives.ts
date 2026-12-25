@@ -90,7 +90,7 @@ export async function verificarLoginsWorld(contaId?: string): Promise<void> {
   if (mudou) publish()
 }
 
-function chromeUserAgent(): string {
+export function chromeUserAgent(): string {
   const chrome = process.versions.chrome ?? '130.0.0.0'
   const platform =
     process.platform === 'win32'

@@ -32,20 +32,25 @@ assert.equal(world.corresponde('file:///etc/passwd'), false)
 assert.equal(world.corresponde('data:text/html,<h1>x</h1>'), false)
 
 // Regra pura de navegacao.
-const { navegacaoPermitida, bloquearViewDoJogo } = require('../dist/navegacao.js')
+const { navegacaoPermitida, bloquearViewDoJogo, ehLoginGoogle } = require('../dist/navegacao.js')
 assert.equal(navegacaoPermitida('about:blank', () => false), true)
 assert.equal(navegacaoPermitida('about:srcdoc', () => false), true)
 assert.equal(navegacaoPermitida('', () => true), false)
 assert.equal(navegacaoPermitida(null, () => true), false)
 assert.equal(navegacaoPermitida('https://evil.com/', () => false), false)
 assert.equal(navegacaoPermitida('https://pokeidle.io/', (u) => io.corresponde(u)), true)
+assert.equal(ehLoginGoogle('https://accounts.google.com/gsi/select?x=1'), true)
+assert.equal(ehLoginGoogle('http://accounts.google.com/gsi/select'), false)
+assert.equal(ehLoginGoogle('https://accounts.google.com.evil.com/'), false)
+assert.equal(ehLoginGoogle('https://evil.com/?u=https://accounts.google.com/'), false)
+assert.equal(ehLoginGoogle(''), false)
 
 // Bloqueios da view com objetos falsos: janela nova, navegacao e permissoes.
-const respostasJanela = []
 const eventos = {}
+let abrirJanela = null
 const wcFalso = {
   setWindowOpenHandler(fn) {
-    respostasJanela.push(fn({ url: 'https://evil.com/' }))
+    abrirJanela = fn
   },
   on(nome, fn) {
     eventos[nome] = fn
@@ -62,7 +67,17 @@ const sesFalsa = {
   },
 }
 bloquearViewDoJogo(wcFalso, sesFalsa, (u) => world.corresponde(u))
-assert.deepEqual(respostasJanela, [{ action: 'deny' }])
+const respostaJanela = (url) => abrirJanela({ url })
+assert.deepEqual(respostaJanela('https://evil.com/'), { action: 'deny' })
+assert.deepEqual(respostaJanela('https://accounts.google.com/gsi/select'), { action: 'deny' })
+// Com o login Google ligado, so o popup do Google passa.
+bloquearViewDoJogo(wcFalso, sesFalsa, (u) => world.corresponde(u), { loginGoogle: true })
+assert.deepEqual(respostaJanela('https://accounts.google.com/gsi/select?x=1'), { action: 'allow' })
+assert.deepEqual(respostaJanela('http://accounts.google.com/gsi/select'), { action: 'deny' })
+assert.deepEqual(respostaJanela('https://accounts.google.com.evil.com/'), { action: 'deny' })
+assert.deepEqual(respostaJanela('https://evil.com/?u=https://accounts.google.com/'), { action: 'deny' })
+assert.deepEqual(respostaJanela('https://poke.idleworld.online/login'), { action: 'deny' })
+assert.deepEqual(respostaJanela(''), { action: 'deny' })
 for (const nome of ['will-navigate', 'will-redirect']) {
   assert.equal(typeof eventos[nome], 'function', nome)
   let bloqueios = 0
