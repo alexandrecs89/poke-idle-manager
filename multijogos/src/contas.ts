@@ -302,38 +302,32 @@ export function anexarConta(conta: Conta): void {
   // O Poke Idle World usa o botao do Google Identity Services, que abre um
   // popup em accounts.google.com. A janela do jogo nao tem o Electron no
   // user agent para o Google nao barrar o login como navegador embutido.
-  if (conta.jogoId === 'pokeidle-world') {
+  const ehWorld = conta.jogoId === 'pokeidle-world'
+  if (ehWorld) {
     try {
       sesConta.setUserAgent(chromeUserAgent())
     } catch {
       // Sem trocar o user agent, o jogo e o login continuam como antes.
     }
   }
-  bloquearViewDoJogo(wc, sesConta, (url) => jogo.corresponde(url), {
-    loginGoogle: conta.jogoId === 'pokeidle-world',
-  })
-  // A janela do login Google fica presa as contas Google e ao jogo, sem
-  // abrir outras janelas.
-  wc.on('did-create-window', (janela, detalhes) => {
-    if (conta.jogoId !== 'pokeidle-world' || !ehLoginGoogle(detalhes.url)) {
-      try {
+  bloquearViewDoJogo(wc, sesConta, (url) => jogo.corresponde(url), { loginGoogle: ehWorld })
+  // So o login Google do World abre janela filha. Ela fica presa as contas
+  // Google e ao jogo, sem abrir outras janelas.
+  if (ehWorld) {
+    wc.on('did-create-window', (janela, detalhes) => {
+      // O bloqueio acima ja so libera contas Google; confere de novo.
+      if (!ehLoginGoogle(detalhes.url)) {
         janela.destroy()
-      } catch {
-        // A janela ja fechou.
+        return
       }
-      return
-    }
-    try {
       janela.removeMenu()
-    } catch {
-      // Sem menu do sistema.
-    }
-    bloquearViewDoJogo(
-      janela.webContents,
-      sesConta,
-      (url) => ehLoginGoogle(url) || jogo.corresponde(url),
-    )
-  })
+      bloquearViewDoJogo(
+        janela.webContents,
+        sesConta,
+        (url) => ehLoginGoogle(url) || jogo.corresponde(url),
+      )
+    })
+  }
   const rt: Runtime = {
     view,
     status: 'carregando',
