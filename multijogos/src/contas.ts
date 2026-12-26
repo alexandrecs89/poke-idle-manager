@@ -12,9 +12,9 @@ import type { Conta, Rect, Runtime, SessaoWs, Status } from './tipos'
 import { bloquearViewDoJogo, ehLoginGoogle } from './navegacao'
 import { contaPrincipalAuto } from './twitch'
 import { ESPERA_RECARGA_CONTA_MS, ESPERA_RECARGA_MEMORIA_MS, ESPERA_RECUPERACAO_MAX_MS, ESPERA_RECUPERACAO_MS, ESPERA_RECUPERACAO_TRAVADA_MS, GAP, MAX_CONTAS, MAX_RECUPERACOES_ESTADO } from './config'
-import { avisar, contaPorId, contasDoJogo, enviarDiscord, jogoDe, limparHistoricoDeContas, notificarSistema, numeroSeguro, publicarAgora, publish, rotuloPublico, salvarEstado, textoLimitado } from './dados'
+import { avisar, contaPorId, contasDoJogo, enviarDiscord, jogoDe, limparHistoricoDeContas, notificarSistema, numeroSeguro, publicarAgora, publish, registrarEventoNoDiario, rotuloPublico, salvarEstado, textoLimitado } from './dados'
 import { cpuPercentualDe, deveRecarregarPorMemoria, esperaRecuperacaoMs, memoriaMbDe } from './recursos'
-import { registrarEvento } from './resumo'
+import { registrarEvento, type TipoEventoResumo } from './resumo'
 import { aplicarCastWorld } from './leitura'
 import { aplicarAutoLives, chromeUserAgent, fecharTwitch, posicionarTwitch, syncTwitch, verificarLoginsWorld } from './lives'
 import { S } from './runtime'
@@ -188,19 +188,31 @@ function urlDoJogo(conta: Conta): string | null {
   return jogoDe(conta.jogoId)?.urlJogo || null
 }
 
+// Conta o evento nos dois resumos: o de ausencia e o diario.
+function contarEvento(contaId: string, tipo: TipoEventoResumo): void {
+  registrarEvento(S.resumo, contaId, tipo)
+  registrarEventoNoDiario(contaId, tipo)
+}
+
 export function setStatus(rt: Runtime, conta: Conta, proximo: Status): void {
   if (rt.status === proximo) return
   const anterior = rt.status
   rt.status = proximo
+  if (proximo !== 'ok') {
+    rt.producaoBaixaDesde = 0
+    rt.producaoParada = false
+  }
   if (proximo === 'ok') {
     rt.recuperacoesEstado = 0
     rt.recuperacaoPausada = false
   }
   const pedeAtencao = proximo === 'offline' || proximo === 'travada' || proximo === 'login'
-  if (proximo === 'offline' || proximo === 'travada') registrarEvento(S.resumo, conta.id, 'queda')
-  else if (proximo === 'login') registrarEvento(S.resumo, conta.id, 'login')
-  else if (proximo === 'ok' && (anterior === 'offline' || anterior === 'travada' || anterior === 'login')) {
-    registrarEvento(S.resumo, conta.id, 'volta')
+  if (proximo === 'offline' || proximo === 'travada') {
+    contarEvento(conta.id, 'queda')
+  } else if (proximo === 'login') {
+    contarEvento(conta.id, 'login')
+  } else if (proximo === 'ok' && (anterior === 'offline' || anterior === 'travada' || anterior === 'login')) {
+    contarEvento(conta.id, 'volta')
   }
   if (pedeAtencao && anterior !== 'carregando') {
     const nome = rotuloPublico(conta)
@@ -230,7 +242,10 @@ function agendarRecarga(rt: Runtime, contaId: string, espera: number): void {
     const alvo = S.runtimes.get(contaId)
     if (!alvo || alvo.view.webContents.isDestroyed()) return
     const url = urlDoJogo(atual)
-    if (url) void alvo.view.webContents.loadURL(url)
+    if (url) {
+      contarEvento(contaId, 'recarga')
+      void alvo.view.webContents.loadURL(url)
+    }
   }, espera)
 }
 
@@ -343,6 +358,8 @@ export function anexarConta(conta: Conta): void {
     recargasSaude: 0,
     ultimaRecargaSaude: 0,
     leituraSuspeita: false,
+    producaoBaixaDesde: 0,
+    producaoParada: false,
     recuperacoesEstado: 0,
     recuperacaoPausada: false,
     eventosRaros: { pronto: false, linhas: [], shinies: [] },
@@ -417,7 +434,7 @@ export function anexarConta(conta: Conta): void {
       cicloLayout()
     } else if (input.control && !input.shift && input.key.toLowerCase() === 'r') {
       event.preventDefault()
-      void wc.loadURL(urlDoJogo(conta) || wc.getURL())
+      recarregarConta(conta.id)
     } else if (input.key === 'Escape') {
       event.preventDefault()
       S.win?.webContents.focus()
@@ -753,7 +770,9 @@ export function recarregarConta(id: string): void {
   rt.ultimaRecargaSaude = 0
   rt.recuperacoesEstado = 0
   rt.recuperacaoPausada = false
-  registrarEvento(S.resumo, id, 'recarga')
+  rt.producaoBaixaDesde = 0
+  rt.producaoParada = false
+  contarEvento(id, 'recarga')
   const url = urlDoJogo(conta)
   if (url) void rt.view.webContents.loadURL(url)
 }
@@ -944,7 +963,10 @@ export async function limparSessaoInvalidaWorld(contaId: string): Promise<void> 
   salvarEstado()
   if (conta.rodando) {
     const url = urlDoJogo(conta)
-    if (url) void rt.view.webContents.loadURL(url)
+    if (url) {
+      contarEvento(contaId, 'recarga')
+      void rt.view.webContents.loadURL(url)
+    }
   }
   publish()
 }

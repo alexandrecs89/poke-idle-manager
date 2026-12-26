@@ -31,6 +31,7 @@ const api = {
   setModoTransmissao: (on: boolean) => ipcRenderer.invoke('app:modo-transmissao', on),
   setDiscordWebhook: (url: string) => ipcRenderer.invoke('discord:set', url),
   limparResumo: () => ipcRenderer.invoke('resumo:limpar'),
+  limparResumoDiario: () => ipcRenderer.invoke('resumo-diario:limpar'),
   setVerLives: (on: boolean) => ipcRenderer.invoke('lives:view', on),
   setLayoutLives: (modo: string) => ipcRenderer.invoke('lives:layout', modo),
   focarLive: (id: string) => ipcRenderer.invoke('lives:focar', id),

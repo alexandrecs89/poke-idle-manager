@@ -2,12 +2,14 @@ import * as fs from 'node:fs'
 import { type HudJogo } from './jogos'
 import { avaliarAlertas, type ChaveAlerta } from './alertas'
 import type { Conta, Runtime, Status } from './tipos'
-import { ESPERA_RECUPERACAO_LOGIN_MS, ESPERA_SAUDE_BASE_MS, INTERVALO_LEITURA_MS, JANELA_RESET_RECARGAS_MS, LIMITE_FALHAS_LEITURA, LIMITE_LEITURA_PRESA_MS, LIMITE_LEITURA_SUSPEITA_MS, LIMITE_PARADO_MS, MAX_RECARGAS_SAUDE } from './config'
+import { ESPERA_RECUPERACAO_LOGIN_MS, ESPERA_SAUDE_BASE_MS, INTERVALO_LEITURA_MS, JANELA_RESET_RECARGAS_MS, LIMITE_FALHAS_LEITURA, LIMITE_LEITURA_PRESA_MS, LIMITE_LEITURA_SUSPEITA_MS, LIMITE_PARADO_MS, LIMITE_PRODUCAO_PARADA_MS, MAX_RECARGAS_SAUDE } from './config'
 import { agendarReconexao, aplicarSessaoWs, limparSessaoInvalidaWorld, recuperarConta, setStatus } from './contas'
 import { agendarSalvar, avisar, avisarAlerta, avisarEventoRaro, contaPorId, enviarDiscord, jogoDe, publish, rotuloPublico } from './dados'
 import { detectarEventosRaros, type TipoEventoRaro } from './eventosRaros'
 import { atualizarTwitch } from './lives'
 import { S } from './runtime'
+import { avaliarProducao, textoProducaoParada } from './producaoParada'
+import { ganhosMedios } from './resumoDiario'
 import { leituraParada } from './saudeLeitura'
 
 // ---------- leitura do HUD ----------
@@ -277,13 +279,65 @@ function verificarSuspeita(conta: Conta, rt: Runtime, agora: number): void {
   publish()
 }
 
+function valorProducao(valor: unknown): number | null {
+  return typeof valor === 'number' && Number.isFinite(valor) ? valor : null
+}
+
+function resetarProducao(rt: Runtime): void {
+  if (rt.producaoBaixaDesde === 0 && !rt.producaoParada) return
+  rt.producaoBaixaDesde = 0
+  rt.producaoParada = false
+  publish()
+}
+
+// Avisa uma vez quando a conta esta rodando, mas o ouro/h e o XP/h ficam
+// zerados ou muito abaixo da media recente por alguns minutos. O aviso some
+// quando a producao volta ao normal.
+function verificarProducao(conta: Conta, rt: Runtime, hud: HudJogo, agora: number): void {
+  const ouroHora = valorProducao(hud.porHora?.ouro)
+  const xpHora = valorProducao(hud.porHora?.xp)
+  const media = ganhosMedios(S.historico, [conta.id], agora)[conta.id] || {
+    ouroHora: null,
+    xpHora: null,
+  }
+  const decisao = avaliarProducao({
+    agora,
+    desde: rt.producaoBaixaDesde,
+    ouroHora,
+    xpHora,
+    mediaOuroHora: media.ouroHora,
+    mediaXpHora: media.xpHora,
+    limiteMs: LIMITE_PRODUCAO_PARADA_MS,
+  })
+  if (!decisao.baixa) {
+    resetarProducao(rt)
+    return
+  }
+  rt.producaoBaixaDesde = decisao.desde
+  const antes = rt.producaoParada
+  rt.producaoParada = antes || decisao.avisar
+  if (!antes && rt.producaoParada) {
+    const mensagem = textoProducaoParada(
+      rotuloPublico(conta),
+      { ouroHora, xpHora, mediaOuroHora: media.ouroHora, mediaXpHora: media.xpHora },
+      (agora - decisao.desde) / 60_000,
+    )
+    avisar(mensagem)
+    enviarDiscord(mensagem)
+    publish()
+  }
+}
+
 // Confere de tempos em tempos se alguma tela parou de responder ou de andar.
 // So recarrega quando os sinais sao claros, para nao interromper o jogo normal.
 export function verificarSaude(): void {
   const agora = Date.now()
   for (const [id, rt] of S.runtimes) {
     const conta = contaPorId(id)
-    if (!conta || !conta.rodando || rt.view.webContents.isDestroyed()) continue
+    if (!conta || !conta.rodando || rt.view.webContents.isDestroyed()) {
+      if (conta && !conta.rodando) resetarProducao(rt)
+      continue
+    }
     if (rt.timer) continue
     if (rt.lendo && rt.lendoDesde > 0 && agora - rt.lendoDesde > LIMITE_LEITURA_PRESA_MS) {
       rt.leituraSeq += 1
@@ -293,6 +347,7 @@ export function verificarSaude(): void {
       continue
     }
     if (rt.status !== 'ok') {
+      resetarProducao(rt)
       if (rt.status === 'carregando') verificarSuspeita(conta, rt, agora)
       continue
     }
@@ -302,7 +357,11 @@ export function verificarSaude(): void {
     }
     verificarSuspeita(conta, rt, agora)
     const hud = S.estado.huds[id]
-    if (!hud || hud.tela !== 'jogo') continue
+    if (!hud || !hud.ok || hud.tela !== 'jogo') {
+      resetarProducao(rt)
+      continue
+    }
+    verificarProducao(conta, rt, hud, agora)
     if (
       agora - rt.ultimaMudancaHud > LIMITE_PARADO_MS &&
       agora - rt.ultimoQuadroEm > LIMITE_PARADO_MS

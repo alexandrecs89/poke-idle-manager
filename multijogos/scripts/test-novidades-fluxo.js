@@ -6,6 +6,12 @@
 //   - o modo transmissao troca os nomes, bloqueia renomear e nao deixa o
 //     rotulo publico sobrescrever o nome real;
 //   - o resumo aparece ao esconder e reabrir a janela (segunda instancia);
+//   - o resumo diario pendente e gerado na abertura, aparece no painel e
+//     fecha sem apagar o arquivo de contadores;
+//   - o historico dos ultimos 7 resumos aparece no painel com a comparacao
+//     e fica no arquivo so com contadores e medias, sem nomes;
+//   - a producao parada (ouro/h e XP/h zerados) avisa no cartao, na lista de
+//     avisos e no Discord, e o aviso some quando a producao volta;
 //   - o estado final fica salvo em estado.json e nao ha erro no painel.
 const assert = require('node:assert/strict')
 const { spawn } = require('node:child_process')
@@ -143,9 +149,62 @@ function criarEstadoInicial() {
 async function main() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pim-novidades-'))
   fs.writeFileSync(path.join(dir, 'estado.json'), JSON.stringify(criarEstadoInicial(), null, 2), 'utf8')
+  // Amostras recentes para o resumo diario gerado na abertura ter medias.
+  fs.writeFileSync(
+    path.join(dir, 'historico.json'),
+    JSON.stringify([
+      { t: Date.now() - 60 * 60_000, id: 'aaa11111', xpPerHour: 500, goldPerHour: 1000 },
+      { t: Date.now() - 45 * 60_000, id: 'bbb22222', xpPerHour: 300, goldPerHour: 600 },
+    ]),
+    'utf8',
+  )
+  // Resumo diario pendente: dia antigo e hora 0 fazem o app gerar na abertura.
+  const ultimoDiaPendente = '2020-01-01'
+  fs.writeFileSync(
+    path.join(dir, 'resumo-diario.json'),
+    JSON.stringify(
+      {
+        desde: Date.now() - 25 * 60 * 60_000,
+        ultimoDia: ultimoDiaPendente,
+        contas: [
+          { id: 'aaa11111', queda: 2, volta: 2, recarga: 1, login: 1 },
+          { id: 'bbb22222', queda: 0, volta: 0, recarga: 1, login: 0 },
+        ],
+        historico: [
+          {
+            dia: '2020-01-01',
+            ate: Date.now() - 30 * 24 * 60 * 60_000,
+            ms: 24 * 60 * 60_000,
+            totais: { queda: 1, volta: 0, recarga: 0, login: 0, semLogin: 0 },
+            contas: [
+              {
+                id: 'aaa11111',
+                queda: 1,
+                volta: 0,
+                recarga: 0,
+                login: 0,
+                ouroHora: 400,
+                xpHora: 200,
+                semLogin: false,
+              },
+            ],
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+    'utf8',
+  )
   const porta = await portaFree()
   const portaInsp = await portaFree()
-  const env = { ...process.env, PIM_TELEMETRIA: '0', PIM_AUSENCIA_MINIMA_MS: '1500' }
+  const env = {
+    ...process.env,
+    PIM_TELEMETRIA: '0',
+    PIM_AUSENCIA_MINIMA_MS: '1500',
+    PIM_HORA_RESUMO_DIARIO: '0',
+    PIM_PRODUCAO_PARADA_MS: '200',
+  }
   const args = [
     '.',
     '--user-data-dir=' + dir,
@@ -158,9 +217,14 @@ async function main() {
   filho.stderr.on('data', (d) => (saida += d))
   let segundo = null
   let ws = null
+  let wsInsp = null
+  let insp = null
   const encerrar = () => {
     try {
       if (ws) ws.close()
+    } catch {}
+    try {
+      if (wsInsp) wsInsp.close()
     } catch {}
     try {
       filho.kill()
@@ -199,6 +263,27 @@ async function main() {
       'painel carregar',
     )
 
+    const abrirInspetor = async () => {
+      if (insp) return insp
+      const alvoInsp = await esperar(
+        async () => {
+          const r = await fetch('http://127.0.0.1:' + portaInsp + '/json/list')
+          const lista = await r.json()
+          return lista[0]
+        },
+        10_000,
+        'inspetor do processo principal',
+      )
+      wsInsp = new WebSocket(alvoInsp.webSocketDebuggerUrl)
+      await new Promise((resolve, reject) => {
+        wsInsp.addEventListener('open', resolve)
+        wsInsp.addEventListener('error', () => reject(new Error('falha no WebSocket do inspetor')))
+      })
+      insp = new Cdp(wsInsp)
+      await insp.send('Runtime.enable')
+      return insp
+    }
+
     // 1. Estado antigo (sem campos novos) recebe os padroes.
     const inicial = await cdp.estado()
     assert.equal(inicial.contas.length, 2)
@@ -223,6 +308,84 @@ async function main() {
     assert.equal(d.windows, false)
     assert.equal(d.resumoOculto, true)
     assert.equal(d.renomear, 2)
+
+    // 1b. Resumo diario: o app gera na abertura quando o dia virou e ja passou
+    // da hora, mostra no painel e fecha sem apagar os contadores do arquivo.
+    assert.ok(inicial.resumoDiario, 'resumo diario nao foi gerado na abertura')
+    assert.equal(inicial.resumoDiario.totais.queda, 2)
+    assert.equal(inicial.resumoDiario.totais.volta, 2)
+    assert.equal(inicial.resumoDiario.totais.recarga, 2)
+    assert.equal(inicial.resumoDiario.totais.login, 1)
+    assert.equal(inicial.resumoDiario.totais.semLogin, 0)
+    assert.equal(inicial.resumoDiario.contas.length, 2)
+    assert.equal(inicial.resumoDiario.contas[0].nome, 'Alpha')
+    assert.equal(inicial.resumoDiario.contas[0].queda, 2)
+    assert.equal(inicial.resumoDiario.contas[1].nome, 'Beta')
+    assert.equal(inicial.resumoDiario.contas[1].recarga, 1)
+    assert.ok(inicial.resumoDiario.ms >= 25 * 60 * 60_000, 'periodo do resumo diario')
+    const domDiario = await cdp.eval(`JSON.stringify({
+      oculto: document.getElementById('resumo-diario-bloco').hidden,
+      texto: document.getElementById('resumo-diario-conteudo').textContent
+    })`)
+    const dd = JSON.parse(domDiario)
+    assert.equal(dd.oculto, false)
+    assert.match(dd.texto, /Resumo de \d{2}\/\d{2}\/\d{4}\./)
+    assert.match(dd.texto, /Quedas: 2 · Voltas: 2 · Recargas: 2 · Logins: 1/)
+    assert.match(dd.texto, /Alpha/)
+    assert.match(dd.texto, /2 queda\(s\) · 2 volta\(s\) · 1 recarga\(s\) · 1 login/)
+    assert.match(dd.texto, /Beta/)
+    assert.match(dd.texto, /1 recarga\(s\)/)
+    await cdp.eval("document.getElementById('resumo-diario-fechar').click()")
+    await esperar(async () => (await cdp.estado()).resumoDiario === null, 5_000, 'fechar resumo diario')
+    await esperar(
+      () => cdp.eval("document.getElementById('resumo-diario-bloco').hidden === true"),
+      5_000,
+      'bloco do resumo diario esconder',
+    )
+    const diarioGravado = JSON.parse(fs.readFileSync(path.join(dir, 'resumo-diario.json'), 'utf8'))
+    assert.equal(diarioGravado.contas.length, 0, 'contadores deveriam zerar depois do resumo')
+    assert.notEqual(diarioGravado.ultimoDia, ultimoDiaPendente, 'dia do resumo nao foi gravado')
+
+    // 1c. Historico dos resumos: dois dias no painel e no arquivo, sem nomes,
+    // com comparacao ao dia anterior e a media dos dias anteriores.
+    assert.equal(inicial.resumoHistorico.length, 2)
+    const resumoNovo = inicial.resumoHistorico[0]
+    const resumoAntigo = inicial.resumoHistorico[1]
+    assert.ok(resumoNovo.ate > resumoAntigo.ate, 'historico deve vir do mais novo para o mais antigo')
+    assert.equal(resumoNovo.totais.queda, 2)
+    assert.equal(resumoAntigo.totais.queda, 1)
+    assert.equal(resumoNovo.ouroHora, 800)
+    assert.equal(resumoNovo.xpHora, 400)
+    assert.equal(inicial.resumoComparacao.vsDia.queda.delta, 1)
+    assert.equal(inicial.resumoComparacao.vsDia.volta.delta, 2)
+    assert.equal(inicial.resumoComparacao.vsDia.ouroHora.delta, 400)
+    assert.equal(inicial.resumoComparacao.vsDia.ouroHora.pct, 100)
+    assert.equal(inicial.resumoComparacao.vsSemana.queda.delta, 1)
+    const historicoPainel = JSON.stringify(inicial.resumoHistorico)
+    assert.ok(!historicoPainel.includes('Alpha') && !historicoPainel.includes('Beta'))
+    assert.ok(!historicoPainel.includes('aaa11111') && !historicoPainel.includes('contas'))
+    const domHistorico = await cdp.eval(`JSON.stringify({
+      oculto: document.getElementById('resumo-historico-bloco').hidden,
+      texto: document.getElementById('resumo-historico-conteudo').textContent
+    })`)
+    const dh = JSON.parse(domHistorico)
+    assert.equal(dh.oculto, false)
+    assert.match(
+      dh.texto,
+      /Comparado ao dia anterior \(\d{2}\/\d{2}\/\d{4}\): quedas \+1, voltas \+2, recargas \+2, logins \+1, ouro\/h \+400 \(\+100%\), XP\/h \+200 \(\+100%\)\./,
+    )
+    assert.match(dh.texto, /Comparado à média dos dias anteriores: /)
+    assert.match(dh.texto, /Quedas 2/)
+    assert.match(dh.texto, /Quedas 1/)
+    assert.match(dh.texto, /800 ouro\/h/)
+    assert.match(dh.texto, /400 ouro\/h/)
+    assert.equal(diarioGravado.historico.length, 2)
+    assert.equal(diarioGravado.historico[0].dia, '2020-01-01')
+    const historicoArquivo = JSON.stringify(diarioGravado.historico)
+    assert.ok(!historicoArquivo.includes('Alpha') && !historicoArquivo.includes('Beta'))
+    assert.ok(!historicoArquivo.includes('"nome"'))
+    assert.equal(diarioGravado.historico[1].contas[0].id, 'aaa11111')
+    assert.equal(diarioGravado.historico[1].contas[0].ouroHora, 1000)
 
     // 2. Medicao de CPU/memoria do app (timer de 5 s).
     const comUso = await esperar(async () => {
@@ -258,6 +421,116 @@ async function main() {
     await esperar(() => cdp.eval("document.getElementById('discord-webhook').value === ''"), 5_000, 'limpar campo do webhook')
     await cdp.eval(`(() => { const i = document.getElementById('discord-webhook'); i.value = '${WEBHOOK}'; i.dispatchEvent(new Event('change', { bubbles: true })) })()`)
     await esperar(async () => (await cdp.estado()).discordWebhook === WEBHOOK, 5_000, 'salvar webhook de novo')
+
+    // 4b. Producao parada: conta rodando com ouro/h e XP/h zerados avisa no
+    // cartao, na lista de avisos e no Discord; ao voltar a produzir, o selo
+    // some e o aviso nao se repete.
+    const inspMain = await abrirInspetor()
+    await inspMain.eval(`(() => {
+      if (!globalThis.__fetchOriginal) globalThis.__fetchOriginal = globalThis.fetch.bind(globalThis)
+      globalThis.__discord = []
+      globalThis.fetch = (url, opcoes) => {
+        if (String(url).includes('discord.com/api/webhooks')) {
+          let corpo = {}
+          try { corpo = JSON.parse(opcoes && opcoes.body ? opcoes.body : '{}') } catch {}
+          globalThis.__discord.push({ url: String(url), content: corpo.content || '' })
+          return Promise.resolve({ body: { cancel: () => Promise.resolve() } })
+        }
+        return globalThis.__fetchOriginal(url, opcoes)
+      }
+      return true
+    })()`)
+    const gatilho = await inspMain.eval(`(async () => {
+      const path = process.mainModule.require('node:path')
+      const pim = (nome) => process.mainModule.require(path.join(process.cwd(), 'dist', nome + '.js'))
+      const { S } = pim('runtime')
+      const { anexarConta } = pim('contas')
+      const { verificarSaude } = pim('leitura')
+      const conta = S.estado.contas.find((c) => c.id === 'aaa11111')
+      if (S.leituraTimer) clearInterval(S.leituraTimer)
+      S.leituraTimer = null
+      anexarConta(conta)
+      const rt = S.runtimes.get(conta.id)
+      if (!rt) return { erro: 'sem runtime' }
+      conta.rodando = true
+      rt.status = 'ok'
+      rt.ultimaMudancaHud = Date.now()
+      rt.ultimoQuadroEm = Date.now()
+      const agora = Date.now()
+      S.estado.huds[conta.id] = {
+        ok: true, tela: 'jogo', porHora: { ouro: 0, xp: 0 },
+        ouro: 100, bolas: 10, pocoes: 10, revives: 0, nivel: 1, xpPct: 0,
+        mapa: 'Rota 1', eventos: [], equipe: [], extras: {}
+      }
+      S.historico = [
+        { t: agora - 60 * 60_000, id: conta.id, xpPerHour: 500, goldPerHour: 1000 },
+        { t: agora - 30 * 60_000, id: conta.id, xpPerHour: 500, goldPerHour: 1000 },
+      ]
+      verificarSaude()
+      const primeira = { desde: rt.producaoBaixaDesde, aviso: rt.producaoParada }
+      await new Promise((r) => setTimeout(r, 300))
+      verificarSaude()
+      return { primeira, depois: { desde: rt.producaoBaixaDesde, aviso: rt.producaoParada } }
+    })()`)
+    assert.equal(gatilho.erro, undefined)
+    assert.equal(gatilho.primeira.aviso, false, 'nao pode avisar antes do tempo minimo')
+    assert.ok(gatilho.primeira.desde > 0, 'deveria marcar o inicio da producao baixa')
+    assert.equal(gatilho.depois.aviso, true, 'deveria avisar depois do tempo minimo')
+    const mensagemEsperada =
+      /Alpha: produção parada há 1 min: 0 ouro\/h e 0 XP\/h \(média recente: 1\.000 ouro\/h e 500 XP\/h\)\./
+    await esperar(
+      () =>
+        cdp.eval(`(() => {
+          const card = document.querySelector('#contas .card')
+          return Boolean(
+            card &&
+              card.textContent.includes('Produção parada') &&
+              document.getElementById('avisos').textContent.includes('média recente')
+          )
+        })()`),
+      5_000,
+      'selo e aviso de producao parada no painel',
+    )
+    assert.match(await cdp.eval("document.getElementById('avisos').textContent"), mensagemEsperada)
+    assert.equal((await cdp.estado()).contas[0].producaoParada, true)
+    const envios = JSON.parse(await inspMain.eval('JSON.stringify(globalThis.__discord || [])'))
+    assert.equal(envios.length, 1, 'deveria mandar um aviso ao Discord')
+    assert.match(envios[0].content, mensagemEsperada)
+    const normal = await inspMain.eval(`(() => {
+      const path = process.mainModule.require('node:path')
+      const pim = (nome) => process.mainModule.require(path.join(process.cwd(), 'dist', nome + '.js'))
+      const { S } = pim('runtime')
+      const { verificarSaude } = pim('leitura')
+      const rt = S.runtimes.get('aaa11111')
+      S.estado.huds['aaa11111'] = Object.assign({}, S.estado.huds['aaa11111'], {
+        porHora: { ouro: 900, xp: 450 }
+      })
+      verificarSaude()
+      return { aviso: rt.producaoParada, desde: rt.producaoBaixaDesde }
+    })()`)
+    assert.equal(normal.aviso, false, 'o aviso deveria sumir com a producao normal')
+    assert.equal(normal.desde, 0)
+    await esperar(
+      () => cdp.eval("!document.getElementById('contas').textContent.includes('Produção parada')"),
+      5_000,
+      'selo de producao parada sumir',
+    )
+    assert.equal(
+      JSON.parse(await inspMain.eval('JSON.stringify(globalThis.__discord || [])')).length,
+      1,
+      'nao pode repetir o aviso',
+    )
+    await inspMain.eval(`(() => {
+      const path = process.mainModule.require('node:path')
+      const pim = (nome) => process.mainModule.require(path.join(process.cwd(), 'dist', nome + '.js'))
+      const { S } = pim('runtime')
+      const { fecharConta } = pim('contas')
+      const conta = S.estado.contas.find((c) => c.id === 'aaa11111')
+      if (conta) conta.rodando = false
+      delete S.estado.huds['aaa11111']
+      fecharConta('aaa11111')
+      return true
+    })()`)
 
     // 5. Modo transmissao: troca nomes, bloqueia renomear e protege o nome real.
     await cdp.eval(`(() => { const c = document.getElementById('modo-transmissao'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })) })()`)
@@ -316,27 +589,11 @@ async function main() {
     // 8. Resumo de verdade: esconde a janela (como ir para a bandeja), espera e
     // reabre pela segunda instancia. O inspetor do processo principal chama
     // hide() na janela; funciona no Windows e no Linux.
-    const alvoInsp = await esperar(
-      async () => {
-        const r = await fetch('http://127.0.0.1:' + portaInsp + '/json/list')
-        const lista = await r.json()
-        return lista[0]
-      },
-      10_000,
-      'inspetor do processo principal',
-    )
-    const wsInsp = new WebSocket(alvoInsp.webSocketDebuggerUrl)
-    await new Promise((resolve, reject) => {
-      wsInsp.addEventListener('open', resolve)
-      wsInsp.addEventListener('error', () => reject(new Error('falha no WebSocket do inspetor')))
-    })
-    const insp = new Cdp(wsInsp)
-    await insp.send('Runtime.enable')
-    const escondeu = await insp.eval(
+    const inspetor = await abrirInspetor()
+    const escondeu = await inspetor.eval(
       "process.mainModule.require('electron').BrowserWindow.getAllWindows()[0].hide()",
     )
     void escondeu
-    wsInsp.close()
     await dormir(2200)
     segundo = spawn(
       electron,
@@ -358,6 +615,17 @@ async function main() {
     await cdp.eval("document.getElementById('resumo-fechar').click()")
     await esperar(async () => (await cdp.estado()).resumo === null, 5_000, 'limpar resumo no app')
 
+    // Fecha o inspetor e devolve o fetch original antes de sair: a sessao do
+    // inspetor aberta segura o processo principal vivo.
+    await inspMain.eval(
+      '(() => { if (globalThis.__fetchOriginal) globalThis.fetch = globalThis.__fetchOriginal; return true })()',
+    )
+    if (wsInsp) {
+      wsInsp.close()
+      wsInsp = null
+      insp = null
+    }
+
     // 9. Estado final salvo no disco ao sair.
     assert.equal(cdp.excecoes.length, 0, 'erros no painel: ' + JSON.stringify(cdp.excecoes).slice(0, 500))
     await cdp.eval('window.idle.sair()').catch(() => undefined)
@@ -368,11 +636,14 @@ async function main() {
     )
     const salvo = JSON.parse(fs.readFileSync(path.join(dir, 'estado.json'), 'utf8'))
     assert.equal(salvo.memoriaContaLimiteMb, 1024)
+    const diarioFinal = JSON.parse(fs.readFileSync(path.join(dir, 'resumo-diario.json'), 'utf8'))
+    assert.ok(diarioFinal.desde > Date.now() - 10 * 60_000, 'janela do resumo diario nao reiniciou')
+    assert.equal(diarioFinal.historico.length, 2, 'historico deveria continuar com dois dias')
     assert.equal(salvo.discordWebhook, WEBHOOK)
     assert.equal(salvo.modoTransmissao, false)
     assert.equal(salvo.abrirComWindows, false)
     assert.equal(salvo.contas[0].rotulo, 'Alpha')
-    console.log('FLUXO DE NOVIDADES OK (9 etapas)')
+    console.log('FLUXO DE NOVIDADES OK (10 etapas)')
   } finally {
     encerrar()
   }

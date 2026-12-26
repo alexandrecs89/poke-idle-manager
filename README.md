@@ -4,7 +4,7 @@ Programa grátis para Windows 10 e 11 que mostra contas de **PokeIdle.io** e
 **Poke Idle World** em uma janela só: XP por hora, ouro, itens, bônus de live
 e aviso de queda.
 
-Versão atual: **0.2.9**, em três edições:
+Versão atual: **0.3.0**, em três edições:
 
 - **Poke Idle Manager (Multi)** — edição principal, com PokeIdle.io e Poke
   Idle World no mesmo app.
@@ -28,11 +28,17 @@ por ninguém. Toda ação dentro do jogo é do jogador.
 - Lê XP por hora, ouro, poções, bolas e revives de cada conta.
 - Mostra bônus de live, de cast e da Twitch.
 - Alerta quando poções, bolas ou revives ficam abaixo do limite.
+- Avisa quando uma conta está rodando, mas o ouro/h e o XP/h ficam zerados
+  ou muito abaixo da média recente.
 - Guarda histórico de 24 h, com exportação CSV e backup das configurações.
 - Mostra CPU e memória do app e de cada conta, e recarrega uma conta
   sozinha quando ela passa do limite escolhido.
 - Mostra um resumo do que aconteceu enquanto a janela ficou escondida ou
   minimizada (quedas, voltas e recargas).
+- Mostra uma vez por dia um resumo das contas no painel e no Discord: quedas,
+  voltas, recargas, contas sem login e ganhos por hora. Guarda os últimos 7
+  resumos no painel, com comparação com o dia anterior e com a média dos dias
+  anteriores.
 - Pode mandar os avisos para um webhook do Discord, esconder os nomes das
   contas no modo transmissão e abrir junto com o Windows.
 - Abre os links de parceiros no navegador padrão, fora do app.
@@ -54,7 +60,7 @@ https://pokeidlemanager.com/privacy
 
 ## Onde fica o código
 
-- `multijogos/` — app atual (0.2.9), com as três edições.
+- `multijogos/` — app atual (0.3.0), com as três edições.
 - `web/` e `scripts/` — site, páginas, guias e scripts de publicação.
 - `backups/app-antigo-0.1.13/` — cópia local do app antigo 0.1.x e dos
   binários 0.1.0. Não faz parte do repositório.

@@ -1,5 +1,7 @@
 // Constantes de configuracao do processo principal.
 
+import { HORA_RESUMO_PADRAO } from './resumoDiario'
+
 // 4 s: metade das leituras do HUD em relacao a 2 s. Alertas e status podem
 // demorar ate 2 s a mais para aparecer, o que nao muda o funcionamento.
 export const INTERVALO_LEITURA_MS = 4000
@@ -13,6 +15,12 @@ export const LIMITE_PARADO_MS = 15 * 60_000
 // 5 min sem o HUD mudar com a conta rodando: avisa que o leitor pode ter
 // quebrado (o jogo pode ter atualizado).
 export const LIMITE_LEITURA_SUSPEITA_MS = 5 * 60_000
+// 5 min com ouro/h e XP/h zerados ou muito abaixo da media recente: avisa
+// producao parada. PIM_PRODUCAO_PARADA_MS permite encurtar nos testes.
+export const LIMITE_PRODUCAO_PARADA_MS =
+  Number(process.env.PIM_PRODUCAO_PARADA_MS) > 0
+    ? Number(process.env.PIM_PRODUCAO_PARADA_MS)
+    : 5 * 60_000
 export const MAX_RECARGAS_SAUDE = 3
 export const ESPERA_SAUDE_BASE_MS = 15 * 60_000
 // Recuperacao automatica de conta parada (travada, sem conexao ou login):
@@ -46,11 +54,20 @@ export const AUSENCIA_MINIMA_MS =
   Number(process.env.PIM_AUSENCIA_MINIMA_MS) > 0
     ? Number(process.env.PIM_AUSENCIA_MINIMA_MS)
     : 60_000
+// Hora local do resumo diario. PIM_HORA_RESUMO_DIARIO permite encurtar nos
+// testes do app real; fora disso vale a hora padrao.
+export const HORA_RESUMO_DIARIO =
+  process.env.PIM_HORA_RESUMO_DIARIO !== undefined &&
+  /^\d{1,2}$/.test(process.env.PIM_HORA_RESUMO_DIARIO) &&
+  Number(process.env.PIM_HORA_RESUMO_DIARIO) <= 23
+    ? Number(process.env.PIM_HORA_RESUMO_DIARIO)
+    : HORA_RESUMO_PADRAO
 // Espera minima entre duas recargas automaticas por memoria do GPU.
 export const ESPERA_RECARGA_MEMORIA_MS = 10 * 60_000
 export const GAP = 6
 export const ARQUIVO_ESTADO = 'estado.json'
 export const ARQUIVO_HISTORICO = 'historico.json'
+export const ARQUIVO_RESUMO_DIARIO = 'resumo-diario.json'
 export const DADOS_URL = process.env.PIM_DADOS_URL || 'https://pokeidlemanager.com/dados.json'
 
 export const isSmokeLeitor = process.argv.includes('--smoke-leitor')

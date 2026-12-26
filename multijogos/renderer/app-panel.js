@@ -257,6 +257,166 @@ function renderResumo() {
   resumoConteudo.append(lista)
 }
 
+function dataCurta(ms) {
+  const d = new Date(ms)
+  const dois = (n) => String(n).padStart(2, '0')
+  return `${dois(d.getDate())}/${dois(d.getMonth() + 1)}/${d.getFullYear()}`
+}
+
+function renderResumoDiario() {
+  if (!resumoDiarioBloco || !resumoDiarioConteudo) return
+  const r = appState && appState.resumoDiario
+  if (!r || !r.ate) {
+    resumoDiarioBloco.hidden = true
+    return
+  }
+  resumoDiarioBloco.hidden = false
+  resumoDiarioConteudo.textContent = ''
+  const titulo = document.createElement('p')
+  titulo.className = 'resumo-titulo'
+  titulo.textContent = T('Resumo de {0}.', dataCurta(r.ate))
+  resumoDiarioConteudo.append(titulo)
+  const t = r.totais || {}
+  const totais = document.createElement('p')
+  totais.className = 'nota dim'
+  totais.textContent = T(
+    'Quedas: {0} · Voltas: {1} · Recargas: {2} · Logins: {3}',
+    String(t.queda || 0),
+    String(t.volta || 0),
+    String(t.recarga || 0),
+    String(t.login || 0),
+  )
+  resumoDiarioConteudo.append(totais)
+  if (t.semLogin) {
+    const semLogin = document.createElement('p')
+    semLogin.className = 'nota dim'
+    semLogin.textContent = T('Sem login agora: {0}', String(t.semLogin))
+    resumoDiarioConteudo.append(semLogin)
+  }
+  const contas = Array.isArray(r.contas) ? r.contas : []
+  if (!contas.length) {
+    const nada = document.createElement('p')
+    nada.className = 'nota'
+    nada.textContent = T('Nenhuma conta caiu, recarregou ou ficou sem login nas últimas 24 h.')
+    resumoDiarioConteudo.append(nada)
+    return
+  }
+  const lista = document.createElement('div')
+  lista.className = 'resumo-lista'
+  for (const c of contas) {
+    const partes = []
+    if (c.queda) partes.push(T('{0} queda(s)', String(c.queda)))
+    if (c.volta) partes.push(T('{0} volta(s)', String(c.volta)))
+    if (c.recarga) partes.push(T('{0} recarga(s)', String(c.recarga)))
+    if (c.login) partes.push(T('{0} login', String(c.login)))
+    if (c.semLogin) partes.push(T('sem login'))
+    if (typeof c.ouroHora === 'number') partes.push(T('{0} ouro/h', compacto(c.ouroHora)))
+    if (typeof c.xpHora === 'number') partes.push(T('{0} XP/h', compacto(c.xpHora)))
+    const linha = document.createElement('div')
+    linha.className = 'aviso-item'
+    const nome = document.createElement('span')
+    nome.className = 'aviso-texto'
+    nome.textContent = c.nome || 'Conta'
+    const detalhe = document.createElement('span')
+    detalhe.className = 'aviso-hora'
+    detalhe.textContent = partes.join(' · ')
+    linha.append(nome, detalhe)
+    lista.append(linha)
+  }
+  resumoDiarioConteudo.append(lista)
+}
+
+function deltaComparacao(diferenca) {
+  if (!diferenca || !diferenca.delta) return ''
+  return (diferenca.delta > 0 ? '+' : '') + compacto(diferenca.delta)
+}
+
+function partesComparacao(comparacao) {
+  if (!comparacao) return ''
+  const itens = []
+  const contadores = [
+    ['queda', 'quedas {0}'],
+    ['volta', 'voltas {0}'],
+    ['recarga', 'recargas {0}'],
+    ['login', 'logins {0}'],
+    ['semLogin', 'sem login {0}'],
+  ]
+  for (const [chave, rotulo] of contadores) {
+    const d = comparacao[chave]
+    if (!d || !d.delta) continue
+    itens.push(T(rotulo, deltaComparacao(d)))
+  }
+  const medias = [
+    ['ouroHora', 'ouro/h {0}'],
+    ['xpHora', 'XP/h {0}'],
+  ]
+  for (const [chave, rotulo] of medias) {
+    const d = comparacao[chave]
+    if (!d || !d.delta) continue
+    let texto = T(rotulo, deltaComparacao(d))
+    if (d.pct != null) texto += ' (' + (d.pct > 0 ? '+' : '') + d.pct + '%)'
+    itens.push(texto)
+  }
+  return itens.length ? itens.join(', ') : T('sem mudança')
+}
+
+// Historico dos ultimos 7 resumos: so totais e medias, sem nomes de conta.
+function renderResumoHistorico() {
+  if (!resumoHistoricoBloco || !resumoHistoricoConteudo) return
+  const dias = Array.isArray(appState && appState.resumoHistorico) ? appState.resumoHistorico : []
+  if (!dias.length) {
+    resumoHistoricoBloco.hidden = true
+    return
+  }
+  resumoHistoricoBloco.hidden = false
+  resumoHistoricoConteudo.textContent = ''
+  const comparacao = (appState && appState.resumoComparacao) || {}
+  if (comparacao.vsDia) {
+    const p = document.createElement('p')
+    p.className = 'nota dim'
+    p.textContent = T(
+      'Comparado ao dia anterior ({0}): {1}.',
+      dataCurta(comparacao.anteriorAte),
+      partesComparacao(comparacao.vsDia),
+    )
+    resumoHistoricoConteudo.append(p)
+  }
+  if (comparacao.vsSemana) {
+    const p = document.createElement('p')
+    p.className = 'nota dim'
+    p.textContent = T(
+      'Comparado à média dos dias anteriores: {0}.',
+      partesComparacao(comparacao.vsSemana),
+    )
+    resumoHistoricoConteudo.append(p)
+  }
+  const lista = document.createElement('div')
+  lista.className = 'resumo-lista'
+  for (const r of dias) {
+    const linha = document.createElement('div')
+    linha.className = 'aviso-item'
+    const data = document.createElement('span')
+    data.className = 'aviso-texto'
+    data.textContent = dataCurta(r.ate)
+    const t = r.totais || {}
+    const partes = [
+      T('Quedas {0}', String(t.queda || 0)),
+      T('Voltas {0}', String(t.volta || 0)),
+      T('Recargas {0}', String(t.recarga || 0)),
+      T('Logins {0}', String(t.login || 0)),
+      T('Sem login {0}', String(t.semLogin || 0)),
+    ]
+    if (typeof r.ouroHora === 'number') partes.push(T('{0} ouro/h', compacto(r.ouroHora)))
+    if (typeof r.xpHora === 'number') partes.push(T('{0} XP/h', compacto(r.xpHora)))
+    const detalhe = document.createElement('span')
+    detalhe.className = 'aviso-hora'
+    detalhe.textContent = partes.join(' · ')
+    linha.append(data, detalhe)
+    lista.append(linha)
+  }
+  resumoHistoricoConteudo.append(lista)
+}
+
 function jogosHtml() {
   const jogos = appState.jogos || []
   const mostrar = jogos.length > 1
@@ -452,6 +612,8 @@ function render() {
     discordWebhookEl.value = appState.discordWebhook || ''
   }
   renderResumo()
+  renderResumoDiario()
+  renderResumoHistorico()
   if (autoLivesNota) {
     if (!contasJogo.length) {
       autoLivesNota.textContent = T('Adicione uma conta para abrir as lives automaticamente.')

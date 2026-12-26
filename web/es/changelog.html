@@ -28,8 +28,8 @@
   "headline": "Versiones publicadas",
   "description": "Historial de versiones de la app, con la fecha y los cambios.",
   "inLanguage": "es",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "mainEntityOfPage": "https://pokeidlemanager.com/es/changelog",
   "author": {
     "@type": "Person",
@@ -109,9 +109,16 @@
     <main class="wrap">
       <p class="kicker">Cambios</p>
       <h1>Versiones publicadas</h1>
-      <p class="date">Última actualización: 25 de diciembre de 2026</p>
+      <p class="date">Última actualización: 26 de diciembre de 2026</p>
 
       <p>La lista empieza en la primera versión pública. Nada se anuncia antes de estar en línea.</p>
+
+      <h2>0.3.0 — 26 de diciembre de 2026</h2>
+      <ul>
+        <li>Producción detenida: con la cuenta en ejecución, si el oro/h y el XP/h quedan en cero o muy por debajo del promedio reciente durante 5 minutos, la tarjeta muestra la etiqueta "Producción detenida" y el panel y Discord avisan una vez, con los valores y el promedio. El aviso desaparece cuando la producción vuelve a la normalidad.</li>
+        <li>Resumen diario: una vez al día, el panel muestra un resumen de las últimas 24 h (caídas, vueltas, recargas, inicios de sesión, cuentas sin inicio de sesión y promedios de oro/h y XP/h) y, con webhook configurado, envía el mismo texto a Discord.</li>
+        <li>Historial de resúmenes: el panel guarda los últimos 7 resúmenes diarios solo con contadores y promedios, sin nombres de cuentas, y compara el día más nuevo con el día anterior y con el promedio de los días anteriores.</li>
+      </ul>
 
       <h2>0.2.9 — 25 de diciembre de 2026</h2>
       <ul>

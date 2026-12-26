@@ -8,7 +8,7 @@ import { baixarAtualizacao, estadoPublicoAtualizacao, instalarAtualizacao, verif
 import { MAX_LIVES, MAX_LIVES_PADRAO } from './config'
 import { adicionarConta, atualizarConta, contasVisiveis, focarConta, limparSessao, moverConta, placeViews, recarregarConta, recarregarTudo, relogarConta, removerConta } from './contas'
 import { normalizarWebhook } from './discord'
-import { contaPorId, contasDoJogo, exportarBackup, historicoRecente, importarBackup, jogoDe, livesDoJogo, nomesDasContas, normalizarLimiteMemoriaConta, normalizarLimiteMemoriaGpu, publish, salvarEstado, snapshot } from './dados'
+import { contaPorId, contasDoJogo, exportarBackup, historicoRecente, importarBackup, jogoDe, livesDoJogo, limparResumoDiario, nomesDasContas, normalizarLimiteMemoriaConta, normalizarLimiteMemoriaGpu, publish, salvarEstado, snapshot } from './dados'
 import { aplicarAbrirComWindows, aplicarManterAtivo, sairApp, setOverlay } from './janela'
 import { limparUltimo } from './resumo'
 import { aplicarCastWorld, desligarCastWorld } from './leitura'
@@ -348,6 +348,10 @@ export function registrarIpc(): void {
   ipcMain.handle('resumo:limpar', () => {
     limparUltimo(S.resumo)
     publish()
+    return snapshot()
+  })
+  ipcMain.handle('resumo-diario:limpar', () => {
+    limparResumoDiario()
     return snapshot()
   })
   ipcMain.handle('lives-maximo:set', (_event, valor: unknown) => {

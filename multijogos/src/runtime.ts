@@ -5,6 +5,7 @@ import { MAX_LIVES, MAX_LIVES_PADRAO, MEMORIA_GPU_LIMITE_PADRAO_MB } from './con
 import type { PontoHistorico } from './historico'
 import { PARCEIROS_PADRAO, type ParceiroSite } from './parceiros'
 import { criarResumo, type ResumoEstado } from './resumo'
+import { criarDiario, type DiarioEstado } from './resumoDiario'
 import type { EstadoSalvo, Rect, Runtime, TwitchRuntime } from './tipos'
 
 export interface UsoProcesso {
@@ -85,6 +86,7 @@ export const S = {
   APP_PARTNERS: [] as string[],
   parceirosSite: [...PARCEIROS_PADRAO] as ParceiroSite[],
   resumo: criarResumo() as ResumoEstado,
+  resumoDiario: criarDiario() as DiarioEstado,
   desempenho: {
     total: { cpu: 0, memoriaMb: 0 },
     gpu: { cpu: 0, memoriaMb: 0 },

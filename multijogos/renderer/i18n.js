@@ -110,6 +110,11 @@
       'The HUD has not changed for a few minutes. A game update may have broken the reader.',
       'El HUD no cambia desde hace unos minutos. Una actualización del juego puede haber roto el lector.',
     ],
+    'Produção parada': ['Production stopped', 'Producción detenida'],
+    'O ouro/h e o XP/h ficaram zerados ou muito abaixo da média recente.': [
+      'Gold/h and XP/h are zero or well below the recent average.',
+      'El oro/h y la XP/h están en cero o muy por debajo del promedio reciente.',
+    ],
     // cartao
     'Renomear conta': ['Rename account', 'Renombrar cuenta'],
     'Nome da conta': ['Account name', 'Nombre de la cuenta'],
@@ -577,6 +582,45 @@
       'Abre la app cuando Windows se inicia',
     ],
     'Abrir com o Windows': ['Open with Windows', 'Abrir con Windows'],
+    // Resumo diario
+    'Resumo diário': ['Daily summary', 'Resumen diario'],
+    'Fechar resumo diário': ['Close daily summary', 'Cerrar resumen diario'],
+    'Resumo de {0}.': ['Summary for {0}.', 'Resumen de {0}.'],
+    'Quedas: {0} · Voltas: {1} · Recargas: {2} · Logins: {3}': [
+      'Crashes: {0} · Returns: {1} · Reloads: {2} · Logins: {3}',
+      'Caídas: {0} · Vueltas: {1} · Recargas: {2} · Inicios de sesión: {3}',
+    ],
+    'Sem login agora: {0}': ['No login now: {0}', 'Sin inicio de sesión ahora: {0}'],
+    'Nenhuma conta caiu, recarregou ou ficou sem login nas últimas 24 h.': [
+      'No account crashed, reloaded or lost its login in the last 24 h.',
+      'Ninguna cuenta se cayó, recargó o quedó sin inicio de sesión en las últimas 24 h.',
+    ],
+    'sem login': ['no login', 'sin inicio de sesión'],
+    '{0} ouro/h': ['{0} gold/h', '{0} oro/h'],
+    '{0} XP/h': ['{0} XP/h', '{0} XP/h'],
+    // Histórico de resumos
+    'Histórico de resumos (7 dias)': ['Summary history (7 days)', 'Historial de resúmenes (7 días)'],
+    'Comparado ao dia anterior ({0}): {1}.': [
+      'Compared to the previous day ({0}): {1}.',
+      'Comparado con el día anterior ({0}): {1}.',
+    ],
+    'Comparado à média dos dias anteriores: {0}.': [
+      'Compared to the average of previous days: {0}.',
+      'Comparado con el promedio de los días anteriores: {0}.',
+    ],
+    'sem mudança': ['no change', 'sin cambios'],
+    'Quedas {0}': ['Crashes {0}', 'Caídas {0}'],
+    'Voltas {0}': ['Returns {0}', 'Vueltas {0}'],
+    'Recargas {0}': ['Reloads {0}', 'Recargas {0}'],
+    'Logins {0}': ['Logins {0}', 'Inicios de sesión {0}'],
+    'Sem login {0}': ['No login {0}', 'Sin inicio de sesión {0}'],
+    'quedas {0}': ['crashes {0}', 'caídas {0}'],
+    'voltas {0}': ['returns {0}', 'vueltas {0}'],
+    'recargas {0}': ['reloads {0}', 'recargas {0}'],
+    'logins {0}': ['logins {0}', 'inicios de sesión {0}'],
+    'sem login {0}': ['no login {0}', 'sin inicio de sesión {0}'],
+    'ouro/h {0}': ['gold/h {0}', 'oro/h {0}'],
+    'XP/h {0}': ['XP/h {0}', 'XP/h {0}'],
   }
 
   let idioma = 'pt'

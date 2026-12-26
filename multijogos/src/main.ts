@@ -11,7 +11,7 @@ import { fazerBackupDiario } from './backupAutomatico'
 import { atualizacaoArquivo, baixarAtualizacao, estadoPublicoAtualizacao, instalarAtualizacao, verificarAtualizacao } from './atualizador'
 import { INTERVALO_MEMORIA_GPU_MS, INTERVALO_RECURSOS_MS, INTERVALO_SAUDE_MS, isSmoke, isSmokeAtualizacao, isSmokeLeitor, isSmokeLogin } from './config'
 import { anexarConta, atualizarDesempenho, limparTokensOrfaos, salvarTokensDeTodas, verificarMemoriaContas, verificarMemoriaGpu } from './contas'
-import { carregarEstado, carregarHistorico, contaInicial, jogoDe, salvarEstado, tirarAmostra } from './dados'
+import { carregarEstado, carregarHistorico, carregarResumoDiario, contaInicial, jogoDe, salvarEstado, tirarAmostra, verificarResumoDiario } from './dados'
 import { registrarIpc } from './ipc'
 import { aplicarAbrirComWindows, aplicarManterAtivo, criarBandeja, criarJanela, mostrarJanela, pedirConsentimentoInicial, startMellowtel } from './janela'
 import { iniciarLeitura, verificarSaude } from './leitura'
@@ -303,6 +303,7 @@ if (isSmokeLeitor) {
     carregarEstado()
     limparTokensOrfaos()
     carregarHistorico()
+    carregarResumoDiario()
     const indiceJogo = process.argv.indexOf('--jogo')
     const jogoInicial = indiceJogo > -1 ? process.argv[indiceJogo + 1] : ''
     if (jogoInicial && jogoDe(jogoInicial)) S.estado.jogoSelecionado = jogoInicial
@@ -348,6 +349,9 @@ if (isSmokeLeitor) {
     // Copia de seguranca do token: a troca de pagina ja salva na hora; o timer
     // so cobre mudancas feitas pelo proprio jogo sem navegacao.
     setInterval(salvarTokensDeTodas, 60000)
+    // Resumo diario: confere a cada minuto se o dia virou e ja passou da hora.
+    verificarResumoDiario()
+    setInterval(verificarResumoDiario, 60000)
   })
 
   app.on('before-quit', () => {

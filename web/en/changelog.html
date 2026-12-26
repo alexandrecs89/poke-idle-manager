@@ -28,8 +28,8 @@
   "headline": "Published versions",
   "description": "Version history of the app, with date and changes.",
   "inLanguage": "en",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "mainEntityOfPage": "https://pokeidlemanager.com/en/changelog",
   "author": {
     "@type": "Person",
@@ -109,9 +109,16 @@
     <main class="wrap">
       <p class="kicker">Changelog</p>
       <h1>Published versions</h1>
-      <p class="date">Last update: 25 December 2026</p>
+      <p class="date">Last update: 26 December 2026</p>
 
       <p>The list starts at the first public version. Nothing is announced before it is online.</p>
+
+      <h2>0.3.0 — 26 December 2026</h2>
+      <ul>
+        <li>Stopped production: while an account is running, if gold/h and XP/h stay at zero or far below the recent average for 5 minutes, the card shows a "Production stopped" badge and the panel and Discord warn once, with the values and the average. The warning clears when production returns to normal.</li>
+        <li>Daily summary: once a day, the panel shows a summary of the last 24 h (drops, returns, reloads, logins, accounts without login and average gold/h and XP/h) and, with a webhook set, sends the same text to Discord.</li>
+        <li>Summary history: the panel keeps the last 7 daily summaries with counts and averages only, with no account names, and compares the newest day with the previous day and with the average of the previous days.</li>
+      </ul>
 
       <h2>0.2.9 — 25 December 2026</h2>
       <ul>

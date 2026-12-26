@@ -54,6 +54,13 @@ function renderCard(conta, indice, total) {
     suspeita.title = T('O HUD não muda há alguns minutos. O jogo pode ter atualizado e quebrado o leitor.')
     statusLinha.append(suspeita)
   }
+  if (conta.producaoParada) {
+    const producao = document.createElement('span')
+    producao.className = 'status-producao'
+    producao.textContent = '⚠ ' + T('Produção parada')
+    producao.title = T('O ouro/h e o XP/h ficaram zerados ou muito abaixo da média recente.')
+    statusLinha.append(producao)
+  }
   const media = mediaXp(serie)
   if (media !== null) {
     const histTexto = document.createElement('span')

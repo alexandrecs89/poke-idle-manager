@@ -300,6 +300,8 @@ async function iniciar() {
       api.setAbrirComWindows(abrirComWindowsCb.checked),
     )
   if (resumoFechar) resumoFechar.addEventListener('click', () => api.limparResumo())
+  if (resumoDiarioFechar)
+    resumoDiarioFechar.addEventListener('click', () => api.limparResumoDiario())
   if (verLivesBtn)
     verLivesBtn.addEventListener('click', () => api.setVerLives(!(appState && appState.vendoLives)))
   el('sair').addEventListener('click', () => api.sair())

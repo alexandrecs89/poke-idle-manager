@@ -995,6 +995,10 @@ input:focus-visible {
   color: var(--alerta-texto);
 }
 
+.status-producao {
+  color: var(--erro-texto);
+}
+
 .card-spark {
   width: 96px;
   height: 20px;

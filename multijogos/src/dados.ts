@@ -10,8 +10,9 @@ import { type LayoutLives } from './livesLayout'
 import { EDICAO } from './edicao'
 import type { Conta, EstadoSalvo, JanelaSalva, LayoutMode, PainelPos, Rect, TwitchRuntime } from './tipos'
 import { conflitosTwitch, contaPrincipalAuto, normalizarLiveRef, normalizarLoginTwitch, type LiveRef } from './twitch'
-import { ARQUIVO_ESTADO, ARQUIVO_HISTORICO, MEMORIA_CONTA_LIMITE_MAX_MB, MAX_CONTAS, MAX_LIVES, MAX_LIVES_PADRAO, MEMORIA_GPU_LIMITE_MAX_MB, MEMORIA_GPU_LIMITE_PADRAO_MB } from './config'
+import { ARQUIVO_ESTADO, ARQUIVO_HISTORICO, ARQUIVO_RESUMO_DIARIO, HORA_RESUMO_DIARIO, MEMORIA_CONTA_LIMITE_MAX_MB, MAX_CONTAS, MAX_LIVES, MAX_LIVES_PADRAO, MEMORIA_GPU_LIMITE_MAX_MB, MEMORIA_GPU_LIMITE_PADRAO_MB } from './config'
 import { montarMensagemDiscord, normalizarWebhook } from './discord'
+import { compararHistorico, concluirDiario, deveGerarDiario, diarioParaSalvar, lerDiario, limparUltimoDiario, registrarEventoDiario as contarEventoDiario, resumosParaPainel, textoResumoDiario, type TipoEventoDiario } from './resumoDiario'
 import { anexarConta, fecharConta, limparTokensOrfaos, placeViews } from './contas'
 import { aplicarAutoLives, fecharTodasTwitch, iniciarTimerAutoLives, lerBrutoTokens, pararTimerAutoLives, verificarLoginsWorld } from './lives'
 import { S, estadoPadrao } from './runtime'
@@ -337,6 +338,66 @@ export function tirarAmostra(): void {
   if (S.win && !S.win.isDestroyed()) S.win.webContents.send('historico:atualizado', historicoRecente())
 }
 
+// ---------- resumo diario ----------
+
+function arquivoResumoDiario(): string {
+  return path.join(app.getPath('userData'), ARQUIVO_RESUMO_DIARIO)
+}
+
+// Carrega os contadores diarios; sem arquivo, comeca a contar agora.
+// Grava de novo ja limpo, para o arquivo ficar sempre no formato certo.
+export function carregarResumoDiario(): void {
+  let bruto: unknown = null
+  try {
+    bruto = JSON.parse(fs.readFileSync(arquivoResumoDiario(), 'utf8'))
+  } catch {
+    bruto = null
+  }
+  S.resumoDiario = lerDiario(bruto, Date.now())
+  salvarResumoDiario()
+}
+
+function salvarResumoDiario(): void {
+  try {
+    fs.writeFileSync(arquivoResumoDiario(), JSON.stringify(diarioParaSalvar(S.resumoDiario), null, 2), 'utf8')
+  } catch {
+    // Sem arquivo, o resumo diario vale so nesta sessao.
+  }
+}
+
+// Conta o evento no resumo diario (vale com a janela aberta ou escondida).
+export function registrarEventoNoDiario(id: string, tipo: TipoEventoDiario): void {
+  contarEventoDiario(S.resumoDiario, id, tipo, Date.now())
+  salvarResumoDiario()
+}
+
+function contaSemLogin(conta: Conta): boolean {
+  const estado = sessaoInfoConta(conta).estado
+  return estado === 'sem-login' || estado === 'expirada'
+}
+
+// Gera o resumo diario quando o dia local virou e ja passou da hora marcada.
+export function verificarResumoDiario(): void {
+  const agora = Date.now()
+  if (!deveGerarDiario(S.resumoDiario, agora, HORA_RESUMO_DIARIO)) return
+  const contas = S.estado.contas.map((conta) => ({
+    id: conta.id,
+    nome: rotuloPublico(conta),
+    semLogin: contaSemLogin(conta),
+  }))
+  const resumo = concluirDiario(S.resumoDiario, agora, contas, S.historico)
+  salvarResumoDiario()
+  publish()
+  // Sem webhook configurado, enviarDiscord nao faz nada.
+  enviarDiscord(textoResumoDiario(resumo))
+}
+
+// Fechar o resumo no painel so apaga o texto; os contadores seguem.
+export function limparResumoDiario(): void {
+  limparUltimoDiario(S.resumoDiario)
+  publish()
+}
+
 // Tira do historico os pontos de contas que ja nao existem.
 export function limparHistoricoDeContas(): void {
   const ids = new Set(S.estado.contas.map((c) => c.id))
@@ -528,6 +589,7 @@ export function snapshot(): Record<string, unknown> {
         boosts: rt?.boosts ?? [],
         boostsVistos: Boolean(rt?.boostsEm),
         leituraSuspeita: Boolean(rt?.leituraSuspeita),
+        producaoParada: Boolean(rt?.producaoParada),
       }
     }),
     layout: S.estado.layout,
@@ -549,6 +611,9 @@ export function snapshot(): Record<string, unknown> {
     discordWebhook: S.estado.discordWebhook,
     desempenho: S.desempenho,
     resumo: S.resumo.ultimo,
+    resumoDiario: S.resumoDiario.ultimo,
+    resumoHistorico: resumosParaPainel(S.resumoDiario.historico),
+    resumoComparacao: compararHistorico(S.resumoDiario.historico),
     mainId: S.estado.mainId,
     mainWorldId: S.estado.mainWorldId,
     livesAbertas: livesDoJogo(S.estado.jogoSelecionado).length,

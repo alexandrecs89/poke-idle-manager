@@ -100,6 +100,9 @@ export interface Runtime {
   ultimaRecargaSaude: number
   // HUD sem mudar tempo demais: o leitor pode ter quebrado numa atualizacao.
   leituraSuspeita: boolean
+  // Producao (ouro/h e XP/h) zerada ou muito abaixo da media recente.
+  producaoBaixaDesde: number
+  producaoParada: boolean
   // Recuperacao automatica dos estados ruins (travada, sem conexao, login).
   recuperacoesEstado: number
   recuperacaoPausada: boolean

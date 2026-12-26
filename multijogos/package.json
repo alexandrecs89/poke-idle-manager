@@ -1,6 +1,6 @@
 {
   "name": "poke-idle-multijogos",
-  "version": "0.2.9",
+  "version": "0.3.0",
   "private": true,
   "author": "Poke Idle Manager",
   "license": "GPL-3.0-only",
@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && electron .",
-    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-boosts.js && node scripts/test-parceiros.js && node scripts/test-alertas.js && node scripts/test-recursos.js && node scripts/test-lives-layout.js && node scripts/test-leitor.js && node scripts/test-migracao.js && node scripts/test-pasta-dados.js && node scripts/test-backup-automatico.js && node scripts/test-navegacao.js && node scripts/test-atualizacao.js && node scripts/test-atualizacao-fluxo.js && node scripts/test-novidades-fluxo.js && node scripts/test-versoes.js && node scripts/test-i18n.js",
+    "test": "npm run build && node scripts/test-sessao.js && node scripts/test-boosts.js && node scripts/test-parceiros.js && node scripts/test-alertas.js && node scripts/test-recursos.js && node scripts/test-resumo-diario.js && node scripts/test-producao-parada.js && node scripts/test-lives-layout.js && node scripts/test-leitor.js && node scripts/test-migracao.js && node scripts/test-pasta-dados.js && node scripts/test-backup-automatico.js && node scripts/test-navegacao.js && node scripts/test-atualizacao.js && node scripts/test-atualizacao-fluxo.js && node scripts/test-novidades-fluxo.js && node scripts/test-versoes.js && node scripts/test-i18n.js",
     "test:login": "npm run build && node scripts/test-login.js",
     "check:versoes": "node scripts/check-versoes.js",
     "check": "npm run test && node ../scripts/check-dados.js",
