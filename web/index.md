@@ -49,21 +49,21 @@ contato@pokeidlemanager.com. Perfil do criador: https://www.twitch.tv/charles_za
 
 ## Download
 
-Versão 0.3.0 para Windows 10 e 11, 64 bits. As três edições têm instalador de 125,3 MB e versão portátil.
+Versão 0.3.1 para Windows 10 e 11, 64 bits. As três edições têm instalador de 125,3 MB e versão portátil.
 
-- Poke Idle Manager (Multi, principal — PokeIdle.io e Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.3.0.exe
-  SHA-256: `aa741e584f73e4c10bc02ef4370aa6aca08d8eaeb0cf5e3a8db17ce4dd2a7764`
-- PIW (só Poke Idle World; mantém os dados da versão antiga): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.3.0.exe
-  SHA-256: `7f1d7c0d9a69cc087b3fb49c542503000592c188efd4948291a6c3b0e77633ac`
-- PI.IO (só PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.3.0.exe
-  SHA-256: `b7eb25116493bc85346e7dcee09bd00c589e372b80f1e7694ba373bf0c8c037c`
+- Poke Idle Manager (Multi, principal — PokeIdle.io e Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe
+  SHA-256: `db9bee426f881389f1c3a4a48bc0064f1eaaec87c417f3620e5b8ef106cb1a9f`
+- PIW (só Poke Idle World; mantém os dados da versão antiga): https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Setup-0.3.1.exe
+  SHA-256: `3260ab074d0c423eedbba6e0802e0f4f671484f818efe7d83b8f3ea7969b81b9`
+- PI.IO (só PokeIdle.io): https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Setup-0.3.1.exe
+  SHA-256: `73720c4cbef93fc85a6edbe682590d57c3101d9511ddee00a040e1805fe2073b`
 - Versões portáteis (não instalam; é só abrir o .exe):
-  - Multi: https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.3.0.exe
-  - PIW: https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.3.0.exe
-  - PI.IO: https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.3.0.exe
+  - Multi: https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.3.1.exe
+  - PIW: https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.3.1.exe
+  - PI.IO: https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.3.1.exe
 - Dados dos arquivos em JSON (versão, tamanho, data e SHA-256): https://pokeidlemanager.com/downloads.json
 - O instalador instala no Windows e cria um atalho no menu Iniciar.
-- Para conferir o arquivo, use `Get-FileHash .\PokeIdleManager-Multi-Setup-0.3.0.exe -Algorithm SHA256`.
+- Para conferir o arquivo, use `Get-FileHash .\PokeIdleManager-Multi-Setup-0.3.1.exe -Algorithm SHA256`.
 
 ## Dúvidas comuns
 
