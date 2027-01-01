@@ -511,6 +511,18 @@
   overflow-wrap: anywhere;
 }
 
+/* Resumos: nome e detalhe em linhas separadas quando o detalhe nao cabe ao lado. */
+.resumo-conteudo .aviso-item {
+  flex-wrap: wrap;
+  gap: 0 7px;
+}
+
+.resumo-conteudo .aviso-hora {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Apoio via Mellowtel: switch e explicacao na barra superior. */
 .apoio-box {
   position: relative;
