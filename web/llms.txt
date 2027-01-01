@@ -57,6 +57,7 @@
 
 ## Download
 
+<!-- downloads:inicio -->
 Versão 0.3.1 para Windows 10 e 11, 64 bits.
 
 - Poke Idle Manager (Multi, principal — PokeIdle.io e Poke Idle World): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe
@@ -68,6 +69,7 @@ Versão 0.3.1 para Windows 10 e 11, 64 bits.
 - Versiones portatiles (no instalan; solo abren el .exe): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.3.1.exe , https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.3.1.exe , https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.3.1.exe
 - Versões portáteis (não instalam; é só abrir o .exe): https://pokeidlemanager.com/downloads/PokeIdleManager-Multi-Portable-0.3.1.exe , https://pokeidlemanager.com/downloads/PokeIdleManager-PIW-Portable-0.3.1.exe , https://pokeidlemanager.com/downloads/PokeIdleManager-PIO-Portable-0.3.1.exe
 - Dados dos arquivos em JSON (versão, tamanho, data e SHA-256): https://pokeidlemanager.com/downloads.json
+<!-- downloads:fim -->
 
 ## Para agentes de IA
 

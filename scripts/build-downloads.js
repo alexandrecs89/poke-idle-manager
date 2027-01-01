@@ -140,6 +140,11 @@ async function main() {
   console.log('OK   downloads.json (' + itens.length + ' arquivo(s), versão ' + versao + ')')
   console.log('OK   latest-principal.json, latest.json e latest-pio.json com sha256')
   for (const item of itens) console.log('     ' + item.edicao + ': ' + item.nome + ' — ' + item.megabytes + ' MB')
+
+  // O trecho de download do site (index.html, index.md, llms.txt e mcp-dados.json)
+  // sai do downloads.json que acabou de ser gravado.
+  const { atualizar } = require('./atualizar-downloads.js')
+  for (const linha of atualizar({ webDir })) console.log(linha)
 }
 
 main().catch((erro) => {
