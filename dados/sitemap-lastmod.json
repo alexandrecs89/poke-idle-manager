@@ -1,0 +1,188 @@
+{
+  "arquivos": {
+    "index.html": {
+      "hash": "0b0cf85de79047cf5f46989066e4d150fa6e02b06245d88da152a2648a5ac6e6",
+      "data": "2027-01-02"
+    },
+    "guias.html": {
+      "hash": "9427dc95d1529c7e17424134210b57be6f6138734435f9a922b7ca6c883f67a6",
+      "data": "2027-01-02"
+    },
+    "requisitos.html": {
+      "hash": "2ff12f9a11288cfd8819f540020ebb01160d96874596536c05a13802461f355f",
+      "data": "2027-01-02"
+    },
+    "comparacao.html": {
+      "hash": "5cbcd7dd6054ee42f0e19f75e464b2b00ac992115fde85bd72ae1d769e34cbb9",
+      "data": "2027-01-02"
+    },
+    "changelog.html": {
+      "hash": "67d8ff184c4e639d01d7e1e0f76867ac7c9d16ac41b135b36804f37f3703f0e7",
+      "data": "2027-01-02"
+    },
+    "autor.html": {
+      "hash": "8a7edbd5b5b7fda52477113fbe255760867e989915f2aa392ab56fda89ce0e21",
+      "data": "2027-01-02"
+    },
+    "o-que-o-app-le.html": {
+      "hash": "98c6b5a5bc37101f088c5d40f053ecfe5231327cfdc969bef0b226adb555e89c",
+      "data": "2027-01-02"
+    },
+    "guia-4-contas.html": {
+      "hash": "29b05142b747fd24bcffd4215a067cbb158b90743b24a856a358b638ba4257a4",
+      "data": "2027-01-02"
+    },
+    "guia-xp.html": {
+      "hash": "e73542fe09d39feab4cdec6db8659956e746654ed27c1c0755c3666f7a748ead",
+      "data": "2027-01-02"
+    },
+    "guia-bonus-live.html": {
+      "hash": "296061688f9005bf86f35f376fa24604f158bf571b5b65d0c1ce56a2639d4223",
+      "data": "2027-01-02"
+    },
+    "guia-instalacao.html": {
+      "hash": "57ab1a717a4a272ca08bedb9f65318e0c93e8c15660bd8e0c0d3e3f443a992d4",
+      "data": "2027-01-02"
+    },
+    "guia-seguranca.html": {
+      "hash": "a47309d66608f8d6f6ed45ea623c7151fa98a336341756aaaac68ac8eb7d4512",
+      "data": "2027-01-02"
+    },
+    "primeiro-acesso.html": {
+      "hash": "60e60b2c8331d9354d55846e81ee6f9ae21c335a523ca1328437e328c318f82c",
+      "data": "2027-01-02"
+    },
+    "perguntas.html": {
+      "hash": "ded0e943475ea27bcf0937ead9b7d3fe9e022d90f3c3a3c08dd2c522292df3ad",
+      "data": "2027-01-02"
+    },
+    "conferir.html": {
+      "hash": "100092c06c1d4b15d29f3855db747f5ab692ffae3e6b058e051a53b5dea6d7bb",
+      "data": "2027-01-02"
+    },
+    "sobre.html": {
+      "hash": "413375b57817fd14819669874919375b1f259dbfd6a23db32dd4ddc598898d41",
+      "data": "2027-01-01"
+    },
+    "contato.html": {
+      "hash": "ca157b165a88accaf9fac48899e9761eecc2d045ad20cd4437318ec2ac86a15e",
+      "data": "2027-01-01"
+    },
+    "termos.html": {
+      "hash": "881f4854cb993d1aeb1a1d28d3caac46374d1585408d793dd2a27da01a0b646e",
+      "data": "2027-01-01"
+    },
+    "privacidade.html": {
+      "hash": "e505dc24a2d43edd098112b573cf98f47514bc2e437ab94ab83269a9d9318f1b",
+      "data": "2027-01-02"
+    },
+    "en/index.html": {
+      "hash": "ba030bff8c281694eeb7db402e728c7033b0ed2aa4106aad1687660e3503fddb",
+      "data": "2027-01-02"
+    },
+    "en/guias.html": {
+      "hash": "555b9c4ea681a4bcab55bd40e9421b754bf90b311b460b83bf6fac7c3b257d9b",
+      "data": "2027-01-02"
+    },
+    "en/requisitos.html": {
+      "hash": "4ed483f29ce79d8ae5df0ab2563ebd2e6821b884d40bcf31103328d8f73d1fd0",
+      "data": "2027-01-02"
+    },
+    "en/comparacao.html": {
+      "hash": "6a28749b0d264ef9fc8c28d18fc580bfbbef3428aacccb8fc6f7fe68188d63bf",
+      "data": "2027-01-02"
+    },
+    "en/changelog.html": {
+      "hash": "97c8c63bd9d633ead87c105c6689b1e9198ed27b7e5b5f3e74a23a0da1d74b54",
+      "data": "2027-01-02"
+    },
+    "en/guia-instalacao.html": {
+      "hash": "bbe3d1131824f7e59ed97f16c48e3c8c409ea1385143f422c1c79da7102108a9",
+      "data": "2027-01-02"
+    },
+    "en/guia-seguranca.html": {
+      "hash": "de9038097e402c8a758bd78b8b38ba2dd476f9cb717f371015ff339b7e6122f6",
+      "data": "2027-01-02"
+    },
+    "en/guia-4-contas.html": {
+      "hash": "7182b9452e79f15d24d306999d69ce3d7ed68f3adc73d8d9865b825b71c11f45",
+      "data": "2027-01-02"
+    },
+    "en/guia-xp.html": {
+      "hash": "4acbe67ab74a4877ed948bbced09dcfb269cbb2d44f05a54b7210ae4a20d7f46",
+      "data": "2027-01-02"
+    },
+    "en/guia-bonus-live.html": {
+      "hash": "10020563f0df6faa1308be495ff40bfa730b1e08555807c768041a4bcdfc7c3e",
+      "data": "2027-01-02"
+    },
+    "en/primeiro-acesso.html": {
+      "hash": "7f83503a73ba6220e3c2daad9502de27c8fd07623ae4216b15aa84b1016dba2c",
+      "data": "2027-01-02"
+    },
+    "en/perguntas.html": {
+      "hash": "f3fa147eebc32ec9f49b0ef643c4765b65d7dd9b2c55fc18626e4469c9ebb8b7",
+      "data": "2027-01-02"
+    },
+    "en/conferir.html": {
+      "hash": "98eaf2a4f1d6d4cde02a55b87eba3bdb675a0f31a4227b972a3dc29b5580fa6f",
+      "data": "2027-01-02"
+    },
+    "es/index.html": {
+      "hash": "e04cdf4ea3dd606a7dd7430e295f05d52bab3de0ed4b0cdc7f783875f430a3d1",
+      "data": "2027-01-02"
+    },
+    "es/guias.html": {
+      "hash": "abe05d67540bc6b7d77ba11bf4036ae438537b795bb6dce98e8098f8991d6328",
+      "data": "2027-01-02"
+    },
+    "es/requisitos.html": {
+      "hash": "5661807599ce3de0e04f1ac924743e3b9c8cc03ef1354ed95e23cb6ae0c2c60b",
+      "data": "2027-01-02"
+    },
+    "es/comparacion.html": {
+      "hash": "1e0bb8c98b970246c17a9812473bc30c82e0e9d530f576c689712e8e585e1801",
+      "data": "2027-01-02"
+    },
+    "es/changelog.html": {
+      "hash": "19fc5c59a91f043295a556004d651849cb8e60e7d55f391cb6abe7d0ebe56919",
+      "data": "2027-01-02"
+    },
+    "es/guia-instalacion.html": {
+      "hash": "aee3bbeb7de0291b879bea853789416882b9c74ace2566cae5b65d4bd969217c",
+      "data": "2027-01-02"
+    },
+    "es/guia-seguridad.html": {
+      "hash": "fcbb81e58af213eb383a642e24d220e5d66c1f85478d4f81ac9702eb3524b7b8",
+      "data": "2027-01-02"
+    },
+    "es/guia-cuatro-cuentas.html": {
+      "hash": "343d1e803e19627f653a9bb71a8226efa49ed9df48dac00a11991993490a4f4e",
+      "data": "2027-01-02"
+    },
+    "es/guia-xp.html": {
+      "hash": "8569cee3848a37da198fed24fc53341c2022e8c0cf196c962d09c311453c5b90",
+      "data": "2027-01-02"
+    },
+    "es/guia-bono-directo.html": {
+      "hash": "944c36261874d0299ecf6af8cdf7e8f83b6267128d4b316f942f4ec7437928de",
+      "data": "2027-01-02"
+    },
+    "es/primer-acceso.html": {
+      "hash": "8143d541ead2f986d0760648e38fa7eb7d68166fba6b93435147a6dfff9b0eb8",
+      "data": "2027-01-02"
+    },
+    "es/preguntas.html": {
+      "hash": "4fe79199cb0ca6aa2024a49b18de813176d64475b0cdb0e30bf7c51cd8c9cad5",
+      "data": "2027-01-02"
+    },
+    "es/verificar.html": {
+      "hash": "361a6baecd4371d23e17ba0c44e2c8db39792c8b6f6e83c7c892136812a2877d",
+      "data": "2027-01-02"
+    },
+    "programa-streamers.html": {
+      "hash": "8643f75fde8b952f778902d68826c44f89d9ba5eb8b4123513472908fc81d36e",
+      "data": "2027-01-02"
+    }
+  }
+}

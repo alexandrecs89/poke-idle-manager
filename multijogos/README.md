@@ -1,5 +1,7 @@
 # Idle Multi
 
+Versao atual: 0.3.1.
+
 Aplicativo Electron para acompanhar varias contas de jogos idle em uma janela so.
 
 ## Jogos

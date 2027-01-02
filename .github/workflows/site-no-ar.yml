@@ -1,0 +1,27 @@
+name: Conferir site no ar
+
+on:
+  schedule:
+    # Todos os dias as 06:00 UTC (03:00 em Brasilia).
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Conferir paginas, downloads e atalhos no ar
+        env:
+          CHECK_WEB_URL: https://pokeidlemanager.com
+        run: node scripts/check-web.js
+      - name: Conferir o site pronto para agentes
+        run: node scripts/check-agent-ready.js https://pokeidlemanager.com
+      - name: Conferir links internos, parceiros e streamers
+        run: node scripts/checar-links.js --site

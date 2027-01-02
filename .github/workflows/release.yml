@@ -11,6 +11,10 @@ on:
         description: 'Avisar o IndexNow depois da release'
         type: boolean
         default: true
+      rascunho:
+        description: 'Criar a release como rascunho (nao publicar)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -35,13 +39,16 @@ jobs:
       - name: Criar release no GitHub
         env:
           GH_TOKEN: ${{ github.token }}
+          RASCUNHO: ${{ inputs.rascunho }}
         run: |
           VERSAO=$(cat release-publico/VERSAO.txt | tr -d '\r\n')
           if gh release view "v$VERSAO" >/dev/null 2>&1; then
             echo "A release v$VERSAO ja existe. Nada foi criado."
             exit 1
           fi
-          gh release create "v$VERSAO" release-publico/*.exe release-publico/SHA256SUMS.txt release-publico/NOTAS-DA-VERSAO.md --title "$VERSAO" --notes-file release-publico/NOTAS-DA-VERSAO.md
+          EXTRA=""
+          if [ "$RASCUNHO" = "true" ]; then EXTRA="--draft"; fi
+          gh release create "v$VERSAO" release-publico/*.exe release-publico/SHA256SUMS.txt release-publico/NOTAS-DA-VERSAO.md --title "$VERSAO" --notes-file release-publico/NOTAS-DA-VERSAO.md $EXTRA
       - name: Avisar o IndexNow
-        if: ${{ inputs.indexnow }}
+        if: ${{ inputs.indexnow && !inputs.rascunho }}
         run: node scripts/indexnow.js

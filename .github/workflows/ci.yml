@@ -18,15 +18,22 @@ jobs:
           node-version: 22
       - name: Sintaxe dos scripts de publicacao
         run: |
-          for f in scripts/publicar.js scripts/deploy-web.js scripts/site-dados.js scripts/release-online.js scripts/atualizar-downloads.js scripts/novidades.js; do
-            node --check "$f"
+          for f in scripts/publicar.js scripts/deploy-web.js scripts/site-dados.js scripts/release-online.js scripts/atualizar-downloads.js scripts/novidades.js scripts/indexnow.js scripts/checar-links.js scripts/check-docs.js; do
+            if [ -f "$f" ]; then node --check "$f"; fi
           done
       - name: Lista de parceiros
         run: node scripts/check-dados.js
       - name: Versoes e hashes do site
         run: node multijogos/scripts/check-versoes.js
+      - name: Documentacao igual ao produto
+        run: node scripts/check-docs.js
       - name: Nada de segredo no repositorio
-        run: node scripts/check-publicacao.js
+        run: |
+          if [ -f scripts/check-publicacao.js ]; then
+            node scripts/check-publicacao.js
+          else
+            echo "scripts/check-publicacao.js fica so no computador; nada a conferir aqui."
+          fi
 
   check-web:
     runs-on: ubuntu-latest

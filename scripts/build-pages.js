@@ -17,10 +17,21 @@
 // Depois de rodar: node scripts/serve-web.js
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const webDir = path.resolve(__dirname, '..', 'web');
 const SITE = 'https://pokeidlemanager.com';
 const { blocoNovidades } = require('./novidades');
+const CHANGELOG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dados', 'changelog.json'), 'utf8'));
+function blocoChangelog(idioma) {
+  return (CHANGELOG[idioma] || [])
+    .map((entrada) => {
+      const intro = entrada.intro ? `      <p>${entrada.intro}</p>\n` : '';
+      const itens = (entrada.itens || []).map((item) => `        <li>${item}</li>`).join('\n');
+      return `      <h2>${entrada.versao} — ${entrada.data}</h2>\n${intro}      <ul>\n${itens}\n      </ul>`;
+    })
+    .join('\n\n');
+}
 
 // Tamanho e SHA-256 dos instaladores vem do downloads.json, para o site nunca
 // mostrar os dados de outra versao.
@@ -494,189 +505,7 @@ PAGINAS.push({
   corpo: `
       <p>Esta lista começa na primeira versão pública. Nada é anunciado antes de estar no ar.</p>
 
-      <h2>0.3.1 — 1 de janeiro de 2027</h2>
-      <ul>
-        <li>Resumo diário: o nome da conta fica em uma linha e o detalhe (quedas, voltas, recargas, logins e médias) vai para a linha de baixo quando não cabe ao lado. Antes o nome era espremido letra por letra e o texto passava da largura do painel. O mesmo ajuste vale para o histórico de resumos e para o resumo "Enquanto você estava fora".</li>
-      </ul>
-
-      <h2>0.3.0 — 26 de dezembro de 2026</h2>
-      <ul>
-        <li>Produção parada: com a conta rodando, se o ouro/h e o XP/h ficarem zerados ou muito abaixo da média recente por 5 minutos, o cartão mostra o selo "Produção parada" e o painel e o Discord avisam uma vez, com os valores e a média. O aviso some quando a produção volta ao normal.</li>
-        <li>Resumo diário: uma vez por dia, o painel mostra um resumo das últimas 24 h (quedas, voltas, recargas, logins, contas sem login e médias de ouro/h e XP/h) e, com webhook configurado, envia o mesmo texto ao Discord.</li>
-        <li>Histórico de resumos: o painel guarda os últimos 7 resumos diários só com contadores e médias, sem nomes de contas, e compara o dia mais novo com o dia anterior e com a média dos dias anteriores.</li>
-      </ul>
-
-      <h2>0.2.9 — 25 de dezembro de 2026</h2>
-      <ul>
-        <li>Poke Idle World: ajuste interno no login com Google. O app só acompanha a janela do login Google nas contas do World, e ela continua presa ao domínio de login do Google e ao jogo. O uso do app não muda.</li>
-      </ul>
-
-      <h2>0.2.8 — 25 de dezembro de 2026</h2>
-      <ul>
-        <li>Poke Idle World: o botão "Entrar com Google" volta a funcionar. O app agora permite o popup do Google Identity Services, preso só ao domínio de login do Google, e abre a janela do jogo sem o Electron no user agent.</li>
-      </ul>
-
-      <h2>0.2.7 — 25 de dezembro de 2026</h2>
-      <ul>
-        <li>Poke Idle World: contas com a sessão salva vencida não ficam mais presas na mensagem "Sessão inválida ou expirada." O app descarta a cópia vencida e abre o login do jogo.</li>
-        <li>Poke Idle World: quando o jogo recusa a sessão salva, o app limpa os tokens da página e recarrega o jogo para mostrar o login.</li>
-      </ul>
-
-      <h2>0.2.6 — 23 de dezembro de 2026</h2>
-      <ul>
-        <li>Consentimento do Mellowtel: o pedido de consentimento e o identificador agora ficam na pasta de dados de cada edição. Antes ficavam na pasta antiga compartilhada por Multi, PIW e PI.IO.</li>
-        <li>Ícone próprio de volta na janela, na barra de tarefas e na bandeja do app instalado. Antes o programa instalado aparecia com o ícone padrão do Electron.</li>
-        <li>Cada instalação recebe um ID aleatório anônimo, guardado só no computador do usuário. Ele junta as contagens diárias da mesma instalação para o painel do site mostrar usuários únicos e dias de uso, sem nome, e-mail, IP ou conta do jogo.</li>
-        <li>Cartões do Pokeidle.io: cada conta tem o seu próprio vínculo e login na Twitch, porque o bônus do jogo é por conta. Contas sem vínculo mostram só uma linha compacta com o botão "Entrar na Twitch".</li>
-        <li>Painel de avisos: os avisos mais recentes ficam no topo e os antigos descem quando chega um novo.</li>
-        <li>Barra superior: um banner "Entre no nosso Discord" fica à esquerda, com o mesmo tamanho da área do apoio, e abre o Discord do projeto.</li>
-      </ul>
-
-      <h2>0.2.5 — 23 de dezembro de 2026</h2>
-      <ul>
-        <li>Diálogos nativos do Mellowtel: o título agora mostra o nome do app, não o nome interno.</li>
-        <li>A versão atual aparece na barra de título da janela, ao lado do nome do app.</li>
-      </ul>
-
-      <h2>0.2.4 — 23 de dezembro de 2026</h2>
-      <ul>
-        <li>Barra lateral reorganizada: o seletor de jogos vem primeiro, logo abaixo ficam as contas e depois as demais opções.</li>
-      </ul>
-
-      <h2>0.2.3 — 22 de dezembro de 2026</h2>
-      <ul>
-        <li>Primeira abertura: o app mostra o pedido de consentimento do Mellowtel antes de ligar o apoio. Nada é compartilhado sem aceitar, e o SDK só inicia depois do aceite.</li>
-        <li>Seção "Apoio" no painel: switch do apoio, explicação do Mellowtel, links para Termos e Privacidade e o botão "Gerenciar consentimento" para ligar ou desligar o compartilhamento quando quiser.</li>
-      </ul>
-
-      <h2>0.2.2 — 20 de dezembro de 2026</h2>
-      <ul>
-        <li>Contas do Poke Idle World abrem direto no jogo: o endereço do World voltou para /play?ref=QS84C9H.</li>
-      </ul>
-
-      <h2>0.2.1 — 20 de dezembro de 2026</h2>
-      <ul>
-        <li>Menos uso de CPU: leitura do HUD a cada 4 s, leitores mais leves e cartões que só redesenham quando os dados mudam.</li>
-        <li>Verificação de saúde: tela travada ou parada recarrega sozinha, com espera crescente e limite de recargas por conta.</li>
-        <li>Versões portáteis 0.2.1 das três edições publicadas junto com os instaladores.</li>
-      </ul>
-
-      <h2>0.2.0 — 19 de dezembro de 2026</h2>
-      <ul>
-        <li>Três edições: Poke Idle Manager (Multi), para PokeIdle.io e Poke Idle World; PIW, só para Poke Idle World; e PI.IO, só para PokeIdle.io.</li>
-        <li>Atualização automática em segundo plano, com download e botão "Reiniciar e atualizar".</li>
-        <li>PIW mantém as contas e sessões da versão antiga.</li>
-        <li>Até 4 contas por jogo, seis temas, histórico de 24 h com exportação CSV e backup das configurações.</li>
-      </ul>
-
-      <h2>0.1.13 — 17 de dezembro de 2026</h2>
-      <ul>
-        <li>Popup do "Saiba mais" corrigido: o texto aparece inteiro em todos os temas.</li>
-        <li>O botão do apoio volta ao estado normal ao fechar o popup por link, redimensionar, minimizar ou perder o foco.</li>
-        <li>Esc dentro do popup também fecha a caixa.</li>
-      </ul>
-
-      <h2>0.1.12 — 17 de dezembro de 2026</h2>
-      <ul>
-        <li>Topo em duas linhas, com o painel "Mais opções" para alertas, aparência, dados e ajuda.</li>
-        <li>Sem a barra de menu do sistema. As ações ficam na própria interface e no botão Sair.</li>
-        <li>O aviso do "Saiba mais" aparece sobre as contas, sem escondê-las.</li>
-        <li>Topo corrigido nos temas Pokémon e Windows XP.</li>
-        <li>Contador de lives correto e lives abrindo mais rápido.</li>
-        <li>O app abre uma vez só, volta da bandeja e mostra o ícone da bandeja.</li>
-        <li>Mapas com sufixo, como ancient_pupitar, mostram o Pokémon certo.</li>
-      </ul>
-
-      <h2>0.1.11 — 16 de dezembro de 2026</h2>
-      <ul>
-        <li>Electron atualizado para a versão 45.7.0, com correções de segurança e estabilidade.</li>
-        <li>Envio de e-mails do site mais confiável, como recuperação de senha e relatos.</li>
-        <li>O instalador não leva mais configurações internas do site.</li>
-      </ul>
-
-      <h2>0.1.10 — 15 de dezembro de 2026</h2>
-      <ul>
-        <li>Conta da plataforma opcional: cadastro, login, sair e apagar a conta no app.</li>
-        <li>Quatro skins liberadas com a conta logada: Windows 95/98, Windows XP, Pokémon e Game Boy Color.</li>
-        <li>Relatos de problemas enviados pelo próprio app.</li>
-        <li>Limite de envios por tempo e aviso mais claro sobre o e-mail da conta da plataforma.</li>
-      </ul>
-
-      <h2>0.1.9 — 15 de dezembro de 2026</h2>
-      <ul>
-        <li>O app baixa o instalador da versão nova e abre a instalação com um clique.</li>
-        <li>Histórico de 30 dias por conta, com botão para exportar em CSV.</li>
-        <li>O cartão mostra o nível do personagem e o nível do Pokémon ativo, com a imagem da espécie base.</li>
-        <li>Sessão, auto bônus, reconexão e mosaico de lives mais estáveis.</li>
-        <li>Registro de erro no computador e importação de backup mais segura.</li>
-      </ul>
-
-      <h2>0.1.8 — 15 de dezembro de 2026</h2>
-      <ul>
-        <li>O app mostra cada anúncio só nos países marcados no painel do site. Quem está fora não vê o anúncio.</li>
-        <li>Os textos de parceria do app seguem o padrão do site.</li>
-      </ul>
-
-      <h2>0.1.7 — 15 de dezembro de 2026</h2>
-      <ul>
-        <li>Botão de apoio no topo do app: liga e desliga o apoio via Mellowtel. O "Saiba mais" explica como funciona.</li>
-        <li>O painel do site grava os parceiros e streamers de novo.</li>
-        <li>GIF e imagem do painel no site com nomes genéricos de conta.</li>
-      </ul>
-
-      <h2>0.1.6 — 15 de dezembro de 2026</h2>
-      <ul>
-        <li>O app fala inglês: há um botão de idioma no cabeçalho. A escolha fica salva.</li>
-        <li>Botão para relatar um problema por e-mail, com a versão e o sistema já escritos.</li>
-        <li>Atalhos de teclado: 1 a 4 abrem a conta; G, D e U trocam o layout.</li>
-      </ul>
-
-      <h2>0.1.5 — 15 de dezembro de 2026</h2>
-      <ul>
-        <li>O app avisa quando existe versão nova, com um botão que abre o download.</li>
-        <li>O aviso é conferido uma vez por dia e pode ser dispensado até a próxima versão.</li>
-        <li>Gráfico de 24 h de XP em cada cartão de conta.</li>
-        <li>O parceiro do topo troca a cada 1 minuto, não a cada leitura do estado.</li>
-      </ul>
-
-      <h2>0.1.4 — 14 de dezembro de 2026</h2>
-      <ul>
-        <li>O app lê parceiros e streamers parceiros do site. A lista muda pelo painel, sem atualizar o app.</li>
-        <li>Campo de poções e bolas legível no tema claro.</li>
-        <li>Caixas de marcar e passe de mouse seguem o tema.</li>
-      </ul>
-
-      <h2>0.1.3 — 14 de dezembro de 2026</h2>
-      <ul>
-        <li>O app ganhou o mesmo desenho do site: papel, tinta e duas cores de destaque.</li>
-        <li>Tema claro e tema escuro no app e no site. A escolha fica salva.</li>
-        <li>Capturas novas do painel, no tema claro.</li>
-      </ul>
-
-      <h2>0.1.2 — 14 de dezembro de 2026</h2>
-      <ul>
-        <li>Ícone novo do projeto, no app, no instalador e no site.</li>
-        <li>Site com visual novo: papel, tinta e duas cores de destaque.</li>
-        <li>Capturas reais do painel e um GIF curto mostrando as contas.</li>
-      </ul>
-
-      <h2>0.1.1 — 14 de dezembro de 2026</h2>
-      <ul>
-        <li>O app avisa quando existe versão nova. O aviso aparece no próprio app e leva para a página de download.</li>
-        <li>O aviso lê o arquivo <a href="/latest.json">latest.json</a> do site.</li>
-      </ul>
-
-      <h2>0.1.0 — 14 de dezembro de 2026</h2>
-      <p>Primeira versão pública, para Windows 10 e 11 de 64 bits.</p>
-      <ul>
-        <li>Até 4 contas do Poke Idle World em uma janela.</li>
-        <li>XP por hora, ouro por hora, saldo e histórico de 24 h por conta.</li>
-        <li>Visualização em grade, destaque ou conta única.</li>
-        <li>Bônus de live e de cast por conta.</li>
-        <li>Aviso de item acabando e aviso de queda de conta.</li>
-        <li>Leitura só: o app não clica e não envia ação para o jogo.</li>
-        <li>Instalador e versão portátil, com SHA-256 publicado.</li>
-      </ul>
+${blocoChangelog('pt')}
 
       <h2>Como conferir a versão</h2>
       <p>
@@ -2018,189 +1847,7 @@ PAGINAS_EN.push({
   corpo: `
       <p>The list starts at the first public version. Nothing is announced before it is online.</p>
 
-      <h2>0.3.1 — 1 January 2027</h2>
-      <ul>
-        <li>Daily summary: the account name stays on one line, and the details (drops, returns, reloads, logins and averages) move to the next line when they do not fit beside it. Before, the name was squeezed letter by letter and the text went past the panel width. The same fix applies to the summary history and to the "While you were away" summary.</li>
-      </ul>
-
-      <h2>0.3.0 — 26 December 2026</h2>
-      <ul>
-        <li>Stopped production: while an account is running, if gold/h and XP/h stay at zero or far below the recent average for 5 minutes, the card shows a "Production stopped" badge and the panel and Discord warn once, with the values and the average. The warning clears when production returns to normal.</li>
-        <li>Daily summary: once a day, the panel shows a summary of the last 24 h (drops, returns, reloads, logins, accounts without login and average gold/h and XP/h) and, with a webhook set, sends the same text to Discord.</li>
-        <li>Summary history: the panel keeps the last 7 daily summaries with counts and averages only, with no account names, and compares the newest day with the previous day and with the average of the previous days.</li>
-      </ul>
-
-      <h2>0.2.9 — 25 December 2026</h2>
-      <ul>
-        <li>Poke Idle World: internal change to the Google login. The app now watches the Google login window only on World accounts, and the window stays limited to the Google login domain and the game. How you use the app does not change.</li>
-      </ul>
-
-      <h2>0.2.8 — 25 December 2026</h2>
-      <ul>
-        <li>Poke Idle World: the "Sign in with Google" button works again. The app now allows the Google Identity Services popup, limited to the Google login domain, and opens the game window without Electron in the user agent.</li>
-      </ul>
-
-      <h2>0.2.7 — 25 December 2026</h2>
-      <ul>
-        <li>Poke Idle World: accounts with an expired saved session no longer get stuck on the "Invalid or expired session" message. The app drops the expired copy and opens the game login.</li>
-        <li>Poke Idle World: when the game rejects the saved session, the app clears the page tokens and reloads the game to show the login.</li>
-      </ul>
-
-      <h2>0.2.6 — 23 December 2026</h2>
-      <ul>
-        <li>Mellowtel consent: the consent prompt and the identifier now stay in each edition's data folder. Before, they stayed in the old folder shared by Multi, PIW and PI.IO.</li>
-        <li>Own icon is back in the window, taskbar and tray of the installed app. Before, the installed program showed the default Electron icon.</li>
-        <li>Each installation gets a random anonymous ID, stored only on the user's computer. It joins the daily counts of the same installation so the site panel can show unique users and days of use, with no name, email, IP or game account.</li>
-        <li>Pokeidle.io cards: each account has its own Twitch link and login, because the game bonus is per account. Accounts with no link show only a compact line with the "Log in to Twitch" button.</li>
-        <li>Notices panel: the newest notices stay at the top and older ones move down when a new notice arrives.</li>
-        <li>Top bar: a "Join our Discord" banner sits on the left, with the same size as the support area, and opens the project Discord.</li>
-      </ul>
-
-      <h2>0.2.5 — 23 December 2026</h2>
-      <ul>
-        <li>Mellowtel native dialogs: the title now shows the app name, not the internal name.</li>
-        <li>The current version is shown in the window title bar, next to the app name.</li>
-      </ul>
-
-      <h2>0.2.4 — 23 December 2026</h2>
-      <ul>
-        <li>Sidebar reorganized: the game selector comes first, then the accounts, then the other options.</li>
-      </ul>
-
-      <h2>0.2.3 — 22 December 2026</h2>
-      <ul>
-        <li>First launch: the app shows the Mellowtel consent prompt before turning support on. Nothing is shared unless the user accepts, and the SDK starts only after the choice.</li>
-        <li>Support section in the panel: support switch, explanation of Mellowtel, links to Terms and Privacy, and the Manage consent button to turn sharing on or off at any time.</li>
-      </ul>
-
-      <h2>0.2.2 — 20 December 2026</h2>
-      <ul>
-        <li>Poke Idle World accounts open straight in the game: the World address is back to /play?ref=QS84C9H.</li>
-      </ul>
-
-      <h2>0.2.1 — 20 December 2026</h2>
-      <ul>
-        <li>Lower CPU use: HUD read every 4 s, lighter readers and cards that redraw only when data changes.</li>
-        <li>Health check: a frozen or stalled screen reloads by itself, with a growing wait and a reload limit per account.</li>
-        <li>Portable 0.2.1 builds of the three editions published along with the installers.</li>
-      </ul>
-
-      <h2>0.2.0 — 19 December 2026</h2>
-      <ul>
-        <li>Three editions: Poke Idle Manager (Multi), for PokeIdle.io and Poke Idle World; PIW, for Poke Idle World only; and PI.IO, for PokeIdle.io only.</li>
-        <li>Background automatic update, with download and a "Restart and update" button.</li>
-        <li>PIW keeps the accounts and sessions of the old version.</li>
-        <li>Up to 4 accounts per game, six themes, 24 h history with CSV export and settings backup.</li>
-      </ul>
-
-      <h2>0.1.13 — 17 December 2026</h2>
-      <ul>
-        <li>Support popup fixed: the text shows in full in all themes.</li>
-        <li>The support button resets when the popup closes by link, resize, minimize or focus loss.</li>
-        <li>Esc inside the popup also closes it.</li>
-      </ul>
-
-      <h2>0.1.12 — 17 December 2026</h2>
-      <ul>
-        <li>Two-row top bar, with the "More options" panel for alerts, look, data and help.</li>
-        <li>No system menu bar. The actions are in the app and in the Quit button.</li>
-        <li>The "Learn more" notice shows over the accounts without hiding them.</li>
-        <li>Top bar fixed in the Pokémon and Windows XP themes.</li>
-        <li>Correct live counter and faster live loading.</li>
-        <li>The app opens only once, comes back from the tray and shows the tray icon.</li>
-        <li>Maps with a suffix, such as ancient_pupitar, show the right Pokémon.</li>
-      </ul>
-
-      <h2>0.1.11 — 16 December 2026</h2>
-      <ul>
-        <li>Electron updated to version 45.7.0, with security and stability fixes.</li>
-        <li>More reliable site e-mail delivery, such as password recovery and problem reports.</li>
-        <li>The installer no longer carries internal site settings.</li>
-      </ul>
-
-      <h2>0.1.10 — 15 December 2026</h2>
-      <ul>
-        <li>Optional platform account: sign up, log in, log out and delete the account in the app.</li>
-        <li>Four skins unlocked with a logged-in account: Windows 95/98, Windows XP, Pokémon and Game Boy Color.</li>
-        <li>Problem reports sent from the app itself.</li>
-        <li>Time limits on sends and a clearer notice about the platform account e-mail.</li>
-      </ul>
-
-      <h2>0.1.9 — 15 December 2026</h2>
-      <ul>
-        <li>The app downloads the new installer and opens it with one click.</li>
-        <li>30-day history per account, with a button to export it as CSV.</li>
-        <li>The card shows the character level and the active Pokémon level, with the base species image.</li>
-        <li>Session, auto bonus, reconnect and live mosaic are more stable.</li>
-        <li>Error log on the computer and safer backup import.</li>
-      </ul>
-
-      <h2>0.1.8 — 15 December 2026</h2>
-      <ul>
-        <li>The app shows each ad only in the countries marked in the site panel. Users outside those countries do not see the ad.</li>
-        <li>Partner texts in the app follow the site pattern.</li>
-      </ul>
-
-      <h2>0.1.7 — 15 December 2026</h2>
-      <ul>
-        <li>Support button at the top of the app: turns the Mellowtel support on and off. "Learn more" explains how it works.</li>
-        <li>The site panel saves partners and streamers again.</li>
-        <li>GIF and panel picture on the site with generic account names.</li>
-      </ul>
-
-      <h2>0.1.6 — 15 December 2026</h2>
-      <ul>
-        <li>The app speaks English: there is a language button in the header. The choice is saved.</li>
-        <li>Button to report a problem by e-mail, with the version and the system already written.</li>
-        <li>Keyboard shortcuts: 1 to 4 open the account; G, D and U change the layout.</li>
-      </ul>
-
-      <h2>0.1.5 — 15 December 2026</h2>
-      <ul>
-        <li>The app warns when a new version is out, with a button that opens the download.</li>
-        <li>The warning is checked once a day and can be dismissed until the next version.</li>
-        <li>24 h XP chart on each account card.</li>
-        <li>The partner at the top of the app changes every 1 minute, not on every state read.</li>
-      </ul>
-
-      <h2>0.1.4 — 14 December 2026</h2>
-      <ul>
-        <li>The app reads partners and partner streamers from the site. The list changes in the panel, with no app update.</li>
-        <li>Potions and balls field readable in the light theme.</li>
-        <li>Check boxes and mouse hover follow the theme.</li>
-      </ul>
-
-      <h2>0.1.3 — 14 December 2026</h2>
-      <ul>
-        <li>The app got the same look as the site: paper, ink and two highlight colours.</li>
-        <li>Light and dark theme in the app and on the site. The choice is saved.</li>
-        <li>New screenshots of the panel, in the light theme.</li>
-      </ul>
-
-      <h2>0.1.2 — 14 December 2026</h2>
-      <ul>
-        <li>New project icon, in the app, the installer and the site.</li>
-        <li>Site with a new look: paper, ink and two highlight colours.</li>
-        <li>Real screenshots of the panel and a short GIF showing the accounts.</li>
-      </ul>
-
-      <h2>0.1.1 — 14 December 2026</h2>
-      <ul>
-        <li>The app warns when a new version is out. The warning shows in the app and opens the download page.</li>
-        <li>The warning reads the <a href="/latest.json">latest.json</a> file on the site.</li>
-      </ul>
-
-      <h2>0.1.0 — 14 December 2026</h2>
-      <p>First public version, for Windows 10 and 11, 64 bits.</p>
-      <ul>
-        <li>Up to 4 Poke Idle World accounts in one window.</li>
-        <li>XP per hour, gold per hour, balance and 24 h history per account.</li>
-        <li>Grid, spotlight or single account view.</li>
-        <li>Live and cast bonus per account.</li>
-        <li>Low item warning and account disconnect warning.</li>
-        <li>Read only: the app does not click and does not send action to the game.</li>
-        <li>Installer and portable version, with published SHA-256.</li>
-      </ul>
+${blocoChangelog('en')}
 
       <h2>How to check the version</h2>
       <p>
@@ -3056,189 +2703,7 @@ PAGINAS_ES.push({
   corpo: `
       <p>La lista empieza en la primera versión pública. Nada se anuncia antes de estar en línea.</p>
 
-      <h2>0.3.1 — 1 de enero de 2027</h2>
-      <ul>
-        <li>Resumen diario: el nombre de la cuenta queda en una línea y el detalle (caídas, vueltas, recargas, inicios de sesión y promedios) pasa a la línea de abajo cuando no cabe al lado. Antes el nombre quedaba apretado letra por letra y el texto se salía del ancho del panel. El mismo arreglo vale para el historial de resúmenes y para el resumen "Mientras estabas fuera".</li>
-      </ul>
-
-      <h2>0.3.0 — 26 de diciembre de 2026</h2>
-      <ul>
-        <li>Producción detenida: con la cuenta en ejecución, si el oro/h y el XP/h quedan en cero o muy por debajo del promedio reciente durante 5 minutos, la tarjeta muestra la etiqueta "Producción detenida" y el panel y Discord avisan una vez, con los valores y el promedio. El aviso desaparece cuando la producción vuelve a la normalidad.</li>
-        <li>Resumen diario: una vez al día, el panel muestra un resumen de las últimas 24 h (caídas, vueltas, recargas, inicios de sesión, cuentas sin inicio de sesión y promedios de oro/h y XP/h) y, con webhook configurado, envía el mismo texto a Discord.</li>
-        <li>Historial de resúmenes: el panel guarda los últimos 7 resúmenes diarios solo con contadores y promedios, sin nombres de cuentas, y compara el día más nuevo con el día anterior y con el promedio de los días anteriores.</li>
-      </ul>
-
-      <h2>0.2.9 — 25 de diciembre de 2026</h2>
-      <ul>
-        <li>Poke Idle World: ajuste interno en el inicio de sesión con Google. La app ahora solo vigila la ventana de inicio de sesión de Google en las cuentas del World, y la ventana sigue limitada al dominio de inicio de sesión de Google y al juego. El uso de la app no cambia.</li>
-      </ul>
-
-      <h2>0.2.8 — 25 de diciembre de 2026</h2>
-      <ul>
-        <li>Poke Idle World: el botón "Entrar con Google" vuelve a funcionar. La app ahora permite el popup de Google Identity Services, limitado al dominio de inicio de sesión de Google, y abre la ventana del juego sin Electron en el user agent.</li>
-      </ul>
-
-      <h2>0.2.7 — 25 de diciembre de 2026</h2>
-      <ul>
-        <li>Poke Idle World: las cuentas con la sesión guardada vencida ya no quedan presas en el mensaje "Sesión inválida o expirada". La app descarta la copia vencida y abre el inicio de sesión del juego.</li>
-        <li>Poke Idle World: cuando el juego rechaza la sesión guardada, la app limpia los tokens de la página y recarga el juego para mostrar el inicio de sesión.</li>
-      </ul>
-
-      <h2>0.2.6 — 23 de diciembre de 2026</h2>
-      <ul>
-        <li>Consentimiento de Mellowtel: el pedido de consentimiento y el identificador ahora quedan en la carpeta de datos de cada edición. Antes quedaban en la carpeta antigua compartida por Multi, PIW y PI.IO.</li>
-        <li>El icono propio vuelve a la ventana, la barra de tareas y la bandeja de la app instalada. Antes, el programa instalado mostraba el icono predeterminado de Electron.</li>
-        <li>Cada instalación recibe un ID aleatorio anónimo, guardado solo en el computador del usuario. Junta las contagens diarias de la misma instalación para que el panel del sitio muestre usuarios únicos y días de uso, sin nombre, correo, IP ni cuenta del juego.</li>
-        <li>Tarjetas de Pokeidle.io: cada cuenta tiene su propio vínculo e inicio de sesión en Twitch, porque el bono del juego es por cuenta. Las cuentas sin vínculo muestran solo una línea compacta con el botón "Entrar en Twitch".</li>
-        <li>Panel de avisos: los avisos más recientes quedan arriba y los antiguos bajan cuando llega uno nuevo.</li>
-        <li>Barra superior: un banner "Entra en nuestro Discord" queda a la izquierda, con el mismo tamaño que el área de apoyo, y abre el Discord del proyecto.</li>
-      </ul>
-
-      <h2>0.2.5 — 23 de diciembre de 2026</h2>
-      <ul>
-        <li>Diálogos nativos de Mellowtel: el título ahora muestra el nombre de la app, no el nombre interno.</li>
-        <li>La versión actual aparece en la barra de título de la ventana, junto al nombre de la app.</li>
-      </ul>
-
-      <h2>0.2.4 — 23 de diciembre de 2026</h2>
-      <ul>
-        <li>Barra lateral reorganizada: el selector de juegos va primero, luego las cuentas y después de las demás opciones.</li>
-      </ul>
-
-      <h2>0.2.3 — 22 de diciembre de 2026</h2>
-      <ul>
-        <li>Primer inicio: la app muestra el pedido de consentimiento de Mellowtel antes de activar el apoyo. No se comparte nada sin aceptar, y el SDK solo inicia después del aceptar.</li>
-        <li>Sección "Apoyo" en el panel: interruptor del apoyo, explicación de Mellowtel, enlaces a Términos y Privacidad y el botón "Gestionar consentimiento" para activar o desactivar la compartición cuando quieras.</li>
-      </ul>
-
-      <h2>0.2.2 — 20 de diciembre de 2026</h2>
-      <ul>
-        <li>Las cuentas de Poke Idle World abren directo en el juego: la dirección de World volvió a /play?ref=QS84C9H.</li>
-      </ul>
-
-      <h2>0.2.1 — 20 de diciembre de 2026</h2>
-      <ul>
-        <li>Menos uso de CPU: lectura del HUD cada 4 s, lectores más ligeros y tarjetas que solo se redibujan cuando cambian los datos.</li>
-        <li>Verificación de salud: una pantalla trabada o parada se recarga sola, con espera creciente y límite de recargas por cuenta.</li>
-        <li>Versiones portátiles 0.2.1 de las tres ediciones publicadas junto con los instaladores.</li>
-      </ul>
-
-      <h2>0.2.0 — 19 de diciembre de 2026</h2>
-      <ul>
-        <li>Tres ediciones: Poke Idle Manager (Multi), para PokeIdle.io y Poke Idle World; PIW, solo para Poke Idle World; y PI.IO, solo para PokeIdle.io.</li>
-        <li>Actualización automática en segundo plano, con descarga y botón "Reiniciar y actualizar".</li>
-        <li>PIW conserva las cuentas y sesiones de la versión anterior.</li>
-        <li>Hasta 4 cuentas por juego, seis temas, historial de 24 h con exportación CSV y copia de la configuración.</li>
-      </ul>
-
-      <h2>0.1.13 — 17 de diciembre de 2026</h2>
-      <ul>
-        <li>Ventana de "Saber más" corregida: el texto se ve completo en todos los temas.</li>
-        <li>El botón del apoyo vuelve al estado normal al cerrar la ventana por enlace, redimensionar, minimizar o perder el foco.</li>
-        <li>Esc dentro de la ventana también la cierra.</li>
-      </ul>
-
-      <h2>0.1.12 — 17 de diciembre de 2026</h2>
-      <ul>
-        <li>Barra superior en dos filas, con el panel "Más opciones" para alertas, apariencia, datos y ayuda.</li>
-        <li>Sin la barra de menú del sistema. Las acciones están en la app y en el botón Salir.</li>
-        <li>El aviso de "Saber más" aparece sobre las cuentas, sin ocultarlas.</li>
-        <li>Barra superior corregida en los temas Pokémon y Windows XP.</li>
-        <li>Contador de directos correcto y directos que abren más rápido.</li>
-        <li>La app abre una sola vez, vuelve de la bandeja y muestra el icono de la bandeja.</li>
-        <li>Mapas con sufijo, como ancient_pupitar, muestran el Pokémon correcto.</li>
-      </ul>
-
-      <h2>0.1.11 — 16 de diciembre de 2026</h2>
-      <ul>
-        <li>Electron actualizado a la versión 45.7.0, con correcciones de seguridad y estabilidad.</li>
-        <li>Envío de correos del sitio más fiable, como recuperar la contraseña y enviar reportes.</li>
-        <li>El instalador ya no lleva configuraciones internas del sitio.</li>
-      </ul>
-
-      <h2>0.1.10 — 15 de diciembre de 2026</h2>
-      <ul>
-        <li>Cuenta de la plataforma opcional: registro, inicio de sesión, salir y borrar la cuenta en la app.</li>
-        <li>Cuatro skins liberadas con la cuenta iniciada: Windows 95/98, Windows XP, Pokémon y Game Boy Color.</li>
-        <li>Reportes de problemas enviados desde la propia app.</li>
-        <li>Límite de envíos por tiempo y aviso más claro sobre el correo de la cuenta de la plataforma.</li>
-      </ul>
-
-      <h2>0.1.9 — 15 de diciembre de 2026</h2>
-      <ul>
-        <li>La app descarga el instalador de la versión nueva y abre la instalación con un clic.</li>
-        <li>Historial de 30 días por cuenta, con botón para exportarlo en CSV.</li>
-        <li>La tarjeta muestra el nivel del personaje y el nivel del Pokémon activo, con la imagen de la especie base.</li>
-        <li>Sesión, bono automático, reconexión y mosaico de directos más estables.</li>
-        <li>Registro de errores en la computadora e importación de copia más segura.</li>
-      </ul>
-
-      <h2>0.1.8 — 15 de diciembre de 2026</h2>
-      <ul>
-        <li>La app muestra cada anuncio solo en los países marcados en el panel del sitio. Quien está fuera de esos países no ve el anuncio.</li>
-        <li>Los textos de los socios en la app siguen el patrón del sitio.</li>
-      </ul>
-
-      <h2>0.1.7 — 15 de diciembre de 2026</h2>
-      <ul>
-        <li>Botón de apoyo en la parte superior: activa y desactiva el apoyo de Mellowtel. "Saber más" explica cómo funciona.</li>
-        <li>El panel del sitio vuelve a guardar socios y streamers.</li>
-        <li>GIF y foto del panel en el sitio con nombres genéricos de cuenta.</li>
-      </ul>
-
-      <h2>0.1.6 — 15 de diciembre de 2026</h2>
-      <ul>
-        <li>La app habla inglés: hay un botón de idioma en el encabezado. La elección queda guardada.</li>
-        <li>Botón para avisar de un problema por correo, con la versión y el sistema ya escritos.</li>
-        <li>Atajos de teclado: 1 a 4 abren la cuenta; G, D y U cambian el diseño.</li>
-      </ul>
-
-      <h2>0.1.5 — 15 de diciembre de 2026</h2>
-      <ul>
-        <li>La app avisa cuando hay una versión nueva, con un botón que abre la descarga.</li>
-        <li>El aviso se revisa una vez al día y se puede ocultar hasta la próxima versión.</li>
-        <li>Gráfico de XP de 24 h en cada tarjeta de cuenta.</li>
-        <li>El socio de arriba cambia cada 1 minuto, no en cada lectura del estado.</li>
-      </ul>
-
-      <h2>0.1.4 — 14 de diciembre de 2026</h2>
-      <ul>
-        <li>La app lee socios y streamers socios del sitio. La lista cambia en el panel, sin actualizar la app.</li>
-        <li>Campo de pociones y bolas legible en el tema claro.</li>
-        <li>Las casillas de marcar y el paso del ratón siguen el tema.</li>
-      </ul>
-
-      <h2>0.1.3 — 14 de diciembre de 2026</h2>
-      <ul>
-        <li>La app recibió el mismo diseño del sitio: papel, tinta y dos colores de destaque.</li>
-        <li>Tema claro y oscuro en la app y en el sitio. La elección queda guardada.</li>
-        <li>Capturas nuevas del panel, en el tema claro.</li>
-      </ul>
-
-      <h2>0.1.2 — 14 de diciembre de 2026</h2>
-      <ul>
-        <li>Icono nuevo del proyecto, en la app, el instalador y el sitio.</li>
-        <li>Sitio con diseño nuevo: papel, tinta y dos colores de destaque.</li>
-        <li>Capturas reales del panel y un GIF corto que muestra las cuentas.</li>
-      </ul>
-
-      <h2>0.1.1 — 14 de diciembre de 2026</h2>
-      <ul>
-        <li>La app avisa cuando hay una versión nueva. El aviso aparece en la app y lleva a la página de descarga.</li>
-        <li>El aviso lee el archivo <a href="/latest.json">latest.json</a> del sitio.</li>
-      </ul>
-
-      <h2>0.1.0 — 14 de diciembre de 2026</h2>
-      <p>Primera versión pública, para Windows 10 y 11, 64 bits.</p>
-      <ul>
-        <li>Hasta 4 cuentas de Poke Idle World en una ventana.</li>
-        <li>XP por hora, oro por hora, saldo e historial de 24 h por cuenta.</li>
-        <li>Vista en cuadrícula, destacada o de una sola cuenta.</li>
-        <li>Bono de directo y de cast por cuenta.</li>
-        <li>Aviso de ítem por acabarse y aviso de desconexión de la cuenta.</li>
-        <li>Solo lectura: la app no hace clic y no envía acción al juego.</li>
-        <li>Instalador y versión portátil, con SHA-256 publicado.</li>
-      </ul>
+${blocoChangelog('es')}
 
       <h2>Cómo ver la versión</h2>
       <p>
@@ -3485,44 +2950,6 @@ PAGINAS_ES.push({
 `,
 });
 
-for (const pagina of PAGINAS_ES) {
-  const destino = path.join(webDir, pagina.arquivo);
-  fs.mkdirSync(path.dirname(destino), { recursive: true });
-  fs.writeFileSync(destino, layoutEs(pagina));
-  console.log('OK   ' + pagina.arquivo);
-}
-
-for (const pagina of PAGINAS_EN) {
-  const destino = path.join(webDir, pagina.arquivo);
-  fs.mkdirSync(path.dirname(destino), { recursive: true });
-  fs.writeFileSync(destino, layoutEn(pagina));
-  console.log('OK   ' + pagina.arquivo);
-}
-
-// ------------------------------------------------------------------ escrita
-for (const pagina of PAGINAS) {
-  const destino = path.join(webDir, pagina.arquivo);
-  fs.mkdirSync(path.dirname(destino), { recursive: true });
-  fs.writeFileSync(destino, layout(pagina));
-  console.log('OK   ' + pagina.arquivo);
-}
-
-// Páginas PT escritas à mão: o build atualiza a linha "Última atualização" com HOJE.
-const PAGINAS_A_MAO = ['index.html', 'contato.html', 'privacidade.html', 'sobre.html', 'termos.html'];
-for (const arquivo of PAGINAS_A_MAO) {
-  const caminho = path.join(webDir, arquivo);
-  const texto = fs.readFileSync(caminho, 'utf8');
-  const regex = /(<p class="date">Última atualização: )\d{1,2} de [^<\d]+ de \d{4}/;
-  if (!regex.test(texto)) {
-    console.log('AVISO ' + arquivo + ' nao tem a linha Última atualização para trocar');
-    continue;
-  }
-  const novo = texto.replace(regex, `$1${dataLonga('pt')}`);
-  if (novo !== texto) fs.writeFileSync(caminho, novo);
-  console.log('OK   ' + arquivo + ' (data)');
-}
-
-// Sitemap com lastmod real: a data de modificação de cada arquivo.
 const SITEMAP = [
   { url: '/', prioridade: '1.0', frequencia: 'weekly', arquivo: 'index.html' },
   { url: '/guias.html', prioridade: '0.8', frequencia: 'monthly', arquivo: 'guias.html' },
@@ -3572,25 +2999,156 @@ const SITEMAP = [
   { url: '/programa-streamers.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'programa-streamers.html' },
 ];
 
+// Data real de cada endereço: o estado guarda o hash do conteúdo e a data em que ele mudou.
+// Páginas regeradas iguais mantêm a data; páginas alteradas ficam com a data de hoje.
+const ESTADO_SITEMAP = path.join(__dirname, '..', 'dados', 'sitemap-lastmod.json');
+
+function hashConteudo(texto) {
+  return crypto.createHash('sha256').update(texto).digest('hex');
+}
+
+function dataHoje() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 function dataDoArquivo(rel) {
   const stat = fs.statSync(path.join(webDir, rel));
   return new Date(stat.mtimeMs).toISOString().slice(0, 10);
 }
 
+function lerEstadoSitemap() {
+  const estado = { arquivos: {} };
+  let salvo = null;
+  try {
+    salvo = JSON.parse(fs.readFileSync(ESTADO_SITEMAP, 'utf8'));
+  } catch {
+    // primeira execução: usa o sitemap atual como base
+  }
+  const datasAntigas = {};
+  try {
+    const antigo = fs.readFileSync(path.join(webDir, 'sitemap.xml'), 'utf8');
+    for (const bloco of antigo.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+      const loc = (bloco[1].match(/<loc>([^<]+)<\/loc>/) || [])[1];
+      const data = (bloco[1].match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1];
+      if (loc && data) datasAntigas[loc] = data;
+    }
+  } catch {
+    // ainda não existe sitemap
+  }
+  for (const item of SITEMAP) {
+    const rel = item.arquivo;
+    const caminho = path.join(webDir, rel);
+    const existe = fs.existsSync(caminho);
+    const conteudo = existe ? fs.readFileSync(caminho, 'utf8') : '';
+    const hash = hashConteudo(conteudo);
+    const anterior = salvo && salvo.arquivos ? salvo.arquivos[rel] : null;
+    if (anterior && anterior.hash === hash) {
+      estado.arquivos[rel] = { hash, data: anterior.data };
+    } else if (!anterior && datasAntigas[SITE + item.url]) {
+      estado.arquivos[rel] = { hash, data: datasAntigas[SITE + item.url] };
+    } else if (!anterior) {
+      estado.arquivos[rel] = { hash, data: existe ? dataDoArquivo(rel) : dataHoje() };
+    } else {
+      estado.arquivos[rel] = { hash, data: anterior.data };
+    }
+  }
+  return estado;
+}
+
+const estadoSitemap = lerEstadoSitemap();
+
+function registrarPagina(rel, conteudo, mudou) {
+  const hash = hashConteudo(conteudo);
+  const anterior = estadoSitemap.arquivos[rel];
+  if (anterior && anterior.hash === hash) return;
+  estadoSitemap.arquivos[rel] = { hash, data: mudou ? dataHoje() : anterior ? anterior.data : dataHoje() };
+}
+
+for (const pagina of PAGINAS_ES) {
+  const destino = path.join(webDir, pagina.arquivo);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  const conteudo = layoutEs(pagina);
+  const anterior = fs.existsSync(destino) ? fs.readFileSync(destino, 'utf8') : null;
+  fs.writeFileSync(destino, conteudo);
+  registrarPagina(pagina.arquivo, conteudo, anterior !== conteudo);
+  console.log('OK   ' + pagina.arquivo);
+}
+
+for (const pagina of PAGINAS_EN) {
+  const destino = path.join(webDir, pagina.arquivo);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  const conteudo = layoutEn(pagina);
+  const anterior = fs.existsSync(destino) ? fs.readFileSync(destino, 'utf8') : null;
+  fs.writeFileSync(destino, conteudo);
+  registrarPagina(pagina.arquivo, conteudo, anterior !== conteudo);
+  console.log('OK   ' + pagina.arquivo);
+}
+
+// ------------------------------------------------------------------ escrita
+for (const pagina of PAGINAS) {
+  const destino = path.join(webDir, pagina.arquivo);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  const conteudo = layout(pagina);
+  const anterior = fs.existsSync(destino) ? fs.readFileSync(destino, 'utf8') : null;
+  fs.writeFileSync(destino, conteudo);
+  registrarPagina(pagina.arquivo, conteudo, anterior !== conteudo);
+  console.log('OK   ' + pagina.arquivo);
+}
+
+// Páginas PT escritas à mão: o build atualiza a linha "Última atualização" com HOJE.
+const PAGINAS_A_MAO = ['index.html', 'contato.html', 'privacidade.html', 'sobre.html', 'termos.html'];
+for (const arquivo of PAGINAS_A_MAO) {
+  const caminho = path.join(webDir, arquivo);
+  const texto = fs.readFileSync(caminho, 'utf8');
+  const regex = /(<p class="date">Última atualização: )\d{1,2} de [^<\d]+ de \d{4}/;
+  if (!regex.test(texto)) {
+    console.log('AVISO ' + arquivo + ' nao tem a linha Última atualização para trocar');
+    continue;
+  }
+  const novo = texto.replace(regex, `$1${dataLonga('pt')}`);
+  if (novo !== texto) fs.writeFileSync(caminho, novo);
+  registrarPagina(arquivo, novo, novo !== texto);
+  console.log('OK   ' + arquivo + ' (data)');
+}
+
+// Idiomas: as páginas que existem em PT, EN e ES apontam umas para as outras no sitemap.
+function traducoesDoUrl(url) {
+  for (const [ptArquivo, enUrl] of Object.entries(PARES_EN)) {
+    const ptUrl = ptArquivo === 'index.html' ? '/' : '/' + ptArquivo;
+    const esUrl = PARES_ES[ptArquivo];
+    if (url === ptUrl || url === enUrl || url === esUrl) return { pt: ptUrl, en: enUrl, es: esUrl };
+  }
+  return null;
+}
+
+function linksIdioma(item) {
+  const trio = traducoesDoUrl(item.url);
+  if (!trio) return '';
+  const linha = (idioma, url) => `    <xhtml:link rel="alternate" hreflang="${idioma}" href="${SITE}${url}" />`;
+  return (
+    '\n' +
+    [linha('pt-BR', trio.pt), linha('en', trio.en), linha('es', trio.es), linha('x-default', trio.pt)].join('\n')
+  );
+}
+
 const xml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
   ...SITEMAP.map(
     (item) => `  <url>
     <loc>${SITE}${item.url}</loc>
-    <lastmod>${dataDoArquivo(item.arquivo)}</lastmod>
+    <lastmod>${estadoSitemap.arquivos[item.arquivo].data}</lastmod>
     <changefreq>${item.frequencia}</changefreq>
-    <priority>${item.prioridade}</priority>
+    <priority>${item.prioridade}</priority>${linksIdioma(item)}
   </url>`,
   ),
   '</urlset>',
   '',
 ].join('\n');
 
+fs.mkdirSync(path.dirname(ESTADO_SITEMAP), { recursive: true });
+fs.writeFileSync(ESTADO_SITEMAP, JSON.stringify(estadoSitemap, null, 2) + '\n');
 fs.writeFileSync(path.join(webDir, 'sitemap.xml'), xml);
 console.log('OK   sitemap.xml (' + SITEMAP.length + ' endereços)');

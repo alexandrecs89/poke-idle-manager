@@ -1,0 +1,716 @@
+{
+  "pt": [
+    {
+      "versao": "0.3.1",
+      "data": "1 de janeiro de 2027",
+      "itens": [
+        "Resumo diário: o nome da conta fica em uma linha e o detalhe (quedas, voltas, recargas, logins e médias) vai para a linha de baixo quando não cabe ao lado. Antes o nome era espremido letra por letra e o texto passava da largura do painel. O mesmo ajuste vale para o histórico de resumos e para o resumo \"Enquanto você estava fora\"."
+      ]
+    },
+    {
+      "versao": "0.3.0",
+      "data": "26 de dezembro de 2026",
+      "itens": [
+        "Produção parada: com a conta rodando, se o ouro/h e o XP/h ficarem zerados ou muito abaixo da média recente por 5 minutos, o cartão mostra o selo \"Produção parada\" e o painel e o Discord avisam uma vez, com os valores e a média. O aviso some quando a produção volta ao normal.",
+        "Resumo diário: uma vez por dia, o painel mostra um resumo das últimas 24 h (quedas, voltas, recargas, logins, contas sem login e médias de ouro/h e XP/h) e, com webhook configurado, envia o mesmo texto ao Discord.",
+        "Histórico de resumos: o painel guarda os últimos 7 resumos diários só com contadores e médias, sem nomes de contas, e compara o dia mais novo com o dia anterior e com a média dos dias anteriores."
+      ]
+    },
+    {
+      "versao": "0.2.9",
+      "data": "25 de dezembro de 2026",
+      "itens": [
+        "Poke Idle World: ajuste interno no login com Google. O app só acompanha a janela do login Google nas contas do World, e ela continua presa ao domínio de login do Google e ao jogo. O uso do app não muda."
+      ]
+    },
+    {
+      "versao": "0.2.8",
+      "data": "25 de dezembro de 2026",
+      "itens": [
+        "Poke Idle World: o botão \"Entrar com Google\" volta a funcionar. O app agora permite o popup do Google Identity Services, preso só ao domínio de login do Google, e abre a janela do jogo sem o Electron no user agent."
+      ]
+    },
+    {
+      "versao": "0.2.7",
+      "data": "25 de dezembro de 2026",
+      "itens": [
+        "Poke Idle World: contas com a sessão salva vencida não ficam mais presas na mensagem \"Sessão inválida ou expirada.\" O app descarta a cópia vencida e abre o login do jogo.",
+        "Poke Idle World: quando o jogo recusa a sessão salva, o app limpa os tokens da página e recarrega o jogo para mostrar o login."
+      ]
+    },
+    {
+      "versao": "0.2.6",
+      "data": "23 de dezembro de 2026",
+      "itens": [
+        "Consentimento do Mellowtel: o pedido de consentimento e o identificador agora ficam na pasta de dados de cada edição. Antes ficavam na pasta antiga compartilhada por Multi, PIW e PI.IO.",
+        "Ícone próprio de volta na janela, na barra de tarefas e na bandeja do app instalado. Antes o programa instalado aparecia com o ícone padrão do Electron.",
+        "Cada instalação recebe um ID aleatório anônimo, guardado só no computador do usuário. Ele junta as contagens diárias da mesma instalação para o painel do site mostrar usuários únicos e dias de uso, sem nome, e-mail, IP ou conta do jogo.",
+        "Cartões do Pokeidle.io: cada conta tem o seu próprio vínculo e login na Twitch, porque o bônus do jogo é por conta. Contas sem vínculo mostram só uma linha compacta com o botão \"Entrar na Twitch\".",
+        "Painel de avisos: os avisos mais recentes ficam no topo e os antigos descem quando chega um novo.",
+        "Barra superior: um banner \"Entre no nosso Discord\" fica à esquerda, com o mesmo tamanho da área do apoio, e abre o Discord do projeto."
+      ]
+    },
+    {
+      "versao": "0.2.5",
+      "data": "23 de dezembro de 2026",
+      "itens": [
+        "Diálogos nativos do Mellowtel: o título agora mostra o nome do app, não o nome interno.",
+        "A versão atual aparece na barra de título da janela, ao lado do nome do app."
+      ]
+    },
+    {
+      "versao": "0.2.4",
+      "data": "23 de dezembro de 2026",
+      "itens": [
+        "Barra lateral reorganizada: o seletor de jogos vem primeiro, logo abaixo ficam as contas e depois as demais opções."
+      ]
+    },
+    {
+      "versao": "0.2.3",
+      "data": "22 de dezembro de 2026",
+      "itens": [
+        "Primeira abertura: o app mostra o pedido de consentimento do Mellowtel antes de ligar o apoio. Nada é compartilhado sem aceitar, e o SDK só inicia depois do aceite.",
+        "Seção \"Apoio\" no painel: switch do apoio, explicação do Mellowtel, links para Termos e Privacidade e o botão \"Gerenciar consentimento\" para ligar ou desligar o compartilhamento quando quiser."
+      ]
+    },
+    {
+      "versao": "0.2.2",
+      "data": "20 de dezembro de 2026",
+      "itens": [
+        "Contas do Poke Idle World abrem direto no jogo: o endereço do World voltou para /play?ref=QS84C9H."
+      ]
+    },
+    {
+      "versao": "0.2.1",
+      "data": "20 de dezembro de 2026",
+      "itens": [
+        "Menos uso de CPU: leitura do HUD a cada 4 s, leitores mais leves e cartões que só redesenham quando os dados mudam.",
+        "Verificação de saúde: tela travada ou parada recarrega sozinha, com espera crescente e limite de recargas por conta.",
+        "Versões portáteis 0.2.1 das três edições publicadas junto com os instaladores."
+      ]
+    },
+    {
+      "versao": "0.2.0",
+      "data": "19 de dezembro de 2026",
+      "itens": [
+        "Três edições: Poke Idle Manager (Multi), para PokeIdle.io e Poke Idle World; PIW, só para Poke Idle World; e PI.IO, só para PokeIdle.io.",
+        "Atualização automática em segundo plano, com download e botão \"Reiniciar e atualizar\".",
+        "PIW mantém as contas e sessões da versão antiga.",
+        "Até 4 contas por jogo, seis temas, histórico de 24 h com exportação CSV e backup das configurações."
+      ]
+    },
+    {
+      "versao": "0.1.13",
+      "data": "17 de dezembro de 2026",
+      "itens": [
+        "Popup do \"Saiba mais\" corrigido: o texto aparece inteiro em todos os temas.",
+        "O botão do apoio volta ao estado normal ao fechar o popup por link, redimensionar, minimizar ou perder o foco.",
+        "Esc dentro do popup também fecha a caixa."
+      ]
+    },
+    {
+      "versao": "0.1.12",
+      "data": "17 de dezembro de 2026",
+      "itens": [
+        "Topo em duas linhas, com o painel \"Mais opções\" para alertas, aparência, dados e ajuda.",
+        "Sem a barra de menu do sistema. As ações ficam na própria interface e no botão Sair.",
+        "O aviso do \"Saiba mais\" aparece sobre as contas, sem escondê-las.",
+        "Topo corrigido nos temas Pokémon e Windows XP.",
+        "Contador de lives correto e lives abrindo mais rápido.",
+        "O app abre uma vez só, volta da bandeja e mostra o ícone da bandeja.",
+        "Mapas com sufixo, como ancient_pupitar, mostram o Pokémon certo."
+      ]
+    },
+    {
+      "versao": "0.1.11",
+      "data": "16 de dezembro de 2026",
+      "itens": [
+        "Electron atualizado para a versão 45.7.0, com correções de segurança e estabilidade.",
+        "Envio de e-mails do site mais confiável, como recuperação de senha e relatos.",
+        "O instalador não leva mais configurações internas do site."
+      ]
+    },
+    {
+      "versao": "0.1.10",
+      "data": "15 de dezembro de 2026",
+      "itens": [
+        "Conta da plataforma opcional: cadastro, login, sair e apagar a conta no app.",
+        "Quatro skins liberadas com a conta logada: Windows 95/98, Windows XP, Pokémon e Game Boy Color.",
+        "Relatos de problemas enviados pelo próprio app.",
+        "Limite de envios por tempo e aviso mais claro sobre o e-mail da conta da plataforma."
+      ]
+    },
+    {
+      "versao": "0.1.9",
+      "data": "15 de dezembro de 2026",
+      "itens": [
+        "O app baixa o instalador da versão nova e abre a instalação com um clique.",
+        "Histórico de 30 dias por conta, com botão para exportar em CSV.",
+        "O cartão mostra o nível do personagem e o nível do Pokémon ativo, com a imagem da espécie base.",
+        "Sessão, auto bônus, reconexão e mosaico de lives mais estáveis.",
+        "Registro de erro no computador e importação de backup mais segura."
+      ]
+    },
+    {
+      "versao": "0.1.8",
+      "data": "15 de dezembro de 2026",
+      "itens": [
+        "O app mostra cada anúncio só nos países marcados no painel do site. Quem está fora não vê o anúncio.",
+        "Os textos de parceria do app seguem o padrão do site."
+      ]
+    },
+    {
+      "versao": "0.1.7",
+      "data": "15 de dezembro de 2026",
+      "itens": [
+        "Botão de apoio no topo do app: liga e desliga o apoio via Mellowtel. O \"Saiba mais\" explica como funciona.",
+        "O painel do site grava os parceiros e streamers de novo.",
+        "GIF e imagem do painel no site com nomes genéricos de conta."
+      ]
+    },
+    {
+      "versao": "0.1.6",
+      "data": "15 de dezembro de 2026",
+      "itens": [
+        "O app fala inglês: há um botão de idioma no cabeçalho. A escolha fica salva.",
+        "Botão para relatar um problema por e-mail, com a versão e o sistema já escritos.",
+        "Atalhos de teclado: 1 a 4 abrem a conta; G, D e U trocam o layout."
+      ]
+    },
+    {
+      "versao": "0.1.5",
+      "data": "15 de dezembro de 2026",
+      "itens": [
+        "O app avisa quando existe versão nova, com um botão que abre o download.",
+        "O aviso é conferido uma vez por dia e pode ser dispensado até a próxima versão.",
+        "Gráfico de 24 h de XP em cada cartão de conta.",
+        "O parceiro do topo troca a cada 1 minuto, não a cada leitura do estado."
+      ]
+    },
+    {
+      "versao": "0.1.4",
+      "data": "14 de dezembro de 2026",
+      "itens": [
+        "O app lê parceiros e streamers parceiros do site. A lista muda pelo painel, sem atualizar o app.",
+        "Campo de poções e bolas legível no tema claro.",
+        "Caixas de marcar e passe de mouse seguem o tema."
+      ]
+    },
+    {
+      "versao": "0.1.3",
+      "data": "14 de dezembro de 2026",
+      "itens": [
+        "O app ganhou o mesmo desenho do site: papel, tinta e duas cores de destaque.",
+        "Tema claro e tema escuro no app e no site. A escolha fica salva.",
+        "Capturas novas do painel, no tema claro."
+      ]
+    },
+    {
+      "versao": "0.1.2",
+      "data": "14 de dezembro de 2026",
+      "itens": [
+        "Ícone novo do projeto, no app, no instalador e no site.",
+        "Site com visual novo: papel, tinta e duas cores de destaque.",
+        "Capturas reais do painel e um GIF curto mostrando as contas."
+      ]
+    },
+    {
+      "versao": "0.1.1",
+      "data": "14 de dezembro de 2026",
+      "itens": [
+        "O app avisa quando existe versão nova. O aviso aparece no próprio app e leva para a página de download.",
+        "O aviso lê o arquivo <a href=\"/latest.json\">latest.json</a> do site."
+      ]
+    },
+    {
+      "versao": "0.1.0",
+      "data": "14 de dezembro de 2026",
+      "itens": [
+        "Até 4 contas do Poke Idle World em uma janela.",
+        "XP por hora, ouro por hora, saldo e histórico de 24 h por conta.",
+        "Visualização em grade, destaque ou conta única.",
+        "Bônus de live e de cast por conta.",
+        "Aviso de item acabando e aviso de queda de conta.",
+        "Leitura só: o app não clica e não envia ação para o jogo.",
+        "Instalador e versão portátil, com SHA-256 publicado."
+      ],
+      "intro": "Primeira versão pública, para Windows 10 e 11 de 64 bits."
+    }
+  ],
+  "en": [
+    {
+      "versao": "0.3.1",
+      "data": "1 January 2027",
+      "itens": [
+        "Daily summary: the account name stays on one line, and the details (drops, returns, reloads, logins and averages) move to the next line when they do not fit beside it. Before, the name was squeezed letter by letter and the text went past the panel width. The same fix applies to the summary history and to the \"While you were away\" summary."
+      ]
+    },
+    {
+      "versao": "0.3.0",
+      "data": "26 December 2026",
+      "itens": [
+        "Stopped production: while an account is running, if gold/h and XP/h stay at zero or far below the recent average for 5 minutes, the card shows a \"Production stopped\" badge and the panel and Discord warn once, with the values and the average. The warning clears when production returns to normal.",
+        "Daily summary: once a day, the panel shows a summary of the last 24 h (drops, returns, reloads, logins, accounts without login and average gold/h and XP/h) and, with a webhook set, sends the same text to Discord.",
+        "Summary history: the panel keeps the last 7 daily summaries with counts and averages only, with no account names, and compares the newest day with the previous day and with the average of the previous days."
+      ]
+    },
+    {
+      "versao": "0.2.9",
+      "data": "25 December 2026",
+      "itens": [
+        "Poke Idle World: internal change to the Google login. The app now watches the Google login window only on World accounts, and the window stays limited to the Google login domain and the game. How you use the app does not change."
+      ]
+    },
+    {
+      "versao": "0.2.8",
+      "data": "25 December 2026",
+      "itens": [
+        "Poke Idle World: the \"Sign in with Google\" button works again. The app now allows the Google Identity Services popup, limited to the Google login domain, and opens the game window without Electron in the user agent."
+      ]
+    },
+    {
+      "versao": "0.2.7",
+      "data": "25 December 2026",
+      "itens": [
+        "Poke Idle World: accounts with an expired saved session no longer get stuck on the \"Invalid or expired session\" message. The app drops the expired copy and opens the game login.",
+        "Poke Idle World: when the game rejects the saved session, the app clears the page tokens and reloads the game to show the login."
+      ]
+    },
+    {
+      "versao": "0.2.6",
+      "data": "23 December 2026",
+      "itens": [
+        "Mellowtel consent: the consent prompt and the identifier now stay in each edition's data folder. Before, they stayed in the old folder shared by Multi, PIW and PI.IO.",
+        "Own icon is back in the window, taskbar and tray of the installed app. Before, the installed program showed the default Electron icon.",
+        "Each installation gets a random anonymous ID, stored only on the user's computer. It joins the daily counts of the same installation so the site panel can show unique users and days of use, with no name, email, IP or game account.",
+        "Pokeidle.io cards: each account has its own Twitch link and login, because the game bonus is per account. Accounts with no link show only a compact line with the \"Log in to Twitch\" button.",
+        "Notices panel: the newest notices stay at the top and older ones move down when a new notice arrives.",
+        "Top bar: a \"Join our Discord\" banner sits on the left, with the same size as the support area, and opens the project Discord."
+      ]
+    },
+    {
+      "versao": "0.2.5",
+      "data": "23 December 2026",
+      "itens": [
+        "Mellowtel native dialogs: the title now shows the app name, not the internal name.",
+        "The current version is shown in the window title bar, next to the app name."
+      ]
+    },
+    {
+      "versao": "0.2.4",
+      "data": "23 December 2026",
+      "itens": [
+        "Sidebar reorganized: the game selector comes first, then the accounts, then the other options."
+      ]
+    },
+    {
+      "versao": "0.2.3",
+      "data": "22 December 2026",
+      "itens": [
+        "First launch: the app shows the Mellowtel consent prompt before turning support on. Nothing is shared unless the user accepts, and the SDK starts only after the choice.",
+        "Support section in the panel: support switch, explanation of Mellowtel, links to Terms and Privacy, and the Manage consent button to turn sharing on or off at any time."
+      ]
+    },
+    {
+      "versao": "0.2.2",
+      "data": "20 December 2026",
+      "itens": [
+        "Poke Idle World accounts open straight in the game: the World address is back to /play?ref=QS84C9H."
+      ]
+    },
+    {
+      "versao": "0.2.1",
+      "data": "20 December 2026",
+      "itens": [
+        "Lower CPU use: HUD read every 4 s, lighter readers and cards that redraw only when data changes.",
+        "Health check: a frozen or stalled screen reloads by itself, with a growing wait and a reload limit per account.",
+        "Portable 0.2.1 builds of the three editions published along with the installers."
+      ]
+    },
+    {
+      "versao": "0.2.0",
+      "data": "19 December 2026",
+      "itens": [
+        "Three editions: Poke Idle Manager (Multi), for PokeIdle.io and Poke Idle World; PIW, for Poke Idle World only; and PI.IO, for PokeIdle.io only.",
+        "Background automatic update, with download and a \"Restart and update\" button.",
+        "PIW keeps the accounts and sessions of the old version.",
+        "Up to 4 accounts per game, six themes, 24 h history with CSV export and settings backup."
+      ]
+    },
+    {
+      "versao": "0.1.13",
+      "data": "17 December 2026",
+      "itens": [
+        "Support popup fixed: the text shows in full in all themes.",
+        "The support button resets when the popup closes by link, resize, minimize or focus loss.",
+        "Esc inside the popup also closes it."
+      ]
+    },
+    {
+      "versao": "0.1.12",
+      "data": "17 December 2026",
+      "itens": [
+        "Two-row top bar, with the \"More options\" panel for alerts, look, data and help.",
+        "No system menu bar. The actions are in the app and in the Quit button.",
+        "The \"Learn more\" notice shows over the accounts without hiding them.",
+        "Top bar fixed in the Pokémon and Windows XP themes.",
+        "Correct live counter and faster live loading.",
+        "The app opens only once, comes back from the tray and shows the tray icon.",
+        "Maps with a suffix, such as ancient_pupitar, show the right Pokémon."
+      ]
+    },
+    {
+      "versao": "0.1.11",
+      "data": "16 December 2026",
+      "itens": [
+        "Electron updated to version 45.7.0, with security and stability fixes.",
+        "More reliable site e-mail delivery, such as password recovery and problem reports.",
+        "The installer no longer carries internal site settings."
+      ]
+    },
+    {
+      "versao": "0.1.10",
+      "data": "15 December 2026",
+      "itens": [
+        "Optional platform account: sign up, log in, log out and delete the account in the app.",
+        "Four skins unlocked with a logged-in account: Windows 95/98, Windows XP, Pokémon and Game Boy Color.",
+        "Problem reports sent from the app itself.",
+        "Time limits on sends and a clearer notice about the platform account e-mail."
+      ]
+    },
+    {
+      "versao": "0.1.9",
+      "data": "15 December 2026",
+      "itens": [
+        "The app downloads the new installer and opens it with one click.",
+        "30-day history per account, with a button to export it as CSV.",
+        "The card shows the character level and the active Pokémon level, with the base species image.",
+        "Session, auto bonus, reconnect and live mosaic are more stable.",
+        "Error log on the computer and safer backup import."
+      ]
+    },
+    {
+      "versao": "0.1.8",
+      "data": "15 December 2026",
+      "itens": [
+        "The app shows each ad only in the countries marked in the site panel. Users outside those countries do not see the ad.",
+        "Partner texts in the app follow the site pattern."
+      ]
+    },
+    {
+      "versao": "0.1.7",
+      "data": "15 December 2026",
+      "itens": [
+        "Support button at the top of the app: turns the Mellowtel support on and off. \"Learn more\" explains how it works.",
+        "The site panel saves partners and streamers again.",
+        "GIF and panel picture on the site with generic account names."
+      ]
+    },
+    {
+      "versao": "0.1.6",
+      "data": "15 December 2026",
+      "itens": [
+        "The app speaks English: there is a language button in the header. The choice is saved.",
+        "Button to report a problem by e-mail, with the version and the system already written.",
+        "Keyboard shortcuts: 1 to 4 open the account; G, D and U change the layout."
+      ]
+    },
+    {
+      "versao": "0.1.5",
+      "data": "15 December 2026",
+      "itens": [
+        "The app warns when a new version is out, with a button that opens the download.",
+        "The warning is checked once a day and can be dismissed until the next version.",
+        "24 h XP chart on each account card.",
+        "The partner at the top of the app changes every 1 minute, not on every state read."
+      ]
+    },
+    {
+      "versao": "0.1.4",
+      "data": "14 December 2026",
+      "itens": [
+        "The app reads partners and partner streamers from the site. The list changes in the panel, with no app update.",
+        "Potions and balls field readable in the light theme.",
+        "Check boxes and mouse hover follow the theme."
+      ]
+    },
+    {
+      "versao": "0.1.3",
+      "data": "14 December 2026",
+      "itens": [
+        "The app got the same look as the site: paper, ink and two highlight colours.",
+        "Light and dark theme in the app and on the site. The choice is saved.",
+        "New screenshots of the panel, in the light theme."
+      ]
+    },
+    {
+      "versao": "0.1.2",
+      "data": "14 December 2026",
+      "itens": [
+        "New project icon, in the app, the installer and the site.",
+        "Site with a new look: paper, ink and two highlight colours.",
+        "Real screenshots of the panel and a short GIF showing the accounts."
+      ]
+    },
+    {
+      "versao": "0.1.1",
+      "data": "14 December 2026",
+      "itens": [
+        "The app warns when a new version is out. The warning shows in the app and opens the download page.",
+        "The warning reads the <a href=\"/latest.json\">latest.json</a> file on the site."
+      ]
+    },
+    {
+      "versao": "0.1.0",
+      "data": "14 December 2026",
+      "itens": [
+        "Up to 4 Poke Idle World accounts in one window.",
+        "XP per hour, gold per hour, balance and 24 h history per account.",
+        "Grid, spotlight or single account view.",
+        "Live and cast bonus per account.",
+        "Low item warning and account disconnect warning.",
+        "Read only: the app does not click and does not send action to the game.",
+        "Installer and portable version, with published SHA-256."
+      ],
+      "intro": "First public version, for Windows 10 and 11, 64 bits."
+    }
+  ],
+  "es": [
+    {
+      "versao": "0.3.1",
+      "data": "1 de enero de 2027",
+      "itens": [
+        "Resumen diario: el nombre de la cuenta queda en una línea y el detalle (caídas, vueltas, recargas, inicios de sesión y promedios) pasa a la línea de abajo cuando no cabe al lado. Antes el nombre quedaba apretado letra por letra y el texto se salía del ancho del panel. El mismo arreglo vale para el historial de resúmenes y para el resumen \"Mientras estabas fuera\"."
+      ]
+    },
+    {
+      "versao": "0.3.0",
+      "data": "26 de diciembre de 2026",
+      "itens": [
+        "Producción detenida: con la cuenta en ejecución, si el oro/h y el XP/h quedan en cero o muy por debajo del promedio reciente durante 5 minutos, la tarjeta muestra la etiqueta \"Producción detenida\" y el panel y Discord avisan una vez, con los valores y el promedio. El aviso desaparece cuando la producción vuelve a la normalidad.",
+        "Resumen diario: una vez al día, el panel muestra un resumen de las últimas 24 h (caídas, vueltas, recargas, inicios de sesión, cuentas sin inicio de sesión y promedios de oro/h y XP/h) y, con webhook configurado, envía el mismo texto a Discord.",
+        "Historial de resúmenes: el panel guarda los últimos 7 resúmenes diarios solo con contadores y promedios, sin nombres de cuentas, y compara el día más nuevo con el día anterior y con el promedio de los días anteriores."
+      ]
+    },
+    {
+      "versao": "0.2.9",
+      "data": "25 de diciembre de 2026",
+      "itens": [
+        "Poke Idle World: ajuste interno en el inicio de sesión con Google. La app ahora solo vigila la ventana de inicio de sesión de Google en las cuentas del World, y la ventana sigue limitada al dominio de inicio de sesión de Google y al juego. El uso de la app no cambia."
+      ]
+    },
+    {
+      "versao": "0.2.8",
+      "data": "25 de diciembre de 2026",
+      "itens": [
+        "Poke Idle World: el botón \"Entrar con Google\" vuelve a funcionar. La app ahora permite el popup de Google Identity Services, limitado al dominio de inicio de sesión de Google, y abre la ventana del juego sin Electron en el user agent."
+      ]
+    },
+    {
+      "versao": "0.2.7",
+      "data": "25 de diciembre de 2026",
+      "itens": [
+        "Poke Idle World: las cuentas con la sesión guardada vencida ya no quedan presas en el mensaje \"Sesión inválida o expirada\". La app descarta la copia vencida y abre el inicio de sesión del juego.",
+        "Poke Idle World: cuando el juego rechaza la sesión guardada, la app limpia los tokens de la página y recarga el juego para mostrar el inicio de sesión."
+      ]
+    },
+    {
+      "versao": "0.2.6",
+      "data": "23 de diciembre de 2026",
+      "itens": [
+        "Consentimiento de Mellowtel: el pedido de consentimiento y el identificador ahora quedan en la carpeta de datos de cada edición. Antes quedaban en la carpeta antigua compartida por Multi, PIW y PI.IO.",
+        "El icono propio vuelve a la ventana, la barra de tareas y la bandeja de la app instalada. Antes, el programa instalado mostraba el icono predeterminado de Electron.",
+        "Cada instalación recibe un ID aleatorio anónimo, guardado solo en el computador del usuario. Junta las contagens diarias de la misma instalación para que el panel del sitio muestre usuarios únicos y días de uso, sin nombre, correo, IP ni cuenta del juego.",
+        "Tarjetas de Pokeidle.io: cada cuenta tiene su propio vínculo e inicio de sesión en Twitch, porque el bono del juego es por cuenta. Las cuentas sin vínculo muestran solo una línea compacta con el botón \"Entrar en Twitch\".",
+        "Panel de avisos: los avisos más recientes quedan arriba y los antiguos bajan cuando llega uno nuevo.",
+        "Barra superior: un banner \"Entra en nuestro Discord\" queda a la izquierda, con el mismo tamaño que el área de apoyo, y abre el Discord del proyecto."
+      ]
+    },
+    {
+      "versao": "0.2.5",
+      "data": "23 de diciembre de 2026",
+      "itens": [
+        "Diálogos nativos de Mellowtel: el título ahora muestra el nombre de la app, no el nombre interno.",
+        "La versión actual aparece en la barra de título de la ventana, junto al nombre de la app."
+      ]
+    },
+    {
+      "versao": "0.2.4",
+      "data": "23 de diciembre de 2026",
+      "itens": [
+        "Barra lateral reorganizada: el selector de juegos va primero, luego las cuentas y después de las demás opciones."
+      ]
+    },
+    {
+      "versao": "0.2.3",
+      "data": "22 de diciembre de 2026",
+      "itens": [
+        "Primer inicio: la app muestra el pedido de consentimiento de Mellowtel antes de activar el apoyo. No se comparte nada sin aceptar, y el SDK solo inicia después del aceptar.",
+        "Sección \"Apoyo\" en el panel: interruptor del apoyo, explicación de Mellowtel, enlaces a Términos y Privacidad y el botón \"Gestionar consentimiento\" para activar o desactivar la compartición cuando quieras."
+      ]
+    },
+    {
+      "versao": "0.2.2",
+      "data": "20 de diciembre de 2026",
+      "itens": [
+        "Las cuentas de Poke Idle World abren directo en el juego: la dirección de World volvió a /play?ref=QS84C9H."
+      ]
+    },
+    {
+      "versao": "0.2.1",
+      "data": "20 de diciembre de 2026",
+      "itens": [
+        "Menos uso de CPU: lectura del HUD cada 4 s, lectores más ligeros y tarjetas que solo se redibujan cuando cambian los datos.",
+        "Verificación de salud: una pantalla trabada o parada se recarga sola, con espera creciente y límite de recargas por cuenta.",
+        "Versiones portátiles 0.2.1 de las tres ediciones publicadas junto con los instaladores."
+      ]
+    },
+    {
+      "versao": "0.2.0",
+      "data": "19 de diciembre de 2026",
+      "itens": [
+        "Tres ediciones: Poke Idle Manager (Multi), para PokeIdle.io y Poke Idle World; PIW, solo para Poke Idle World; y PI.IO, solo para PokeIdle.io.",
+        "Actualización automática en segundo plano, con descarga y botón \"Reiniciar y actualizar\".",
+        "PIW conserva las cuentas y sesiones de la versión anterior.",
+        "Hasta 4 cuentas por juego, seis temas, historial de 24 h con exportación CSV y copia de la configuración."
+      ]
+    },
+    {
+      "versao": "0.1.13",
+      "data": "17 de diciembre de 2026",
+      "itens": [
+        "Ventana de \"Saber más\" corregida: el texto se ve completo en todos los temas.",
+        "El botón del apoyo vuelve al estado normal al cerrar la ventana por enlace, redimensionar, minimizar o perder el foco.",
+        "Esc dentro de la ventana también la cierra."
+      ]
+    },
+    {
+      "versao": "0.1.12",
+      "data": "17 de diciembre de 2026",
+      "itens": [
+        "Barra superior en dos filas, con el panel \"Más opciones\" para alertas, apariencia, datos y ayuda.",
+        "Sin la barra de menú del sistema. Las acciones están en la app y en el botón Salir.",
+        "El aviso de \"Saber más\" aparece sobre las cuentas, sin ocultarlas.",
+        "Barra superior corregida en los temas Pokémon y Windows XP.",
+        "Contador de directos correcto y directos que abren más rápido.",
+        "La app abre una sola vez, vuelve de la bandeja y muestra el icono de la bandeja.",
+        "Mapas con sufijo, como ancient_pupitar, muestran el Pokémon correcto."
+      ]
+    },
+    {
+      "versao": "0.1.11",
+      "data": "16 de diciembre de 2026",
+      "itens": [
+        "Electron actualizado a la versión 45.7.0, con correcciones de seguridad y estabilidad.",
+        "Envío de correos del sitio más fiable, como recuperar la contraseña y enviar reportes.",
+        "El instalador ya no lleva configuraciones internas del sitio."
+      ]
+    },
+    {
+      "versao": "0.1.10",
+      "data": "15 de diciembre de 2026",
+      "itens": [
+        "Cuenta de la plataforma opcional: registro, inicio de sesión, salir y borrar la cuenta en la app.",
+        "Cuatro skins liberadas con la cuenta iniciada: Windows 95/98, Windows XP, Pokémon y Game Boy Color.",
+        "Reportes de problemas enviados desde la propia app.",
+        "Límite de envíos por tiempo y aviso más claro sobre el correo de la cuenta de la plataforma."
+      ]
+    },
+    {
+      "versao": "0.1.9",
+      "data": "15 de diciembre de 2026",
+      "itens": [
+        "La app descarga el instalador de la versión nueva y abre la instalación con un clic.",
+        "Historial de 30 días por cuenta, con botón para exportarlo en CSV.",
+        "La tarjeta muestra el nivel del personaje y el nivel del Pokémon activo, con la imagen de la especie base.",
+        "Sesión, bono automático, reconexión y mosaico de directos más estables.",
+        "Registro de errores en la computadora e importación de copia más segura."
+      ]
+    },
+    {
+      "versao": "0.1.8",
+      "data": "15 de diciembre de 2026",
+      "itens": [
+        "La app muestra cada anuncio solo en los países marcados en el panel del sitio. Quien está fuera de esos países no ve el anuncio.",
+        "Los textos de los socios en la app siguen el patrón del sitio."
+      ]
+    },
+    {
+      "versao": "0.1.7",
+      "data": "15 de diciembre de 2026",
+      "itens": [
+        "Botón de apoyo en la parte superior: activa y desactiva el apoyo de Mellowtel. \"Saber más\" explica cómo funciona.",
+        "El panel del sitio vuelve a guardar socios y streamers.",
+        "GIF y foto del panel en el sitio con nombres genéricos de cuenta."
+      ]
+    },
+    {
+      "versao": "0.1.6",
+      "data": "15 de diciembre de 2026",
+      "itens": [
+        "La app habla inglés: hay un botón de idioma en el encabezado. La elección queda guardada.",
+        "Botón para avisar de un problema por correo, con la versión y el sistema ya escritos.",
+        "Atajos de teclado: 1 a 4 abren la cuenta; G, D y U cambian el diseño."
+      ]
+    },
+    {
+      "versao": "0.1.5",
+      "data": "15 de diciembre de 2026",
+      "itens": [
+        "La app avisa cuando hay una versión nueva, con un botón que abre la descarga.",
+        "El aviso se revisa una vez al día y se puede ocultar hasta la próxima versión.",
+        "Gráfico de XP de 24 h en cada tarjeta de cuenta.",
+        "El socio de arriba cambia cada 1 minuto, no en cada lectura del estado."
+      ]
+    },
+    {
+      "versao": "0.1.4",
+      "data": "14 de diciembre de 2026",
+      "itens": [
+        "La app lee socios y streamers socios del sitio. La lista cambia en el panel, sin actualizar la app.",
+        "Campo de pociones y bolas legible en el tema claro.",
+        "Las casillas de marcar y el paso del ratón siguen el tema."
+      ]
+    },
+    {
+      "versao": "0.1.3",
+      "data": "14 de diciembre de 2026",
+      "itens": [
+        "La app recibió el mismo diseño del sitio: papel, tinta y dos colores de destaque.",
+        "Tema claro y oscuro en la app y en el sitio. La elección queda guardada.",
+        "Capturas nuevas del panel, en el tema claro."
+      ]
+    },
+    {
+      "versao": "0.1.2",
+      "data": "14 de diciembre de 2026",
+      "itens": [
+        "Icono nuevo del proyecto, en la app, el instalador y el sitio.",
+        "Sitio con diseño nuevo: papel, tinta y dos colores de destaque.",
+        "Capturas reales del panel y un GIF corto que muestra las cuentas."
+      ]
+    },
+    {
+      "versao": "0.1.1",
+      "data": "14 de diciembre de 2026",
+      "itens": [
+        "La app avisa cuando hay una versión nueva. El aviso aparece en la app y lleva a la página de descarga.",
+        "El aviso lee el archivo <a href=\"/latest.json\">latest.json</a> del sitio."
+      ]
+    },
+    {
+      "versao": "0.1.0",
+      "data": "14 de diciembre de 2026",
+      "itens": [
+        "Hasta 4 cuentas de Poke Idle World en una ventana.",
+        "XP por hora, oro por hora, saldo e historial de 24 h por cuenta.",
+        "Vista en cuadrícula, destacada o de una sola cuenta.",
+        "Bono de directo y de cast por cuenta.",
+        "Aviso de ítem por acabarse y aviso de desconexión de la cuenta.",
+        "Solo lectura: la app no hace clic y no envía acción al juego.",
+        "Instalador y versión portátil, con SHA-256 publicado."
+      ],
+      "intro": "Primera versión pública, para Windows 10 y 11, 64 bits."
+    }
+  ]
+}
