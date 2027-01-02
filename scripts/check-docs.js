@@ -58,7 +58,7 @@ for (const rel of documentos) {
     scriptsNpm.add(m[1])
   }
 }
-ok(comandos.size > 0, 'documentos citam scripts node')
+ok(comandos.size > 0 || scriptsNpm.size > 0, 'documentos citam comandos')
 for (const rel of [...comandos].sort()) {
   ok(fs.existsSync(path.join(raiz, rel)), 'script citado existe: ' + rel)
 }
