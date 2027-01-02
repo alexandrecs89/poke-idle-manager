@@ -344,6 +344,7 @@ async function iniciar() {
     window.IDLE_I18N.onChange(() => {
       render()
       informarPerfilUso()
+      if (typeof guiaAtualizar === 'function') guiaAtualizar()
     })
   }
 
@@ -373,6 +374,7 @@ async function iniciar() {
   appState = await api.getEstado()
   render()
   informarPerfilUso()
+  if (typeof guiaInicial === 'function') guiaInicial()
   try {
     const st = await api.estadoAtualizacao()
     if (st) aplicarEstadoAtualizacao(st)

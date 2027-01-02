@@ -10,6 +10,7 @@
 // Rode sempre que web/downloads.json mudar (o build-downloads.js chama sozinho).
 const fs = require('node:fs')
 const path = require('node:path')
+const { blocoNovidades } = require('./novidades')
 
 const raiz = path.resolve(__dirname, '..')
 const SITE = 'https://pokeidlemanager.com'
@@ -219,6 +220,10 @@ function blocoSecaoHtml(d) {
             <code>Get-FileHash .\\${M.nome} -Algorithm SHA256</code>.
           </p>
           <p class="note">
+            Dá para conferir o arquivo no próprio navegador, sem instalar nada:
+            abra <a href="/verify">conferir SHA-256</a>.
+          </p>
+          <p class="note">
             O app tem um apoio opcional por compartilhamento de banda, desligado por padrão.
             Veja a <a href="/privacy">página de privacidade</a>.
           </p>
@@ -349,8 +354,78 @@ function atualizar({ webDir = path.join(raiz, 'web') } = {}) {
     [blocoMcpHtml(d)],
     'index.html',
   )
+  if (html.includes('<!-- novidades:inicio -->')) {
+    html = trocarBlocos(
+      html,
+      '<!-- novidades:inicio -->',
+      '<!-- novidades:fim -->',
+      [blocoNovidades('pt', webDir)],
+      'index.html',
+    )
+  }
   fs.writeFileSync(htmlPath, html)
-  saida.push('OK   index.html — topo, card, seção Baixar, JSON-LD e MCP na versão ' + d.versao)
+  saida.push('OK   index.html — topo, card, seção Baixar, JSON-LD, MCP e novidades na versão ' + d.versao)
+
+  // ------------------------------------ server-card e .well-known (mesma versao)
+  const cardPath = path.join(webDir, 'server-card.json')
+  if (fs.existsSync(cardPath)) {
+    const card = JSON.parse(fs.readFileSync(cardPath, 'utf8'))
+    card.version = d.versao
+    if (card.serverInfo && typeof card.serverInfo === 'object') card.serverInfo.version = d.versao
+    const textoCard = JSON.stringify(card, null, 2) + '\n'
+    fs.writeFileSync(cardPath, textoCard)
+    const wellKnown = path.join(webDir, '.well-known', 'mcp', 'server-card.json')
+    if (fs.existsSync(wellKnown)) fs.writeFileSync(wellKnown, textoCard)
+    saida.push('OK   server-card.json e .well-known/mcp/server-card.json na versão ' + d.versao)
+  }
+
+  // ------------------------------------------ LEIA-ANTES-DE-PUBLICAR.txt
+  const leiaPath = path.join(webDir, 'LEIA-ANTES-DE-PUBLICAR.txt')
+  if (fs.existsSync(leiaPath)) {
+    const exes = (downloads.arquivos || []).map((a) => '    ' + a.nome).join('\n')
+    const leia = `PUBLICAR NA HOSTINGER — passo a passo
+=====================================
+
+Versao atual: ${d.versao} (tres edicoes: Multi, PIW e PI.IO), instalador e portatil.
+
+Envio por FTP
+-------------
+O deploy usa o arquivo local deploy.env (fora do Git), com os dados da Hostinger:
+  HOSTINGER_FTP_HOST=ftp.pokeidlemanager.com
+  HOSTINGER_FTP_USER=usuario
+  HOSTINGER_FTP_PASS=senha
+  HOSTINGER_FTP_DIR=domains/pokeidlemanager.com/public_html
+  HOSTINGER_FTP_SECURE=ftp
+
+Comandos:
+  node scripts/build-pages.js       -> gera as paginas PT/EN/ES e o sitemap.xml
+  node scripts/publicar.js          -> confere, envia so o que mudou, verifica no ar e registra
+  node scripts/publicar.js --all    -> envia tambem os 6 executaveis e os 3 latest*.json
+  node scripts/publicar.js --dry    -> mostra o plano sem enviar
+  node scripts/publicar.js --rollback <id> -> reenvia o backup de uma publicacao
+
+O que o envio faz:
+  1. Roda check-dados.js, check-versoes.js e check-publicacao.js antes de enviar.
+  2. Pede confirmacao (digite SIM). Use --sim so quando tiver certeza.
+  3. Envia so os arquivos que mudaram (manifesto .deploy-manifest.json, fora do Git).
+  4. Guarda backup dos arquivos pequenos sobrescritos em backups/publicacao/<id>/.
+  5. Confere no ar a pagina inicial, downloads.json, latest*.json e sitemap.xml.
+  6. Anota cada publicacao em backups/publicacao/registro.jsonl.
+
+Ordem do --all:
+  1. Instaladores de publicacao-site/downloads/ (PokeIdleManager-*-Setup-${d.versao}.exe)
+  2. Portateis de publicacao-site/downloads/ (PokeIdleManager-*-Portable-${d.versao}.exe)
+  3. JSONs latest-principal.json, latest.json e latest-pio.json (sempre por ultimo)
+As pastas downloads/, downloads-teste/ etc. na raiz de web/ nunca sao enviadas.
+
+Arquivos desta versao:
+${exes}
+
+Alterar a lista de parceiros: use o painel do site (/painel), nao edite dados.json a mao.
+`
+    fs.writeFileSync(leiaPath, leia)
+    saida.push('OK   LEIA-ANTES-DE-PUBLICAR.txt na versão ' + d.versao)
+  }
 
   return saida
 }

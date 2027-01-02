@@ -19,3 +19,7 @@ scripts/comandos-locais.js
 deploy.env
 release-publico/
 publicacao-site/
+
+# Publicacao do site: manifesto do envio incremental, backups e registro
+deploy-manifest.json
+backups/

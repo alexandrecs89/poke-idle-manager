@@ -1,0 +1,13 @@
+{
+  "versao": "0.3.1",
+  "data": "2027-01-01",
+  "pt": [
+    "Resumo diário: o nome da conta fica em uma linha e o detalhe (quedas, voltas, recargas, logins e médias) vai para a linha de baixo quando não cabe ao lado."
+  ],
+  "en": [
+    "Daily summary: the account name stays on one line and the details (drops, reconnects, reloads, logins and averages) move to the next line when they do not fit beside it."
+  ],
+  "es": [
+    "Resumen diario: el nombre de la cuenta queda en una línea y el detalle (caídas, vueltas, recargas, inicios de sesión y promedios) pasa a la línea de abajo cuando no cabe al lado."
+  ]
+}

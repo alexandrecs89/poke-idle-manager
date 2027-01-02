@@ -621,6 +621,74 @@
     'sem login {0}': ['no login {0}', 'sin inicio de sesión {0}'],
     'ouro/h {0}': ['gold/h {0}', 'oro/h {0}'],
     'XP/h {0}': ['XP/h {0}', 'XP/h {0}'],
+    // Guia de primeiro acesso
+    'Abrir o guia': ['Open the guide', 'Abrir la guía'],
+    Pular: ['Skip', 'Saltar'],
+    Anterior: ['Previous', 'Anterior'],
+    'Próximo': ['Next', 'Siguiente'],
+    Concluir: ['Finish', 'Finalizar'],
+    'Passo {0} de {1}': ['Step {0} of {1}', 'Paso {0} de {1}'],
+    Contas: ['Accounts', 'Cuentas'],
+    Dados: ['Data', 'Datos'],
+    'Opções': ['Options', 'Opciones'],
+    'Bem-vindo ao Poke Idle Manager': [
+      'Welcome to Poke Idle Manager',
+      'Bienvenido a Poke Idle Manager',
+    ],
+    'Este guia mostra o que cada parte do painel faz. Use Próximo para seguir, Pular para fechar agora e o botão ? no topo para abrir o guia de novo.': [
+      'This guide shows what each part of the panel does. Use Next to continue, Skip to close it now and the ? button at the top to open the guide again.',
+      'Esta guía muestra qué hace cada parte del panel. Usa Siguiente para continuar, Saltar para cerrarla ahora y el botón ? de arriba para abrir la guía de nuevo.',
+    ],
+    'Escolha o jogo que quer ver. O painel e os cartões mostram só as contas do jogo escolhido.': [
+      'Choose the game you want to see. The panel and the cards show only the accounts of the chosen game.',
+      'Elige el juego que quieres ver. El panel y las tarjetas muestran solo las cuentas del juego elegido.',
+    ],
+    'Clique em + Conta para adicionar uma conta e faça o login no jogo. Cada jogo aceita até 4 contas. Nos cartões você abre, recarrega, silencia, ajusta o zoom e renomeia cada conta.': [
+      'Click + Account to add an account and log in to the game. Each game accepts up to 4 accounts. On the cards you open, reload, mute, adjust the zoom and rename each account.',
+      'Haz clic en + Cuenta para añadir una cuenta e inicia sesión en el juego. Cada juego acepta hasta 4 cuentas. En las tarjetas abres, recargas, silencias, ajustas el zoom y renombras cada cuenta.',
+    ],
+    'Escolha como mostrar as contas: Grade, Destaque ou Única. Recarregar abre todas de novo. Mude a posição do painel e deixe os cartões menores com Compacto. Ctrl+Shift+L alterna o layout.': [
+      'Choose how to show the accounts: Grid, Spotlight or Single. Reload opens all of them again. Change the panel position and make the cards smaller with Compact. Ctrl+Shift+L switches the layout.',
+      'Elige cómo mostrar las cuentas: Cuadrícula, Destacado o Única. Recargar las abre todas de nuevo. Cambia la posición del panel y haz las tarjetas más pequeñas con Compacto. Ctrl+Shift+L cambia el diseño.',
+    ],
+    'Ligue Abrir lives automaticamente para a conta principal abrir as lives oficiais escondidas e no mudo. Escolha o limite de lives e use Ver lives para trocar para as lives. As horas e os pontos viram bônus no jogo.': [
+      'Turn on Open lives automatically so the main account opens the official lives hidden and muted. Choose the lives limit and use Show lives to switch to the lives. Hours and points become bonuses in the game.',
+      'Activa Abrir directos automáticamente para que la cuenta principal abra los directos oficiales ocultos y silenciados. Elige el límite de directos y usa Ver directos para cambiar a los directos. Las horas y los puntos se convierten en bonos en el juego.',
+    ],
+    'Aqui você vê o uso de CPU, memória e GPU do app. A recarga automática recarrega as páginas quando a memória passa do limite que você definir (0 desliga).': [
+      'Here you see the app CPU, memory and GPU use. Automatic reload reloads the pages when the memory goes above the limit you set (0 turns it off).',
+      'Aquí ves el uso de CPU, memoria y GPU de la app. La recarga automática recarga las páginas cuando la memoria supera el límite que definas (0 lo desactiva).',
+    ],
+    'Ligue o aviso de poções, bolas ou revives e escolha o número mínimo. Escolha onde o aviso aparece: Painel, Avisos ou Som. Com o webhook do Discord, os avisos também vão para o seu servidor.': [
+      'Turn on the warning for potions, balls or revives and choose the minimum number. Choose where the warning appears: Panel, Notices or Sound. With the Discord webhook, notices also go to your server.',
+      'Activa el aviso de pociones, bolas o revives y elige el número mínimo. Elige dónde aparece el aviso: Panel, Avisos o Sonido. Con el webhook de Discord, los avisos también van a tu servidor.',
+    ],
+    'Avisos e resumos': ['Notices and summaries', 'Avisos y resúmenes'],
+    'A lista Avisos mostra o que aconteceu, com a hora de cada aviso. Quando você volta, o painel mostra o resumo do tempo fora; uma vez por dia aparecem o resumo diário e o histórico dos últimos 7 dias.': [
+      'The Notices list shows what happened, with the time of each notice. When you come back, the panel shows the summary of the time away; once a day the daily summary and the last 7 days history appear.',
+      'La lista Avisos muestra lo que pasó, con la hora de cada aviso. Cuando vuelves, el panel muestra el resumen del tiempo fuera; una vez al día aparecen el resumen diario y el historial de los últimos 7 días.',
+    ],
+    'O Modo transmissão esconde os nomes das contas na tela, nos avisos e no Discord. Escolha o Tema aqui e o idioma no botão EN, ES ou PT no topo.': [
+      'Streamer mode hides the account names on screen, in notices and on Discord. Choose the Theme here and the language in the EN, ES or PT button at the top.',
+      'El Modo transmisión oculta los nombres de las cuentas en pantalla, en los avisos y en Discord. Elige el Tema aquí y el idioma en el botón EN, ES o PT de arriba.',
+    ],
+    'Exportar histórico salva as últimas 24 h em CSV. Exportar backup guarda contas e ajustes, e Importar backup traz tudo de volta. Verificar atualização busca uma versão nova.': [
+      'Export history saves the last 24 h as CSV. Export backup keeps accounts and options, and Import backup brings everything back. Check for updates looks for a new version.',
+      'Exportar historial guarda las últimas 24 h en CSV. Exportar copia guarda cuentas y ajustes, e Importar copia lo recupera todo. Buscar actualización busca una versión nueva.',
+    ],
+    'O apoio é opcional: usa um pouco da sua internet sem uso com o Mellowtel e gera uma receita pequena para o projeto. Você liga e desliga quando quiser.': [
+      'Support is optional: it uses a little of your unused internet through Mellowtel and generates a small revenue for the project. You turn it on and off whenever you want.',
+      'El apoyo es opcional: usa un poco de tu internet sin usar mediante Mellowtel y genera un pequeño ingreso para el proyecto. Lo activas y desactivas cuando quieras.',
+    ],
+    'Manter ativo impede o Windows de suspender o app. Abrir com o Windows inicia o app junto com o sistema. Sair fecha o app por completo.': [
+      'Keep awake stops Windows from suspending the app. Open with Windows starts the app with the system. Quit closes the app completely.',
+      'Mantener activo impide que Windows suspenda la app. Abrir con Windows inicia la app junto con el sistema. Salir cierra la app por completo.',
+    ],
+    'Tudo pronto': ['All set', 'Todo listo'],
+    'Agora é só usar o painel. Para ver o guia de novo, clique no botão ? no topo do painel.': [
+      'Now just use the panel. To see the guide again, click the ? button at the top of the panel.',
+      'Ahora solo usa el panel. Para ver la guía de nuevo, haz clic en el botón ? de arriba del panel.',
+    ],
   }
 
   let idioma = 'pt'

@@ -1,0 +1,47 @@
+name: Release no GitHub
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Versao X.Y.Z publicada no site (vazio = ler do site)'
+        required: false
+        default: ''
+      indexnow:
+        description: 'Avisar o IndexNow depois da release'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Baixar e conferir os arquivos do site
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          if [ -n "$VERSAO" ]; then
+            node scripts/release-online.js --versao "$VERSAO"
+          else
+            node scripts/release-online.js
+          fi
+      - name: Criar release no GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSAO=$(cat release-publico/VERSAO.txt | tr -d '\r\n')
+          if gh release view "v$VERSAO" >/dev/null 2>&1; then
+            echo "A release v$VERSAO ja existe. Nada foi criado."
+            exit 1
+          fi
+          gh release create "v$VERSAO" release-publico/*.exe release-publico/SHA256SUMS.txt release-publico/NOTAS-DA-VERSAO.md --title "$VERSAO" --notes-file release-publico/NOTAS-DA-VERSAO.md
+      - name: Avisar o IndexNow
+        if: ${{ inputs.indexnow }}
+        run: node scripts/indexnow.js

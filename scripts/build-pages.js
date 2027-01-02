@@ -20,25 +20,43 @@ const path = require('node:path');
 
 const webDir = path.resolve(__dirname, '..', 'web');
 const SITE = 'https://pokeidlemanager.com';
-const HOJE = '2027-01-01';
+const { blocoNovidades } = require('./novidades');
 
 // Tamanho e SHA-256 dos instaladores vem do downloads.json, para o site nunca
 // mostrar os dados de outra versao.
 const downloads = JSON.parse(fs.readFileSync(path.join(webDir, 'downloads.json'), 'utf8'));
+// A data das paginas e a data do downloads.json (a ultima atualizacao real).
+const HOJE = /^\d{4}-\d{2}-\d{2}$/.test(String(downloads.atualizadoEm || ''))
+  ? String(downloads.atualizadoEm)
+  : '2027-01-01';
+const VERSAO = String(downloads.versao || '');
 function instalador(edicao) {
   const item = (downloads.arquivos || []).find((a) => a.tipo === 'instalador' && a.edicao === edicao);
   if (!item) throw new Error('falta o instalador de ' + edicao + ' em web/downloads.json');
   const bytes = String(item.bytes);
+  const mb = (item.bytes / 1048576).toFixed(1);
   return {
+    nome: item.nome,
+    rel: '/downloads/' + item.nome,
+    url: item.url,
     sha256: item.sha256,
-    mb: (item.bytes / 1048576).toFixed(1),
+    mb,
+    mbPt: mb.replace('.', ','),
     bytes: bytes.replace(/\B(?=(\d{3})+(?!\d))/g, '.'),
     bytesEn: bytes.replace(/\B(?=(\d{3})+(?!\d))/g, ','),
   };
 }
+function portatil(edicao) {
+  const item = (downloads.arquivos || []).find((a) => a.tipo === 'portatil' && a.edicao === edicao);
+  if (!item) throw new Error('falta o portatil de ' + edicao + ' em web/downloads.json');
+  return { nome: item.nome, rel: '/downloads/' + item.nome, url: item.url };
+}
 const SETUP_MULTI = instalador('Multi');
 const SETUP_PIW = instalador('PIW');
 const SETUP_PIO = instalador('PI.IO');
+const PORT_MULTI = portatil('Multi');
+const PORT_PIW = portatil('PIW');
+const PORT_PIO = portatil('PI.IO');
 
 // Data longa a partir de HOJE, para o aviso "Última atualização" de cada idioma.
 const MESES = {
@@ -72,6 +90,9 @@ const RODAPE = [
   ['/changelog', 'Changelog'],
   ['/author', 'Autor'],
   ['/what-it-reads', 'O que o app lê'],
+  ['/first-access', 'Primeiro acesso'],
+  ['/faq', 'Perguntas'],
+  ['/verify', 'Conferir arquivo'],
   ['/about', 'Sobre'],
   ['/contact', 'Contato'],
   ['/terms', 'Termos'],
@@ -187,6 +208,7 @@ ${JSON.stringify(p.jsonld, null, 2)}
     <style>${CSS}    </style>
     <link rel="stylesheet" href="/estilo.css?v=7" />
     <script src="/tema.js?v=3" defer></script>
+    <script src="/cliques.js" defer></script>
   </head>
   <body>
     <header>
@@ -203,6 +225,7 @@ ${MENU.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\n')
       <h1>${p.h1}</h1>
       <p class="date">Última atualização: ${dataLonga('pt')}</p>
 ${p.corpo}
+${p.arquivo === 'en/index.html' ? blocoNovidades('en', webDir) : p.arquivo === 'es/index.html' ? blocoNovidades('es', webDir) : ''}
     </main>
 
     <footer>
@@ -301,7 +324,7 @@ PAGINAS.push({
         <a class="card" href="/guide/four-accounts"><b>Até 4 contas em uma janela</b><span>Como abrir, nomear e alternar entre as contas.</span></a>
         <a class="card" href="/guide/xp-per-hour"><b>XP por hora e ouro</b><span>O que cada número do cartão mostra e o que é o histórico de 24 h.</span></a>
         <a class="card" href="/guide/live-bonus"><b>Bônus de live</b><span>As 5 lives, os 2 destaques e os 35% ou 25%.</span></a>
-        <a class="card" href="/guide/install"><b>Instalação e conferência</b><span>Instalador 0.3.1, aviso do Windows e SHA-256.</span></a>
+        <a class="card" href="/guide/install"><b>Instalação e conferência</b><span>Instalador ${VERSAO}, aviso do Windows e SHA-256.</span></a>
         <a class="card" href="/guide/read-only"><b>O que o app lê</b><span>Leitura só, sem clique, sem senha guardada e sem aposta.</span></a>
       </div>
 
@@ -311,7 +334,7 @@ PAGINAS.push({
         Veja a <a href="/requirements">página de requisitos</a>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Baixar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Baixar instalador</a>
       </p>
 `,
 });
@@ -321,7 +344,7 @@ PAGINAS.push({
   arquivo: 'requisitos.html',
   titulo: 'Requisitos — Poke Idle Manager',
   descricao:
-    'O que o Poke Idle Manager precisa para rodar: Windows 10 ou 11 de 64 bits, conexão com a internet, uma conta no jogo e 125,3 MB de arquivo.',
+    `O que o Poke Idle Manager precisa para rodar: Windows 10 ou 11 de 64 bits, conexão com a internet, uma conta no jogo e ${SETUP_MULTI.mbPt} MB de arquivo.`,
   kicker: 'Requisitos',
   h1: 'Requisitos para rodar o app',
   jsonld: {
@@ -348,7 +371,7 @@ PAGINAS.push({
           <tr><td><b>Windows 10 ou 11</b></td><td class="sim">Sim</td><td>Versão de 64 bits.</td></tr>
           <tr><td><b>Conexão com a internet</b></td><td class="sim">Sim</td><td>O jogo roda no navegador. Sem internet, a conta não carrega.</td></tr>
           <tr><td><b>Conta em PokeIdle.io ou Poke Idle World</b></td><td class="sim">Sim</td><td>O app não cria conta. A conta é criada no site do jogo.</td></tr>
-          <tr><td><b>125,3 MB livres</b></td><td class="sim">Sim</td><td>É o tamanho do instalador.</td></tr>
+          <tr><td><b>${SETUP_MULTI.mbPt} MB livres</b></td><td class="sim">Sim</td><td>É o tamanho do instalador.</td></tr>
           <tr><td><b>Cadastro no site do app</b></td><td class="sim">Opcional</td><td>O cadastro é opcional, no app. Pede e-mail e senha; o site guarda o hash da senha.</td></tr>
           <tr><td><b>Pagamento ou cartão</b></td><td class="nao">Não</td><td>O app é grátis.</td></tr>
           <tr><td><b>macOS, Linux, Android ou iPhone</b></td><td class="nao">Não</td><td>Esta versão é só para Windows.</td></tr>
@@ -363,7 +386,7 @@ PAGINAS.push({
 
       <h2>Espaço em disco</h2>
       <p>
-        O instalador tem 125,3 MB. As três edições (Multi, PIW e PI.IO) têm o mesmo tamanho.
+        O instalador tem ${SETUP_MULTI.mbPt} MB. As três edições (Multi, PIW e PI.IO) têm o mesmo tamanho.
       </p>
 
       <h2>Primeira vez</h2>
@@ -374,7 +397,7 @@ PAGINAS.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Baixar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Baixar instalador</a>
       </p>
 `,
 });
@@ -430,7 +453,7 @@ PAGINAS.push({
         <tbody>
           <tr><td><b>Jogos</b></td><td>PokeIdle.io e Poke Idle World</td><td>Só Poke Idle World</td><td>Só PokeIdle.io</td></tr>
           <tr><td><b>Dados da versão antiga</b></td><td class="nao">Não</td><td class="sim">Sim</td><td class="nao">Não</td></tr>
-          <tr><td><b>Tamanho</b></td><td>125,3 MB</td><td>125,3 MB</td><td>125,3 MB</td></tr>
+          <tr><td><b>Tamanho</b></td><td>${SETUP_MULTI.mbPt} MB</td><td>${SETUP_MULTI.mbPt} MB</td><td>${SETUP_MULTI.mbPt} MB</td></tr>
           <tr><td><b>Preço</b></td><td>Zero</td><td>Zero</td><td>Zero</td></tr>
         </tbody>
       </table>
@@ -815,7 +838,7 @@ PAGINAS.push({
         leitura do WebSocket fica em <code>src/main.ts</code>.
       </p>
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Baixar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Baixar instalador</a>
         <a class="cta ghost" href="/guide/read-only">Ver o guia de segurança</a>
       </p>
 `,
@@ -868,7 +891,7 @@ ${listaPassos(fourAccounts.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Baixar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -925,7 +948,7 @@ ${listaPassos(xpGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Baixar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -979,7 +1002,7 @@ ${listaPassos(bonusGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Baixar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Baixar instalador</a>
         <a class="cta ghost" href="/guides">Ver os outros guias</a>
       </p>
 `,
@@ -995,10 +1018,10 @@ const installGuide = {
   tempo: 'PT5M',
   passos: [
     { titulo: 'Escolha o arquivo', texto: 'Multi é a edição principal e atende PokeIdle.io e Poke Idle World. PIW e PI.IO atendem um jogo só.' },
-    { titulo: 'Baixe pelo site', texto: 'Baixe em pokeidlemanager.com. O instalador tem 125,3 MB.' },
+    { titulo: 'Baixe pelo site', texto: `Baixe em pokeidlemanager.com. O instalador tem ${SETUP_MULTI.mbPt} MB.` },
     { titulo: 'Passe pelo aviso do Windows', texto: 'Se o SmartScreen aparecer, clique em Mais informações e depois em Executar assim mesmo.' },
     { titulo: 'Instale', texto: 'O instalador cria o atalho na área de trabalho.' },
-    { titulo: 'Confira o SHA-256', texto: 'No PowerShell, rode Get-FileHash .\\PokeIdleManager-Multi-Setup-0.3.1.exe -Algorithm SHA256 e compare com o valor do site.' },
+    { titulo: 'Confira o SHA-256', texto: `No PowerShell, rode Get-FileHash .\\${SETUP_MULTI.nome} -Algorithm SHA256 e compare com o valor do site.` },
   ],
 };
 PAGINAS.push({
@@ -1006,7 +1029,7 @@ PAGINAS.push({
   jsonld: comoFazer(installGuide),
   corpo: `
       <p>
-        O app instala a partir de um arquivo .exe de 125,3 MB. Não há instalador de terceiro, não há anúncio e não há cadastro.
+        O app instala a partir de um arquivo .exe de ${SETUP_MULTI.mbPt} MB. Não há instalador de terceiro, não há anúncio e não há cadastro.
       </p>
 ${listaPassos(installGuide.passos)}
 
@@ -1037,9 +1060,9 @@ ${listaPassos(installGuide.passos)}
       <h2>Versão portátil</h2>
       <p>
         As três edições também têm versão portátil (.exe sem instalação):
-        <a href="/downloads/PokeIdleManager-Multi-Portable-0.3.1.exe" download>Multi</a>,
-        <a href="/downloads/PokeIdleManager-PIW-Portable-0.3.1.exe" download>PIW</a> e
-        <a href="/downloads/PokeIdleManager-PIO-Portable-0.3.1.exe" download>PI.IO</a>.
+        <a href="${PORT_MULTI.rel}" download>Multi</a>,
+        <a href="${PORT_PIW.rel}" download>PIW</a> e
+        <a href="${PORT_PIO.rel}" download>PI.IO</a>.
       </p>
 
       <h2>Como remover</h2>
@@ -1048,7 +1071,7 @@ ${listaPassos(installGuide.passos)}
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Baixar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Baixar instalador</a>
       </p>
 `,
 });
@@ -1166,6 +1189,227 @@ PAGINAS.push({
 `,
 });
 
+// ---------------------------------------------- primeiro acesso e FAQ e conferir
+const primeiroAcesso = {
+  arquivo: 'primeiro-acesso.html',
+  titulo: 'Primeiro acesso — o guia do Poke Idle Manager',
+  descricao:
+    'O guia de primeiro acesso do Poke Idle Manager mostra cada função do painel em passos: contas, layout, lives, alertas, aparência, dados e opções. Ele abre no primeiro uso, pode ser pulado e reaberto pelo botão ?.',
+  kicker: 'Primeiro acesso',
+  h1: 'O guia de primeiro acesso',
+  tempo: 'PT5M',
+  passos: [
+    { titulo: 'Boas-vindas', texto: 'No primeiro uso, o app abre um guia que mostra o que cada parte do painel faz. Use Próximo para seguir e Pular para fechar agora.' },
+    { titulo: 'Jogos', texto: 'Escolha o jogo que quer ver. O painel e os cartões mostram só as contas do jogo escolhido.' },
+    { titulo: 'Contas', texto: 'Clique em + Conta e faça o login no jogo. Cada jogo aceita até 4 contas. Nos cartões você abre, recarrega, silencia, ajusta o zoom e renomeia cada conta.' },
+    { titulo: 'Layout', texto: 'Escolha Grade, Destaque ou Única. Recarregar abre todas de novo. Mude a posição do painel e use Compacto para cartões menores. Ctrl+Shift+L troca o layout.' },
+    { titulo: 'Lives automáticas', texto: 'Ligue Abrir lives automaticamente para a conta principal abrir as lives oficiais escondidas e no mudo. Escolha o limite de lives e use Ver lives para trocar para as lives.' },
+    { titulo: 'Desempenho', texto: 'Aqui você vê o uso de CPU, memória e GPU do app. A recarga automática recarrega as páginas quando a memória passa do limite que você definir (0 desliga).' },
+    { titulo: 'Alertas', texto: 'Ligue o aviso de poções, bolas ou revives e escolha o número mínimo. Escolha onde o aviso aparece: Painel, Avisos ou Som. Com o webhook do Discord, os avisos também vão para o seu servidor.' },
+    { titulo: 'Avisos e resumos', texto: 'A lista Avisos mostra o que aconteceu, com a hora de cada aviso. Quando você volta, o painel mostra o resumo do tempo fora; uma vez por dia aparecem o resumo diário e o histórico dos últimos 7 dias.' },
+    { titulo: 'Aparência', texto: 'O Modo transmissão esconde os nomes das contas na tela, nos avisos e no Discord. Escolha o Tema e o idioma no botão EN, ES ou PT no topo.' },
+    { titulo: 'Dados', texto: 'Exportar histórico salva as últimas 24 h em CSV. Exportar backup guarda contas e ajustes, e Importar backup traz tudo de volta. Verificar atualização busca uma versão nova.' },
+    { titulo: 'Apoio', texto: 'O apoio é opcional: usa um pouco da sua internet sem uso com o Mellowtel e gera uma receita pequena para o projeto. Você liga e desliga quando quiser.' },
+    { titulo: 'Opções', texto: 'Manter ativo impede o Windows de suspender o app. Abrir com o Windows inicia o app junto com o sistema. Sair fecha o app por completo.' },
+    { titulo: 'Tudo pronto', texto: 'Agora é só usar o painel. Para ver o guia de novo, clique no botão ? no topo do painel.' },
+  ],
+};
+PAGINAS.push({
+  ...primeiroAcesso,
+  jsonld: comoFazer(primeiroAcesso),
+  corpo: `
+      <p>
+        Na primeira vez que o app abre, um guia mostra cada função do painel em passos.
+        O bloco atual fica destacado e o cartão do guia aparece ao lado dele. O guia pode ser
+        pulado a qualquer momento e reaberto depois pelo botão <b>?</b> no topo do painel.
+      </p>
+${listaPassos(primeiroAcesso.passos)}
+
+      <h2>O que o guia cobre</h2>
+      <p>
+        Jogos, contas, layout, lives automáticas, desempenho, alertas, avisos e resumos,
+        aparência, dados, apoio e opções. São as mesmas seções do painel do app.
+      </p>
+
+      <h2>Depois de instalar</h2>
+      <p>
+        Veja o <a href="/guide/install">guia de instalação e conferência</a>, o
+        <a href="/guide/four-accounts">guia de até 4 contas</a> e as
+        <a href="/faq">perguntas frequentes</a>.
+      </p>
+
+      <p>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Baixar instalador</a>
+        <a class="cta ghost" href="/guides">Ver os outros guias</a>
+      </p>
+`,
+});
+
+const PERGUNTAS_FAQ = [
+  {
+    pergunta: 'O app joga por mim?',
+    resposta: 'Não. Ele não envia clique nem ação para o jogo. Só lê os números que já aparecem na tela e organiza as lives que você escolher.',
+  },
+  {
+    pergunta: 'É seguro colocar minha conta?',
+    resposta: 'O login acontece dentro do app, na página oficial do jogo. O app não vê nem guarda sua senha; guarda só a sessão que o jogo cria, no seu computador.',
+  },
+  {
+    pergunta: 'Preciso pagar alguma coisa?',
+    resposta: 'Não. O app é grátis. O projeto se mantém com links de parceiros e com o apoio opcional de quem quiser ajudar.',
+  },
+  {
+    pergunta: 'Qual é a diferença entre Multi, PIW e PI.IO?',
+    resposta: 'Multi é o programa principal e atende PokeIdle.io e Poke Idle World. PIW atende só o Poke Idle World, com os dados da versão antiga. PI.IO atende só o PokeIdle.io.',
+  },
+  {
+    pergunta: 'Quantas contas posso usar?',
+    resposta: 'Até 4 contas por jogo. O app não ajuda a passar desse limite.',
+  },
+  {
+    pergunta: 'Funciona no Mac ou no celular?',
+    resposta: 'Não. Esta versão é só para Windows 10 e 11. A página que você está vendo é apenas o guia e o download.',
+  },
+  {
+    pergunta: 'O app é oficial do jogo?',
+    resposta: 'Não. É um painel independente, feito por um jogador. Não tem vínculo com os criadores do PokeIdle.io nem do Poke Idle World.',
+  },
+];
+PAGINAS.push({
+  arquivo: 'perguntas.html',
+  titulo: 'Perguntas frequentes — Poke Idle Manager',
+  descricao: 'Respostas curtas sobre o Poke Idle Manager: leitura só, segurança da conta, preço, diferença entre as edições, limite de contas e sistema.',
+  kicker: 'Perguntas frequentes',
+  h1: 'Perguntas frequentes',
+  jsonld: {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${SITE}/perguntas.html#faq`,
+    inLanguage: 'pt-BR',
+    publisher: organizacao(),
+    mainEntity: PERGUNTAS_FAQ.map((item) => ({
+      '@type': 'Question',
+      name: item.pergunta,
+      acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+    })),
+  },
+  corpo: `
+      <p>Respostas curtas para as dúvidas mais comuns. Cada resposta também aparece na página inicial e no servidor MCP.</p>
+      <div class="box">
+${PERGUNTAS_FAQ.map((item) => `        <h3 style="margin-top:0">${item.pergunta}</h3>\n        <p>${item.resposta}</p>`).join('\n')}
+      </div>
+
+      <h2>Onde ler mais</h2>
+      <p>
+        <a href="/guide/install">Guia de instalação</a>,
+        <a href="/guide/read-only">o que o app lê do jogo</a>,
+        <a href="/first-access">primeiro acesso</a> e
+        <a href="/guides">todos os guias</a>.
+      </p>
+
+      <p>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Baixar instalador</a>
+      </p>
+`,
+});
+
+const conferirPagina = {
+  arquivo: 'conferir.html',
+  titulo: 'Conferir o arquivo baixado (SHA-256) — Poke Idle Manager',
+  descricao:
+    'Confira no próprio navegador se o instalador ou o portátil do Poke Idle Manager baixado é igual ao publicado: o site calcula o SHA-256 do seu arquivo e compara com o valor oficial.',
+  kicker: 'Conferência',
+  h1: 'Conferir o arquivo baixado',
+};
+PAGINAS.push({
+  ...conferirPagina,
+  jsonld: artigo(conferirPagina),
+  corpo: `
+      <p>
+        Escolha o arquivo .exe que você baixou. O seu navegador calcula o SHA-256 do arquivo
+        e compara com o valor publicado em <a href="/downloads.json">downloads.json</a>.
+        O arquivo não é enviado para lugar nenhum: o cálculo acontece no seu computador.
+      </p>
+
+      <div class="box">
+        <p><label for="arquivo"><b>Arquivo baixado</b></label></p>
+        <p style="margin-top:8px"><input id="arquivo" type="file" accept=".exe" /></p>
+        <p id="resultado" style="margin-top:10px">Nenhum arquivo escolhido.</p>
+      </div>
+
+      <h2>Hashes publicados</h2>
+      <div class="box">
+        <p id="lista-hashes">Carregando downloads.json...</p>
+      </div>
+
+      <p>
+        A conferência também funciona no PowerShell:
+        <code>Get-FileHash .\\NOME-DO-ARQUIVO.exe -Algorithm SHA256</code>.
+        Se o valor não bater, apague o arquivo e baixe de novo pelo site.
+      </p>
+
+      <script>
+        (function () {
+          var lista = document.getElementById('lista-hashes');
+          var resultado = document.getElementById('resultado');
+          var campo = document.getElementById('arquivo');
+          var arquivos = [];
+
+          function hex(buffer) {
+            return Array.from(new Uint8Array(buffer))
+              .map(function (b) { return b.toString(16).padStart(2, '0') })
+              .join('');
+          }
+
+          fetch('/downloads.json')
+            .then(function (r) { return r.json() })
+            .then(function (dados) {
+              arquivos = dados.arquivos || [];
+              lista.innerHTML = '';
+              arquivos.forEach(function (item) {
+                var p = document.createElement('p');
+                p.style.margin = '0 0 8px';
+                p.textContent = item.nome + ': ' + item.sha256;
+                lista.appendChild(p);
+              });
+            })
+            .catch(function () {
+              lista.textContent = 'Não consegui ler downloads.json. Recarregue a página.';
+            });
+
+          campo.addEventListener('change', function () {
+            var arquivo = campo.files && campo.files[0];
+            if (!arquivo) { resultado.textContent = 'Nenhum arquivo escolhido.'; return; }
+            if (!window.crypto || !window.crypto.subtle) {
+              resultado.textContent = 'Este navegador não calcula SHA-256. Use o PowerShell.';
+              return;
+            }
+            resultado.textContent = 'Calculando SHA-256 de ' + arquivo.name + '...';
+            arquivo.arrayBuffer()
+              .then(function (buffer) { return window.crypto.subtle.digest('SHA-256', buffer) })
+              .then(function (hash) {
+                var valor = hex(hash);
+                var nome = arquivo.name.toLowerCase();
+                var item = arquivos.find(function (a) { return a.nome.toLowerCase() === nome });
+                if (item && item.sha256 === valor) {
+                  resultado.textContent = 'OK: o arquivo ' + arquivo.name + ' é igual ao publicado (SHA-256 ' + valor + ').';
+                } else if (item) {
+                  resultado.textContent = 'DIFERENTE: o SHA-256 de ' + arquivo.name + ' é ' + valor + ', mas o publicado é ' + item.sha256 + '. Apague o arquivo e baixe de novo.';
+                } else if (arquivos.some(function (a) { return a.sha256 === valor })) {
+                  resultado.textContent = 'OK: o SHA-256 de ' + arquivo.name + ' é igual ao de um arquivo publicado (' + valor + ').';
+                } else {
+                  resultado.textContent = 'NÃO CONFERE: o SHA-256 de ' + arquivo.name + ' é ' + valor + ' e não está em downloads.json.';
+                }
+              })
+              .catch(function (erro) {
+                resultado.textContent = 'Não consegui ler o arquivo: ' + erro.message;
+              });
+          });
+        })();
+      </script>
+`,
+});
+
 // ------------------------------------------------------------- inglês (/en/)
 // As páginas em inglês repetem o conteúdo das principais páginas em português.
 // O layout é o mesmo; mudam o menu, o rodapé e o idioma.
@@ -1220,6 +1464,7 @@ ${JSON.stringify(p.jsonld, null, 2)}
     <style>${CSS}    </style>
     <link rel="stylesheet" href="/estilo.css?v=7" />
     <script src="/tema.js?v=3" defer></script>
+    <script src="/cliques.js" defer></script>
   </head>
   <body>
     <header>
@@ -1236,6 +1481,7 @@ ${MENU_EN.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\
       <h1>${p.h1}</h1>
       <p class="date">Last update: ${dataLonga('en')}</p>
 ${p.corpo}
+${p.arquivo === 'en/index.html' ? blocoNovidades('en', webDir) : p.arquivo === 'es/index.html' ? blocoNovidades('es', webDir) : ''}
     </main>
 
     <footer>
@@ -1270,7 +1516,7 @@ function artigoEn(p, tipo = 'Article') {
 
 const DOWNLOADS_EN = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Download installer</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Download installer</a>
       </p>`;
 
 const PAGINAS_EN = [];
@@ -1321,13 +1567,13 @@ PAGINAS_EN.push({
 
       <h2>Download</h2>
 
-      <p>Version 0.3.1 for Windows 10 and 11, 64 bits. Poke Idle Manager is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO are separate editions for one game only. Each edition also has a portable version, published on this page.</p>
+      <p>Version ${VERSAO} for Windows 10 and 11, 64 bits. Poke Idle Manager is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO are separate editions for one game only. Each edition also has a portable version, published on this page.</p>
 
       <div class="box">
         <p class="kicker" style="margin:0 0 4px">Main edition · recommended</p>
         <h3 style="margin-top:0">Poke Idle Manager (Multi) — PokeIdle.io and Poke Idle World</h3>
         <p>The main app serves both games, with up to 4 accounts per game. Use this edition if you play PokeIdle.io, Poke Idle World or both.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Download Poke Idle Manager (.exe)</a></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="${SETUP_MULTI.rel}" download>Download Poke Idle Manager (.exe)</a></p>
         <p style="margin-top:10px">Size: ${SETUP_MULTI.mb} MB (${SETUP_MULTI.bytesEn} bytes).</p>
         <p>SHA-256: <code>${SETUP_MULTI.sha256}</code></p>
       </div>
@@ -1335,7 +1581,7 @@ PAGINAS_EN.push({
       <div class="box">
         <h3 style="margin-top:0">PIW — Poke Idle World only</h3>
         <p>Separate edition for Poke Idle World only. Uses the same data folder as the old version and keeps your accounts.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIW-Setup-0.3.1.exe" download>Download PIW (.exe)</a></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="${SETUP_PIW.rel}" download>Download PIW (.exe)</a></p>
         <p style="margin-top:10px">Size: ${SETUP_PIW.mb} MB (${SETUP_PIW.bytesEn} bytes).</p>
         <p>SHA-256: <code>${SETUP_PIW.sha256}</code></p>
       </div>
@@ -1343,7 +1589,7 @@ PAGINAS_EN.push({
       <div class="box">
         <h3 style="margin-top:0">PI.IO — PokeIdle.io only</h3>
         <p>Separate edition for PokeIdle.io only.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIO-Setup-0.3.1.exe" download>Download PI.IO (.exe)</a></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="${SETUP_PIO.rel}" download>Download PI.IO (.exe)</a></p>
         <p style="margin-top:10px">Size: ${SETUP_PIO.mb} MB (${SETUP_PIO.bytesEn} bytes).</p>
         <p>SHA-256: <code>${SETUP_PIO.sha256}</code></p>
       </div>
@@ -1352,14 +1598,14 @@ PAGINAS_EN.push({
         <h3 style="margin-top:0">Portable version (.exe without installation)</h3>
         <p>No install and no shortcut: just open the file. Same functions as the installer.</p>
         <p style="margin-top:10px">
-          <a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Portable-0.3.1.exe" download>Multi portable (.exe)</a>
-          <a class="cta ghost" href="/downloads/PokeIdleManager-PIW-Portable-0.3.1.exe" download>PIW portable (.exe)</a>
-          <a class="cta ghost" href="/downloads/PokeIdleManager-PIO-Portable-0.3.1.exe" download>PI.IO portable (.exe)</a>
+          <a class="cta" style="margin-top:0" href="${PORT_MULTI.rel}" download>Multi portable (.exe)</a>
+          <a class="cta ghost" href="${PORT_PIW.rel}" download>PIW portable (.exe)</a>
+          <a class="cta ghost" href="${PORT_PIO.rel}" download>PI.IO portable (.exe)</a>
         </p>
       </div>
 
       <p style="margin-top:14px">
-        To check a file, run <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.3.1.exe -Algorithm SHA256</code> in PowerShell.
+        To check a file, run <code>Get-FileHash .\\${SETUP_MULTI.nome} -Algorithm SHA256</code> in PowerShell.
         The Windows SmartScreen may warn on first run, because the app has no paid code signature yet.
         Click "More info" and then "Run anyway". The same data is in
         <a href="/downloads.json">downloads.json</a>.
@@ -1412,7 +1658,7 @@ PAGINAS_EN.push({
         <a class="card" href="/en/guide/four-accounts"><b>Up to 4 accounts in one window</b><span>How to add, name and switch accounts.</span></a>
         <a class="card" href="/en/guide/xp-per-hour"><b>XP per hour and gold</b><span>What each number on the card means.</span></a>
         <a class="card" href="/en/guide/live-bonus"><b>Live bonus</b><span>The 5 lives, the 2 highlights and the 35% or 25%.</span></a>
-        <a class="card" href="/en/guide/install"><b>Install and check</b><span>Installer 0.3.1, Windows warning and SHA-256.</span></a>
+        <a class="card" href="/en/guide/install"><b>Install and check</b><span>Installer ${VERSAO}, Windows warning and SHA-256.</span></a>
         <a class="card" href="/en/guide/read-only"><b>What the app reads</b><span>Read only, no clicks, no stored password, no betting.</span></a>
       </div>
 
@@ -1427,7 +1673,7 @@ PAGINAS_EN.push({
   url: '/en/requirements',
   pt: '/requirements',
   titulo: 'Requirements — Poke Idle Manager',
-  descricao: 'What the app needs to run: Windows 10 or 11 64 bits, internet, a game account and 125.3 MB of disk space.',
+  descricao: `What the app needs to run: Windows 10 or 11 64 bits, internet, a game account and ${SETUP_MULTI.mb} MB of disk space.`,
   kicker: 'Requirements',
   h1: 'What the app needs',
   jsonld: artigoEn({ url: '/en/requirements', h1: 'What the app needs', descricao: 'System, space, connection and account needed to use the app.' }, 'TechArticle'),
@@ -1440,7 +1686,7 @@ PAGINAS_EN.push({
           <tr><td><b>Windows 10 or 11</b></td><td class="sim">Yes</td><td>64 bits version.</td></tr>
           <tr><td><b>Internet</b></td><td class="sim">Yes</td><td>The game runs in the browser. Without internet the account does not load.</td></tr>
           <tr><td><b>PokeIdle.io or Poke Idle World account</b></td><td class="sim">Yes</td><td>The app does not create accounts.</td></tr>
-          <tr><td><b>125.3 MB free</b></td><td class="sim">Yes</td><td>Size of the installer.</td></tr>
+          <tr><td><b>${SETUP_MULTI.mb} MB free</b></td><td class="sim">Yes</td><td>Size of the installer.</td></tr>
           <tr><td><b>Sign-up on the site</b></td><td class="sim">Optional</td><td>Sign-up is optional, inside the app. It asks for e-mail and password; the site stores the password hash.</td></tr>
           <tr><td><b>Payment or card</b></td><td class="nao">No</td><td>The app is free.</td></tr>
           <tr><td><b>macOS, Linux, Android or iPhone</b></td><td class="nao">No</td><td>This version is Windows only.</td></tr>
@@ -1492,7 +1738,7 @@ PAGINAS_EN.push({
         <tbody>
           <tr><td><b>Games</b></td><td>PokeIdle.io and Poke Idle World</td><td>Poke Idle World only</td><td>PokeIdle.io only</td></tr>
           <tr><td><b>Old version data</b></td><td class="nao">No</td><td class="sim">Yes</td><td class="nao">No</td></tr>
-          <tr><td><b>Size</b></td><td>125.3 MB</td><td>125.3 MB</td><td>125.3 MB</td></tr>
+          <tr><td><b>Size</b></td><td>${SETUP_MULTI.mb} MB</td><td>${SETUP_MULTI.mb} MB</td><td>${SETUP_MULTI.mb} MB</td></tr>
           <tr><td><b>Price</b></td><td>Zero</td><td>Zero</td><td>Zero</td></tr>
         </tbody>
       </table>
@@ -1519,21 +1765,21 @@ PAGINAS_EN.push({
     totalTime: 'PT5M',
     step: [
       { '@type': 'HowToStep', position: 1, name: 'Choose the edition', text: 'Multi is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO serve one game only.' },
-      { '@type': 'HowToStep', position: 2, name: 'Download from the site', text: 'Download at pokeidlemanager.com. The installer has 125.3 MB.' },
+      { '@type': 'HowToStep', position: 2, name: 'Download from the site', text: `Download at pokeidlemanager.com. The installer has ${SETUP_MULTI.mb} MB.` },
       { '@type': 'HowToStep', position: 3, name: 'Pass the Windows warning', text: 'If SmartScreen appears, click More info and then Run anyway.' },
       { '@type': 'HowToStep', position: 4, name: 'Check the SHA-256', text: 'In PowerShell, run Get-FileHash and compare with the value on the site.' },
     ],
   },
   corpo: `
-      <p>The app installs from one .exe file of 125.3 MB. No third-party installer, no ad and no mandatory sign-up.</p>
+      <p>The app installs from one .exe file of ${SETUP_MULTI.mb} MB. No third-party installer, no ad and no mandatory sign-up.</p>
 
       <h2>Steps</h2>
       <ol>
         <li><b>Choose the edition.</b> Multi is the main edition and serves PokeIdle.io and Poke Idle World. PIW and PI.IO serve one game only.</li>
-        <li><b>Download from the site.</b> Download at pokeidlemanager.com. The installer has 125.3 MB.</li>
+        <li><b>Download from the site.</b> Download at pokeidlemanager.com. The installer has ${SETUP_MULTI.mb} MB.</li>
         <li><b>Pass the Windows warning.</b> Click More info and then Run anyway.</li>
         <li><b>Install.</b> The installer creates the desktop shortcut.</li>
-        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.3.1.exe -Algorithm SHA256</code> and compare with the value below.</li>
+        <li><b>Check the SHA-256.</b> In PowerShell, run <code>Get-FileHash .\\${SETUP_MULTI.nome} -Algorithm SHA256</code> and compare with the value below.</li>
       </ol>
 
       <h2>SHA-256 of the files</h2>
@@ -1628,7 +1874,7 @@ PAGINAS_EN.push({
       <p>Up to 4 accounts. The app does not help to go past this limit, because the limit comes from the game.</p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Download installer</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Download installer</a>
         <a class="cta ghost" href="/en/guides">See the other guides</a>
       </p>
 `,
@@ -1680,7 +1926,7 @@ PAGINAS_EN.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Download installer</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Download installer</a>
         <a class="cta ghost" href="/en/guides">See the other guides</a>
       </p>
 `,
@@ -1726,7 +1972,7 @@ PAGINAS_EN.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Download installer</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Download installer</a>
         <a class="cta ghost" href="/en/guides">See the other guides</a>
       </p>
 `,
@@ -1997,6 +2243,7 @@ ${JSON.stringify(p.jsonld, null, 2)}
     <style>${CSS}    </style>
     <link rel="stylesheet" href="/estilo.css?v=7" />
     <script src="/tema.js?v=3" defer></script>
+    <script src="/cliques.js" defer></script>
   </head>
   <body>
     <header>
@@ -2013,6 +2260,7 @@ ${MENU_ES.map(([url, nome]) => `          <a href="${url}">${nome}</a>`).join('\
       <h1>${p.h1}</h1>
       <p class="date">Última actualización: ${dataLonga('es')}</p>
 ${p.corpo}
+${p.arquivo === 'en/index.html' ? blocoNovidades('en', webDir) : p.arquivo === 'es/index.html' ? blocoNovidades('es', webDir) : ''}
     </main>
 
     <footer>
@@ -2047,7 +2295,7 @@ function artigoEs(p, tipo = 'Article') {
 
 const DOWNLOADS_ES = `
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Descargar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Descargar instalador</a>
       </p>`;
 
 const PAGINAS_ES = [];
@@ -2099,13 +2347,13 @@ PAGINAS_ES.push({
 
       <h2>Descarga</h2>
 
-      <p>Versión 0.3.1 para Windows 10 y 11, 64 bits. Poke Idle Manager es la edición principal y atiende PokeIdle.io y Poke Idle World. PIW y PI.IO son ediciones separadas para un solo juego. Cada edición también tiene versión portátil, publicada en esta página.</p>
+      <p>Versión ${VERSAO} para Windows 10 y 11, 64 bits. Poke Idle Manager es la edición principal y atiende PokeIdle.io y Poke Idle World. PIW y PI.IO son ediciones separadas para un solo juego. Cada edición también tiene versión portátil, publicada en esta página.</p>
 
       <div class="box">
         <p class="kicker" style="margin:0 0 4px">Edición principal · recomendada</p>
         <h3 style="margin-top:0">Poke Idle Manager (Multi) — PokeIdle.io y Poke Idle World</h3>
         <p>La app principal atiende los dos juegos, con hasta 4 cuentas por juego. Usa esta edición si juegas PokeIdle.io, Poke Idle World o los dos.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Descargar Poke Idle Manager (.exe)</a></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="${SETUP_MULTI.rel}" download>Descargar Poke Idle Manager (.exe)</a></p>
         <p style="margin-top:10px">Tamaño: ${SETUP_MULTI.mb.replace('.', ',')} MB (${SETUP_MULTI.bytes} bytes).</p>
         <p>SHA-256: <code>${SETUP_MULTI.sha256}</code></p>
       </div>
@@ -2113,7 +2361,7 @@ PAGINAS_ES.push({
       <div class="box">
         <h3 style="margin-top:0">PIW — solo Poke Idle World</h3>
         <p>Edición separada para Poke Idle World. Usa la misma carpeta de datos de la versión anterior y conserva tus cuentas.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIW-Setup-0.3.1.exe" download>Descargar PIW (.exe)</a></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="${SETUP_PIW.rel}" download>Descargar PIW (.exe)</a></p>
         <p style="margin-top:10px">Tamaño: ${SETUP_PIW.mb.replace('.', ',')} MB (${SETUP_PIW.bytes} bytes).</p>
         <p>SHA-256: <code>${SETUP_PIW.sha256}</code></p>
       </div>
@@ -2121,7 +2369,7 @@ PAGINAS_ES.push({
       <div class="box">
         <h3 style="margin-top:0">PI.IO — solo PokeIdle.io</h3>
         <p>Edición separada solo para PokeIdle.io.</p>
-        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-PIO-Setup-0.3.1.exe" download>Descargar PI.IO (.exe)</a></p>
+        <p style="margin-top:10px"><a class="cta" style="margin-top:0" href="${SETUP_PIO.rel}" download>Descargar PI.IO (.exe)</a></p>
         <p style="margin-top:10px">Tamaño: ${SETUP_PIO.mb.replace('.', ',')} MB (${SETUP_PIO.bytes} bytes).</p>
         <p>SHA-256: <code>${SETUP_PIO.sha256}</code></p>
       </div>
@@ -2130,14 +2378,14 @@ PAGINAS_ES.push({
         <h3 style="margin-top:0">Versión portátil (.exe sin instalación)</h3>
         <p>No instala ni crea atajo: solo abre el archivo. Mismas funciones que el instalador.</p>
         <p style="margin-top:10px">
-          <a class="cta" style="margin-top:0" href="/downloads/PokeIdleManager-Multi-Portable-0.3.1.exe" download>Multi portátil (.exe)</a>
-          <a class="cta ghost" href="/downloads/PokeIdleManager-PIW-Portable-0.3.1.exe" download>PIW portátil (.exe)</a>
-          <a class="cta ghost" href="/downloads/PokeIdleManager-PIO-Portable-0.3.1.exe" download>PI.IO portátil (.exe)</a>
+          <a class="cta" style="margin-top:0" href="${PORT_MULTI.rel}" download>Multi portátil (.exe)</a>
+          <a class="cta ghost" href="${PORT_PIW.rel}" download>PIW portátil (.exe)</a>
+          <a class="cta ghost" href="${PORT_PIO.rel}" download>PI.IO portátil (.exe)</a>
         </p>
       </div>
 
       <p style="margin-top:14px">
-        Para comprobar un archivo, ejecuta <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.3.1.exe -Algorithm SHA256</code> en PowerShell.
+        Para comprobar un archivo, ejecuta <code>Get-FileHash .\\${SETUP_MULTI.nome} -Algorithm SHA256</code> en PowerShell.
         Windows SmartScreen puede avisar en el primer uso, porque la app todavía no tiene firma de código paga.
         Haz clic en "Más información" y luego en "Ejecutar de todas formas". Los mismos datos están en
         <a href="/downloads.json">downloads.json</a>.
@@ -2191,7 +2439,7 @@ PAGINAS_ES.push({
         <a class="card" href="/es/guia/cuatro-cuentas"><b>Hasta 4 cuentas en una ventana</b><span>Cómo añadir, nombrar y cambiar de cuenta.</span></a>
         <a class="card" href="/es/guia/xp-por-hora"><b>XP por hora y oro</b><span>Qué significa cada número de la tarjeta.</span></a>
         <a class="card" href="/es/guia/bono-directo"><b>Bono de directo</b><span>Los 5 directos, los 2 destacados y el 35% o 25%.</span></a>
-        <a class="card" href="/es/guia/instalacion"><b>Instalar y comprobar</b><span>Instalador 0.3.1, aviso de Windows y SHA-256.</span></a>
+        <a class="card" href="/es/guia/instalacion"><b>Instalar y comprobar</b><span>Instalador ${VERSAO}, aviso de Windows y SHA-256.</span></a>
         <a class="card" href="/es/guia/solo-lectura"><b>Lo que lee la app</b><span>Solo lectura, sin clics, sin contraseña guardada y sin apuestas.</span></a>
       </div>
 
@@ -2207,7 +2455,7 @@ PAGINAS_ES.push({
   pt: '/requirements',
   en: '/en/requirements',
   titulo: 'Requisitos — Poke Idle Manager',
-  descricao: 'Lo que la app necesita para funcionar: Windows 10 u 11 de 64 bits, internet, una cuenta del juego y 125,3 MB de disco.',
+  descricao: `Lo que la app necesita para funcionar: Windows 10 u 11 de 64 bits, internet, una cuenta del juego y ${SETUP_MULTI.mbPt} MB de disco.`,
   kicker: 'Requisitos',
   h1: 'Lo que la app necesita',
   jsonld: artigoEs({ url: '/es/requisitos', h1: 'Lo que la app necesita', descricao: 'Sistema, espacio, conexión y cuenta necesarios para usar la app.' }, 'TechArticle'),
@@ -2220,7 +2468,7 @@ PAGINAS_ES.push({
           <tr><td><b>Windows 10 u 11</b></td><td class="sim">Sí</td><td>Versión de 64 bits.</td></tr>
           <tr><td><b>Internet</b></td><td class="sim">Sí</td><td>El juego corre en el navegador. Sin internet la cuenta no carga.</td></tr>
           <tr><td><b>Cuenta de PokeIdle.io o Poke Idle World</b></td><td class="sim">Sí</td><td>La app no crea cuentas.</td></tr>
-          <tr><td><b>125,3 MB libres</b></td><td class="sim">Sí</td><td>Tamaño del instalador.</td></tr>
+          <tr><td><b>${SETUP_MULTI.mbPt} MB libres</b></td><td class="sim">Sí</td><td>Tamaño del instalador.</td></tr>
           <tr><td><b>Registro en el sitio</b></td><td class="sim">Opcional</td><td>El registro es opcional, en la app. Pide correo y contraseña; el sitio guarda el hash de la contraseña.</td></tr>
           <tr><td><b>Pago o tarjeta</b></td><td class="nao">No</td><td>La app es gratis.</td></tr>
           <tr><td><b>macOS, Linux, Android o iPhone</b></td><td class="nao">No</td><td>Esta versión es solo para Windows.</td></tr>
@@ -2273,7 +2521,7 @@ PAGINAS_ES.push({
         <tbody>
           <tr><td><b>Juegos</b></td><td>PokeIdle.io y Poke Idle World</td><td>Solo Poke Idle World</td><td>Solo PokeIdle.io</td></tr>
           <tr><td><b>Datos de la versión anterior</b></td><td class="nao">No</td><td class="sim">Sí</td><td class="nao">No</td></tr>
-          <tr><td><b>Tamaño</b></td><td>125,3 MB</td><td>125,3 MB</td><td>125,3 MB</td></tr>
+          <tr><td><b>Tamaño</b></td><td>${SETUP_MULTI.mbPt} MB</td><td>${SETUP_MULTI.mbPt} MB</td><td>${SETUP_MULTI.mbPt} MB</td></tr>
           <tr><td><b>Precio</b></td><td>Cero</td><td>Cero</td><td>Cero</td></tr>
         </tbody>
       </table>
@@ -2301,21 +2549,21 @@ PAGINAS_ES.push({
     totalTime: 'PT5M',
     step: [
       { '@type': 'HowToStep', position: 1, name: 'Elige la edición', text: 'Multi es la edición principal y atiende PokeIdle.io y Poke Idle World. PIW y PI.IO atienden un solo juego.' },
-      { '@type': 'HowToStep', position: 2, name: 'Descarga del sitio', text: 'Descarga en pokeidlemanager.com. El instalador tiene 125,3 MB.' },
+      { '@type': 'HowToStep', position: 2, name: 'Descarga del sitio', text: `Descarga en pokeidlemanager.com. El instalador tiene ${SETUP_MULTI.mbPt} MB.` },
       { '@type': 'HowToStep', position: 3, name: 'Pasa el aviso de Windows', text: 'Si aparece SmartScreen, haz clic en Más información y luego en Ejecutar de todas formas.' },
       { '@type': 'HowToStep', position: 4, name: 'Comprueba el SHA-256', text: 'En PowerShell, ejecuta Get-FileHash y compara con el valor del sitio.' },
     ],
   },
   corpo: `
-      <p>La app se instala desde un archivo .exe de 125,3 MB. Sin instalador de terceros, sin anuncio y sin registro obligatorio.</p>
+      <p>La app se instala desde un archivo .exe de ${SETUP_MULTI.mbPt} MB. Sin instalador de terceros, sin anuncio y sin registro obligatorio.</p>
 
       <h2>Pasos</h2>
       <ol>
         <li><b>Elige la edición.</b> Multi es la edición principal y atiende PokeIdle.io y Poke Idle World. PIW y PI.IO atienden un solo juego.</li>
-        <li><b>Descarga del sitio.</b> Descarga en pokeidlemanager.com. El instalador tiene 125,3 MB.</li>
+        <li><b>Descarga del sitio.</b> Descarga en pokeidlemanager.com. El instalador tiene ${SETUP_MULTI.mbPt} MB.</li>
         <li><b>Pasa el aviso de Windows.</b> Haz clic en Más información y luego en Ejecutar de todas formas.</li>
         <li><b>Instala.</b> El instalador crea el acceso directo.</li>
-        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\PokeIdleManager-Multi-Setup-0.3.1.exe -Algorithm SHA256</code> y compara con el valor de abajo.</li>
+        <li><b>Comprueba el SHA-256.</b> En PowerShell, ejecuta <code>Get-FileHash .\\${SETUP_MULTI.nome} -Algorithm SHA256</code> y compara con el valor de abajo.</li>
       </ol>
 
       <h2>SHA-256 de los archivos</h2>
@@ -2412,7 +2660,7 @@ PAGINAS_ES.push({
       <p>Hasta 4 cuentas por juego. La app no ayuda a pasar ese límite.</p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Descargar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Descargar instalador</a>
         <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
       </p>
 `,
@@ -2465,7 +2713,7 @@ PAGINAS_ES.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Descargar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Descargar instalador</a>
         <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
       </p>
 `,
@@ -2512,7 +2760,7 @@ PAGINAS_ES.push({
       </p>
 
       <p>
-        <a class="cta" href="/downloads/PokeIdleManager-Multi-Setup-0.3.1.exe" download>Descargar instalador</a>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Descargar instalador</a>
         <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
       </p>
 `,
@@ -2780,6 +3028,9 @@ const SITEMAP = [
   { url: '/guia-bonus-live.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'guia-bonus-live.html' },
   { url: '/guia-instalacao.html', prioridade: '0.7', frequencia: 'monthly', arquivo: 'guia-instalacao.html' },
   { url: '/guia-seguranca.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'guia-seguranca.html' },
+  { url: '/primeiro-acesso.html', prioridade: '0.7', frequencia: 'monthly', arquivo: 'primeiro-acesso.html' },
+  { url: '/perguntas.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'perguntas.html' },
+  { url: '/conferir.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'conferir.html' },
   { url: '/sobre.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'sobre.html' },
   { url: '/contato.html', prioridade: '0.5', frequencia: 'yearly', arquivo: 'contato.html' },
   { url: '/termos.html', prioridade: '0.4', frequencia: 'yearly', arquivo: 'termos.html' },

@@ -9,6 +9,25 @@ permissions:
   contents: read
 
 jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Sintaxe dos scripts de publicacao
+        run: |
+          for f in scripts/publicar.js scripts/deploy-web.js scripts/site-dados.js scripts/release-online.js scripts/atualizar-downloads.js scripts/novidades.js; do
+            node --check "$f"
+          done
+      - name: Lista de parceiros
+        run: node scripts/check-dados.js
+      - name: Versoes e hashes do site
+        run: node multijogos/scripts/check-versoes.js
+      - name: Nada de segredo no repositorio
+        run: node scripts/check-publicacao.js
+
   check-web:
     runs-on: ubuntu-latest
     steps:
@@ -18,7 +37,7 @@ jobs:
           node-version: 22
       - name: Criar downloads temporarios para o teste
         run: |
-          node -e "const fs=require('fs');const d=require('./web/downloads.json');fs.mkdirSync('web/downloads',{recursive:true});for(const a of d.arquivos){const p='web/downloads/'+a.nome;fs.writeFileSync(p,'');fs.truncateSync(p,51*1024*1024);}"
+          node -e "const fs=require('fs');const d=require('./web/downloads.json');fs.mkdirSync('web/downloads',{recursive:true});for(const a of d.arquivos){const p='web/downloads/'+a.nome;fs.writeFileSync(p,'');fs.truncateSync(p,a.bytes);}"
       - name: Subir o site local
         run: |
           node scripts/serve-web.js web > /tmp/serve-web.log 2>&1 &

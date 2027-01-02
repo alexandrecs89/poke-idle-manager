@@ -209,3 +209,81 @@ body[data-compacto="1"] .card-spark {
   justify-content: center;
 }
 
+/* Guia de primeiro acesso: fundo escuro, bloco destacado e cartao. */
+.guia-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.guia-fundo[hidden],
+.guia-cartao[hidden] {
+  display: none;
+}
+
+.guia-alvo {
+  position: relative;
+  z-index: 1001;
+  background: var(--painel-fundo);
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+  border-radius: var(--raio);
+}
+
+.guia-cartao {
+  position: fixed;
+  z-index: 1002;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  padding: 14px;
+  background: var(--card);
+  color: var(--texto);
+  border: 1px solid var(--borda-2);
+  border-radius: var(--raio-card);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  outline: none;
+}
+
+.guia-cartao.guia-centralizado {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.guia-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.guia-contador {
+  font-size: 11px;
+  color: var(--texto-3);
+}
+
+.guia-pular {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.guia-titulo {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.guia-texto {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+
+.guia-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+

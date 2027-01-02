@@ -117,43 +117,8 @@ http.createServer((req, res) => {
     if (/^\/(contact|contato(\.html)?)\/?$/.test(file)) file = '/contato.md'
   }
 
-  const atalhos = {
-    '/about': '/sobre.html',
-    '/contact': '/contato.html',
-    '/terms': '/termos.html',
-    '/privacy': '/privacidade.html',
-    '/guides': '/guias.html',
-    '/requirements': '/requisitos.html',
-    '/comparison': '/comparacao.html',
-    '/changelog': '/changelog.html',
-    '/author': '/autor.html',
-    '/guide/four-accounts': '/guia-4-contas.html',
-    '/guide/xp-per-hour': '/guia-xp.html',
-    '/guide/live-bonus': '/guia-bonus-live.html',
-    '/guide/install': '/guia-instalacao.html',
-    '/guide/read-only': '/guia-seguranca.html',
-    '/en': '/en/index.html',
-    '/en/guides': '/en/guias.html',
-    '/en/requirements': '/en/requisitos.html',
-    '/en/comparison': '/en/comparacao.html',
-    '/en/changelog': '/en/changelog.html',
-    '/en/guide/install': '/en/guia-instalacao.html',
-    '/en/guide/read-only': '/en/guia-seguranca.html',
-    '/en/guide/four-accounts': '/en/guia-4-contas.html',
-    '/en/guide/xp-per-hour': '/en/guia-xp.html',
-    '/en/guide/live-bonus': '/en/guia-bonus-live.html',
-    '/es': '/es/index.html',
-    '/es/guias': '/es/guias.html',
-    '/es/requisitos': '/es/requisitos.html',
-    '/es/comparacion': '/es/comparacion.html',
-    '/es/changelog': '/es/changelog.html',
-    '/es/guia/instalacion': '/es/guia-instalacion.html',
-    '/es/guia/solo-lectura': '/es/guia-seguridad.html',
-    '/es/guia/cuatro-cuentas': '/es/guia-cuatro-cuentas.html',
-    '/es/guia/xp-por-hora': '/es/guia-xp.html',
-    '/es/guia/bono-directo': '/es/guia-bono-directo.html',
-    '/streamers': '/programa-streamers.html',
-  }
+  // Fonte unica dos atalhos em scripts/site-dados.js (a mesma lista do check-web).
+  const { ATALHOS: atalhos } = require('./site-dados')
   // O endereço curto funciona com ou sem barra no fim.
   const curto = file.length > 1 ? file.replace(/\/$/, '') : file
   if (atalhos[curto]) file = atalhos[curto]
