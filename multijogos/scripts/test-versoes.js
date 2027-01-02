@@ -31,6 +31,9 @@ function cenario(alterar) {
       'changelog.html',
       'en/changelog.html',
       'es/changelog.html',
+      'server-card.json',
+      '.well-known/mcp/server-card.json',
+      'index.md',
     ]) {
       copiar(path.join(raiz, 'web', arquivo), path.join(webTmp, arquivo))
     }
