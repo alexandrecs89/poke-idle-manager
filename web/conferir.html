@@ -6,6 +6,10 @@
     <title>Conferir o arquivo baixado (SHA-256) — Poke Idle Manager</title>
     <meta name="description" content="Confira no próprio navegador se o instalador ou o portátil do Poke Idle Manager baixado é igual ao publicado: o site calcula o SHA-256 do seu arquivo e compara com o valor oficial." />
     <link rel="canonical" href="https://pokeidlemanager.com/conferir.html" />
+    <link rel="alternate" hreflang="pt-BR" href="https://pokeidlemanager.com/conferir.html" />
+    <link rel="alternate" hreflang="en" href="https://pokeidlemanager.com/en/verify" />
+    <link rel="alternate" hreflang="es" href="https://pokeidlemanager.com/es/verificar" />
+    <link rel="alternate" hreflang="x-default" href="https://pokeidlemanager.com/conferir.html" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -157,6 +161,7 @@
               arquivos.forEach(function (item) {
                 var p = document.createElement('p');
                 p.style.margin = '0 0 8px';
+                p.style.overflowWrap = 'anywhere';
                 p.textContent = item.nome + ': ' + item.sha256;
                 lista.appendChild(p);
               });

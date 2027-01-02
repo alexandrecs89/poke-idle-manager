@@ -48,6 +48,8 @@ jobs:
           cat /tmp/serve-web.log
       - name: Conferir o site
         run: node scripts/check-web.js
+      - name: Conferir o site pronto para agentes
+        run: node scripts/check-agent-ready.js
 
   test-leitor:
     runs-on: ubuntu-latest

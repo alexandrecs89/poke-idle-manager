@@ -19,11 +19,17 @@ const urls = [
   '/conferir.html',
   '/primeiro-acesso.html',
   '/perguntas.html',
+  '/en/first-access',
+  '/en/faq',
+  '/en/verify',
+  '/es/primer-acceso',
+  '/es/preguntas',
+  '/es/verificar',
 ]
 const fails = []
 
 // Links internos citados no HTML precisam existir no disco.
-for (const page of ['index.html', 'privacidade.html', '404.html', 'conferir.html', 'primeiro-acesso.html', 'perguntas.html']) {
+for (const page of ['index.html', 'privacidade.html', '404.html', 'conferir.html', 'primeiro-acesso.html', 'perguntas.html', 'en/primeiro-acesso.html', 'en/perguntas.html', 'en/conferir.html', 'es/primer-acceso.html', 'es/preguntas.html', 'es/verificar.html']) {
   const arquivo = path.join(root, page)
   if (!fs.existsSync(arquivo)) continue
   const text = fs.readFileSync(arquivo, 'utf8')

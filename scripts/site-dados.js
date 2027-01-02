@@ -43,6 +43,9 @@ const ATALHOS = {
   '/en/guide/four-accounts': '/en/guia-4-contas.html',
   '/en/guide/xp-per-hour': '/en/guia-xp.html',
   '/en/guide/live-bonus': '/en/guia-bonus-live.html',
+  '/en/first-access': '/en/primeiro-acesso.html',
+  '/en/faq': '/en/perguntas.html',
+  '/en/verify': '/en/conferir.html',
   '/es': '/es/index.html',
   '/es/': '/es/index.html',
   '/es/guias': '/es/guias.html',
@@ -54,6 +57,9 @@ const ATALHOS = {
   '/es/guia/cuatro-cuentas': '/es/guia-cuatro-cuentas.html',
   '/es/guia/xp-por-hora': '/es/guia-xp.html',
   '/es/guia/bono-directo': '/es/guia-bono-directo.html',
+  '/es/primer-acceso': '/es/primer-acceso.html',
+  '/es/preguntas': '/es/preguntas.html',
+  '/es/verificar': '/es/verificar.html',
 }
 
 function lerDownloads(dir = webDir) {

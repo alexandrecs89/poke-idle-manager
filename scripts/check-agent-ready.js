@@ -92,6 +92,15 @@ async function main() {
     '/guide/install': 'Instalação e conferência',
     '/guide/read-only': 'O que o app lê',
     '/en/': 'PokeIdle.io and Poke Idle World in one window',
+    '/first-access': 'O guia de primeiro acesso',
+    '/faq': 'Perguntas frequentes',
+    '/verify': 'Conferir o arquivo baixado',
+    '/en/first-access': 'The first access guide',
+    '/en/faq': 'Frequently asked questions',
+    '/en/verify': 'Check the downloaded file',
+    '/es/primer-acceso': 'La guía de primer acceso',
+    '/es/preguntas': 'Preguntas frecuentes',
+    '/es/verificar': 'Comprobar el archivo descargado',
   };
   for (const [atalho, texto] of Object.entries(PAGINAS_NOVAS)) {
     const res = await get(base + atalho);

@@ -156,6 +156,9 @@ const PARES_EN = {
   'guia-4-contas.html': '/en/guide/four-accounts',
   'guia-xp.html': '/en/guide/xp-per-hour',
   'guia-bonus-live.html': '/en/guide/live-bonus',
+  'primeiro-acesso.html': '/en/first-access',
+  'perguntas.html': '/en/faq',
+  'conferir.html': '/en/verify',
 };
 
 const PARES_ES = {
@@ -169,6 +172,9 @@ const PARES_ES = {
   'guia-4-contas.html': '/es/guia/cuatro-cuentas',
   'guia-xp.html': '/es/guia/xp-por-hora',
   'guia-bonus-live.html': '/es/guia/bono-directo',
+  'primeiro-acesso.html': '/es/primer-acceso',
+  'perguntas.html': '/es/preguntas',
+  'conferir.html': '/es/verificar',
 };
 
 function layout(p) {
@@ -1369,6 +1375,7 @@ PAGINAS.push({
               arquivos.forEach(function (item) {
                 var p = document.createElement('p');
                 p.style.margin = '0 0 8px';
+                p.style.overflowWrap = 'anywhere';
                 p.textContent = item.nome + ': ' + item.sha256;
                 lista.appendChild(p);
               });
@@ -1431,6 +1438,9 @@ const RODAPE_EN = [
   ['/en/guide/install', 'Install'],
   ['/en/guide/read-only', 'What the app reads'],
   ['/en/guide/four-accounts', 'Four accounts'],
+  ['/en/first-access', 'First access'],
+  ['/en/faq', 'FAQ'],
+  ['/en/verify', 'Check file'],
   ['/', 'Português'],
 ];
 
@@ -1511,6 +1521,24 @@ function artigoEn(p, tipo = 'Article') {
     author: { '@type': 'Person', name: 'charles_zarde', url: TWITCH },
     publisher: organizacao(),
     image: `${SITE}/og-image.png`,
+  };
+}
+
+function comoFazerEn(p) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    '@id': `${SITE}${p.url}#steps`,
+    name: p.h1,
+    description: p.descricao,
+    inLanguage: 'en',
+    totalTime: p.tempo || 'PT5M',
+    step: p.passos.map((passo, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: passo.titulo,
+      text: passo.texto,
+    })),
   };
 }
 
@@ -2188,6 +2216,234 @@ PAGINAS_EN.push({
 `,
 });
 
+// ---------------------------------------- first access, FAQ and check (EN)
+const firstAccessEn = {
+  arquivo: 'en/primeiro-acesso.html',
+  url: '/en/first-access',
+  pt: '/first-access',
+  titulo: 'First access — the Poke Idle Manager guide',
+  descricao:
+    'The first access guide of the Poke Idle Manager shows each panel function in steps: accounts, layout, lives, alerts, appearance, data and options. It opens on first use, can be skipped and opened again with the ? button.',
+  kicker: 'First access',
+  h1: 'The first access guide',
+  tempo: 'PT5M',
+  passos: [
+    { titulo: 'Welcome', texto: 'On first use, the app opens a guide that shows what each part of the panel does. Use Next to continue and Skip to close it now.' },
+    { titulo: 'Games', texto: 'Choose the game you want to see. The panel and the cards show only the accounts of the chosen game.' },
+    { titulo: 'Accounts', texto: 'Click + Account and log in to the game. Each game accepts up to 4 accounts. On the cards you open, reload, mute, adjust the zoom and rename each account.' },
+    { titulo: 'Layout', texto: 'Choose Grid, Spotlight or Single. Reload opens all of them again. Change the panel position and use Compact for smaller cards. Ctrl+Shift+L switches the layout.' },
+    { titulo: 'Automatic lives', texto: 'Turn on Open lives automatically so the main account opens the official lives hidden and muted. Choose the lives limit and use Show lives to switch to the lives.' },
+    { titulo: 'Performance', texto: 'Here you see the app CPU, memory and GPU use. Automatic reload reloads the pages when the memory goes above the limit you set (0 turns it off).' },
+    { titulo: 'Alerts', texto: 'Turn on the warning for potions, balls or revives and choose the minimum number. Choose where the warning appears: Panel, Notices or Sound. With the Discord webhook, notices also go to your server.' },
+    { titulo: 'Notices and summaries', texto: 'The Notices list shows what happened, with the time of each notice. When you come back, the panel shows the summary of the time away; once a day the daily summary and the last 7 days history appear.' },
+    { titulo: 'Appearance', texto: 'Streamer mode hides the account names on screen, in notices and on Discord. Choose the Theme and the language in the EN, ES or PT button at the top.' },
+    { titulo: 'Data', texto: 'Export history saves the last 24 h as CSV. Export backup keeps accounts and options, and Import backup brings everything back. Check for updates looks for a new version.' },
+    { titulo: 'Support', texto: 'Support is optional: it uses a little of your unused internet through Mellowtel and generates a small revenue for the project. You turn it on and off whenever you want.' },
+    { titulo: 'Options', texto: 'Keep awake stops Windows from suspending the app. Open with Windows starts the app with the system. Quit closes the app completely.' },
+    { titulo: 'All set', texto: 'Now just use the panel. To see the guide again, click the ? button at the top of the panel.' },
+  ],
+};
+PAGINAS_EN.push({
+  ...firstAccessEn,
+  jsonld: comoFazerEn(firstAccessEn),
+  corpo: `
+      <p>
+        On first use, the app opens a guide that shows each panel function in steps.
+        The current block is highlighted and the guide card appears beside it. The guide can be
+        skipped at any time and opened again with the <b>?</b> button at the top of the panel.
+      </p>
+${listaPassos(firstAccessEn.passos)}
+
+      <h2>What the guide covers</h2>
+      <p>
+        Games, accounts, layout, automatic lives, performance, alerts, notices and summaries,
+        appearance, data, support and options. These are the same sections of the app panel.
+      </p>
+
+      <h2>After the install</h2>
+      <p>
+        See the <a href="/en/guide/install">install and check guide</a>, the
+        <a href="/en/guide/four-accounts">four accounts guide</a> and the
+        <a href="/en/faq">frequently asked questions</a>.
+      </p>
+
+      <p>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Download installer</a>
+        <a class="cta ghost" href="/en/guides">See the other guides</a>
+      </p>
+`,
+});
+
+const FAQ_EN = [
+  {
+    pergunta: 'Does the app play for me?',
+    resposta: 'No. It sends no click and no action to the game. It only reads the numbers already on screen and organizes the lives you choose.',
+  },
+  {
+    pergunta: 'Is it safe to add my account?',
+    resposta: 'The login happens inside the app, on the official game page. The app does not see or store your password; it stores only the session that the game creates, on your computer.',
+  },
+  {
+    pergunta: 'Do I have to pay anything?',
+    resposta: 'No. The app is free. The project is kept by partner links and by optional support from people who want to help.',
+  },
+  {
+    pergunta: 'What is the difference between Multi, PIW and PI.IO?',
+    resposta: 'Multi is the main program and serves PokeIdle.io and Poke Idle World. PIW serves only Poke Idle World, with the data from the old version. PI.IO serves only PokeIdle.io.',
+  },
+  {
+    pergunta: 'How many accounts can I use?',
+    resposta: 'Up to 4 accounts per game. The app does not help to go past that limit.',
+  },
+  {
+    pergunta: 'Does it work on Mac or mobile?',
+    resposta: 'No. This version is only for Windows 10 and 11. The page you are seeing is only the guide and the download.',
+  },
+  {
+    pergunta: 'Is the app official to the game?',
+    resposta: 'No. It is an independent panel made by a player. It has no link to the PokeIdle.io or Poke Idle World creators.',
+  },
+];
+PAGINAS_EN.push({
+  arquivo: 'en/perguntas.html',
+  url: '/en/faq',
+  pt: '/faq',
+  titulo: 'Frequently asked questions — Poke Idle Manager',
+  descricao: 'Short answers about Poke Idle Manager: read only, account safety, price, difference between the editions, account limit and system.',
+  kicker: 'Frequently asked questions',
+  h1: 'Frequently asked questions',
+  jsonld: {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${SITE}/en/faq#faq`,
+    inLanguage: 'en',
+    publisher: organizacao(),
+    mainEntity: FAQ_EN.map((item) => ({
+      '@type': 'Question',
+      name: item.pergunta,
+      acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+    })),
+  },
+  corpo: `
+      <p>Short answers for the most common questions. Each answer also appears on the home page and in the MCP server.</p>
+      <div class="box">
+${FAQ_EN.map((item) => `        <h3 style="margin-top:0">${item.pergunta}</h3>\n        <p>${item.resposta}</p>`).join('\n')}
+      </div>
+
+      <h2>Where to read more</h2>
+      <p>
+        <a href="/en/guide/install">Install guide</a>,
+        <a href="/en/guide/read-only">what the app reads from the game</a>,
+        <a href="/en/first-access">first access</a> and
+        <a href="/en/guides">all guides</a>.
+      </p>
+
+      <p>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Download installer</a>
+      </p>
+`,
+});
+
+const conferirEn = {
+  arquivo: 'en/conferir.html',
+  url: '/en/verify',
+  pt: '/verify',
+  titulo: 'Check the downloaded file (SHA-256) — Poke Idle Manager',
+  descricao:
+    'Check in your own browser that the downloaded Poke Idle Manager installer or portable file matches the published one: the site computes the SHA-256 of your file and compares it with the official value.',
+  kicker: 'File check',
+  h1: 'Check the downloaded file',
+};
+PAGINAS_EN.push({
+  ...conferirEn,
+  jsonld: artigoEn(conferirEn),
+  corpo: `
+      <p>
+        Choose the .exe file you downloaded. Your browser computes the SHA-256 of the file
+        and compares it with the value published in <a href="/downloads.json">downloads.json</a>.
+        The file is not sent anywhere: the calculation happens on your computer.
+      </p>
+
+      <div class="box">
+        <p><label for="arquivo"><b>Downloaded file</b></label></p>
+        <p style="margin-top:8px"><input id="arquivo" type="file" accept=".exe" /></p>
+        <p id="resultado" style="margin-top:10px">No file chosen.</p>
+      </div>
+
+      <h2>Published hashes</h2>
+      <div class="box">
+        <p id="lista-hashes">Loading downloads.json...</p>
+      </div>
+
+      <p>
+        The check also works in PowerShell:
+        <code>Get-FileHash .\\NOME-DO-ARQUIVO.exe -Algorithm SHA256</code>.
+        If the value does not match, delete the file and download it again from the site.
+      </p>
+
+      <script>
+        (function () {
+          var lista = document.getElementById('lista-hashes');
+          var resultado = document.getElementById('resultado');
+          var campo = document.getElementById('arquivo');
+          var arquivos = [];
+
+          function hex(buffer) {
+            return Array.from(new Uint8Array(buffer))
+              .map(function (b) { return b.toString(16).padStart(2, '0') })
+              .join('');
+          }
+
+          fetch('/downloads.json')
+            .then(function (r) { return r.json() })
+            .then(function (dados) {
+              arquivos = dados.arquivos || [];
+              lista.innerHTML = '';
+              arquivos.forEach(function (item) {
+                var p = document.createElement('p');
+                p.style.margin = '0 0 8px';
+                p.style.overflowWrap = 'anywhere';
+                p.textContent = item.nome + ': ' + item.sha256;
+                lista.appendChild(p);
+              });
+            })
+            .catch(function () {
+              lista.textContent = 'Could not read downloads.json. Reload the page.';
+            });
+
+          campo.addEventListener('change', function () {
+            var arquivo = campo.files && campo.files[0];
+            if (!arquivo) { resultado.textContent = 'No file chosen.'; return; }
+            if (!window.crypto || !window.crypto.subtle) {
+              resultado.textContent = 'This browser cannot compute SHA-256. Use PowerShell.';
+              return;
+            }
+            resultado.textContent = 'Computing SHA-256 of ' + arquivo.name + '...';
+            arquivo.arrayBuffer()
+              .then(function (buffer) { return window.crypto.subtle.digest('SHA-256', buffer) })
+              .then(function (hash) {
+                var valor = hex(hash);
+                var nome = arquivo.name.toLowerCase();
+                var item = arquivos.find(function (a) { return a.nome.toLowerCase() === nome });
+                if (item && item.sha256 === valor) {
+                  resultado.textContent = 'OK: the file ' + arquivo.name + ' matches the published one (SHA-256 ' + valor + ').';
+                } else if (item) {
+                  resultado.textContent = 'DIFFERENT: the SHA-256 of ' + arquivo.name + ' is ' + valor + ', but the published one is ' + item.sha256 + '. Delete the file and download it again.';
+                } else if (arquivos.some(function (a) { return a.sha256 === valor })) {
+                  resultado.textContent = 'OK: the SHA-256 of ' + arquivo.name + ' matches a published file (' + valor + ').';
+                } else {
+                  resultado.textContent = 'NO MATCH: the SHA-256 of ' + arquivo.name + ' is ' + valor + ' and it is not in downloads.json.';
+                }
+              })
+              .catch(function (erro) {
+                resultado.textContent = 'Could not read the file: ' + erro.message;
+              });
+          });
+        })();
+      </script>
+`,
+});
+
 // ------------------------------------------------------------- español (/es/)
 // Las páginas en español repiten el contenido de las principales páginas en
 // portugués. El diseño es el mismo; cambian el menú, el pie y el idioma.
@@ -2209,6 +2465,9 @@ const RODAPE_ES = [
   ['/es/guia/instalacion', 'Instalación'],
   ['/es/guia/solo-lectura', 'Lo que lee la app'],
   ['/es/guia/cuatro-cuentas', 'Cuatro cuentas'],
+  ['/es/primer-acceso', 'Primer acceso'],
+  ['/es/preguntas', 'Preguntas'],
+  ['/es/verificar', 'Comprobar archivo'],
   ['/', 'Português'],
   ['/en/', 'English'],
 ];
@@ -2290,6 +2549,24 @@ function artigoEs(p, tipo = 'Article') {
     author: { '@type': 'Person', name: 'charles_zarde', url: TWITCH },
     publisher: organizacao(),
     image: `${SITE}/og-image.png`,
+  };
+}
+
+function comoFazerEs(p) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    '@id': `${SITE}${p.url}#steps`,
+    name: p.h1,
+    description: p.descricao,
+    inLanguage: 'es',
+    totalTime: p.tempo || 'PT5M',
+    step: p.passos.map((passo, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: passo.titulo,
+      text: passo.texto,
+    })),
   };
 }
 
@@ -2977,6 +3254,237 @@ PAGINAS_ES.push({
 `,
 });
 
+// ---------------------------------------- primer acceso, preguntas y comprobar (ES)
+const firstAccessEs = {
+  arquivo: 'es/primer-acceso.html',
+  url: '/es/primer-acceso',
+  pt: '/first-access',
+  en: '/en/first-access',
+  titulo: 'Primer acceso — la guía del Poke Idle Manager',
+  descricao:
+    'La guía de primer acceso del Poke Idle Manager muestra cada función del panel en pasos: cuentas, diseño, directos, avisos, apariencia, datos y opciones. Se abre en el primer uso, se puede saltar y volver a abrir con el botón ?.',
+  kicker: 'Primer acceso',
+  h1: 'La guía de primer acceso',
+  tempo: 'PT5M',
+  passos: [
+    { titulo: 'Bienvenida', texto: 'En el primer uso, la app abre una guía que muestra qué hace cada parte del panel. Usa Siguiente para continuar y Saltar para cerrarla ahora.' },
+    { titulo: 'Juegos', texto: 'Elige el juego que quieres ver. El panel y las tarjetas muestran solo las cuentas del juego elegido.' },
+    { titulo: 'Cuentas', texto: 'Haz clic en + Cuenta e inicia sesión en el juego. Cada juego acepta hasta 4 cuentas. En las tarjetas abres, recargas, silencias, ajustas el zoom y renombras cada cuenta.' },
+    { titulo: 'Diseño', texto: 'Elige Cuadrícula, Destacado o Única. Recargar las abre todas de nuevo. Cambia la posición del panel y haz las tarjetas más pequeñas con Compacto. Ctrl+Shift+L cambia el diseño.' },
+    { titulo: 'Directos automáticos', texto: 'Activa Abrir directos automáticamente para que la cuenta principal abra los directos oficiales ocultos y silenciados. Elige el límite de directos y usa Ver directos para cambiar a los directos.' },
+    { titulo: 'Rendimiento', texto: 'Aquí ves el uso de CPU, memoria y GPU de la app. La recarga automática recarga las páginas cuando la memoria supera el límite que definas (0 lo desactiva).' },
+    { titulo: 'Avisos', texto: 'Activa el aviso de pociones, bolas o revives y elige el número mínimo. Elige dónde aparece el aviso: Panel, Avisos o Sonido. Con el webhook de Discord, los avisos también van a tu servidor.' },
+    { titulo: 'Avisos y resúmenes', texto: 'La lista Avisos muestra lo que pasó, con la hora de cada aviso. Cuando vuelves, el panel muestra el resumen del tiempo fuera; una vez al día aparecen el resumen diario y el historial de los últimos 7 días.' },
+    { titulo: 'Apariencia', texto: 'El Modo transmisión oculta los nombres de las cuentas en pantalla, en los avisos y en Discord. Elige el Tema y el idioma en el botón EN, ES o PT de arriba.' },
+    { titulo: 'Datos', texto: 'Exportar historial guarda las últimas 24 h en CSV. Exportar copia guarda cuentas y ajustes, e Importar copia lo recupera todo. Buscar actualización busca una versión nueva.' },
+    { titulo: 'Apoyo', texto: 'El apoyo es opcional: usa un poco de tu internet sin usar mediante Mellowtel y genera un pequeño ingreso para el proyecto. Lo activas y desactivas cuando quieras.' },
+    { titulo: 'Opciones', texto: 'Mantener activo impide que Windows suspenda la app. Abrir con Windows inicia la app junto con el sistema. Salir cierra la app por completo.' },
+    { titulo: 'Todo listo', texto: 'Ahora solo usa el panel. Para ver la guía de nuevo, haz clic en el botón ? de arriba del panel.' },
+  ],
+};
+PAGINAS_ES.push({
+  ...firstAccessEs,
+  jsonld: comoFazerEs(firstAccessEs),
+  corpo: `
+      <p>
+        La primera vez que la app se abre, una guía muestra cada función del panel en pasos.
+        El bloque actual queda destacado y la tarjeta de la guía aparece a su lado. La guía se
+        puede saltar en cualquier momento y abrir de nuevo con el botón <b>?</b> de la parte superior del panel.
+      </p>
+${listaPassos(firstAccessEs.passos)}
+
+      <h2>Qué cubre la guía</h2>
+      <p>
+        Juegos, cuentas, diseño, directos automáticos, rendimiento, avisos, notificaciones y resúmenes,
+        apariencia, datos, apoyo y opciones. Son las mismas secciones del panel de la app.
+      </p>
+
+      <h2>Después de instalar</h2>
+      <p>
+        Mira la <a href="/es/guia/instalacion">guía de instalación y comprobación</a>, la
+        <a href="/es/guia/cuatro-cuentas">guía de hasta 4 cuentas</a> y las
+        <a href="/es/preguntas">preguntas frecuentes</a>.
+      </p>
+
+      <p>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Descargar instalador</a>
+        <a class="cta ghost" href="/es/guias">Ver las otras guías</a>
+      </p>
+`,
+});
+
+const FAQ_ES = [
+  {
+    pergunta: '¿La app juega por mí?',
+    resposta: 'No. No envía clics ni acciones al juego. Solo lee los números que ya aparecen en la pantalla y organiza los directos que tú elijas.',
+  },
+  {
+    pergunta: '¿Es seguro poner mi cuenta?',
+    resposta: 'El inicio de sesión ocurre dentro de la app, en la página oficial del juego. La app no ve ni guarda tu contraseña; guarda solo la sesión que crea el juego, en tu computadora.',
+  },
+  {
+    pergunta: '¿Tengo que pagar algo?',
+    resposta: 'No. La app es gratis. El proyecto se mantiene con enlaces de socios y con el apoyo opcional de quien quiera ayudar.',
+  },
+  {
+    pergunta: '¿Cuál es la diferencia entre Multi, PIW y PI.IO?',
+    resposta: 'Multi es el programa principal y atiende PokeIdle.io y Poke Idle World. PIW atiende solo Poke Idle World, con los datos de la versión anterior. PI.IO atiende solo PokeIdle.io.',
+  },
+  {
+    pergunta: '¿Cuántas cuentas puedo usar?',
+    resposta: 'Hasta 4 cuentas por juego. La app no ayuda a pasar ese límite.',
+  },
+  {
+    pergunta: '¿Funciona en Mac o en el celular?',
+    resposta: 'No. Esta versión es solo para Windows 10 y 11. La página que ves es solo la guía y la descarga.',
+  },
+  {
+    pergunta: '¿La app es oficial del juego?',
+    resposta: 'No. Es un panel independiente, hecho por un jugador. No tiene vínculo con los creadores de PokeIdle.io ni de Poke Idle World.',
+  },
+];
+PAGINAS_ES.push({
+  arquivo: 'es/preguntas.html',
+  url: '/es/preguntas',
+  pt: '/faq',
+  en: '/en/faq',
+  titulo: 'Preguntas frecuentes — Poke Idle Manager',
+  descricao: 'Respuestas cortas sobre Poke Idle Manager: solo lectura, seguridad de la cuenta, precio, diferencia entre las ediciones, límite de cuentas y sistema.',
+  kicker: 'Preguntas frecuentes',
+  h1: 'Preguntas frecuentes',
+  jsonld: {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${SITE}/es/preguntas#faq`,
+    inLanguage: 'es',
+    publisher: organizacao(),
+    mainEntity: FAQ_ES.map((item) => ({
+      '@type': 'Question',
+      name: item.pergunta,
+      acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+    })),
+  },
+  corpo: `
+      <p>Respuestas cortas para las dudas más comunes. Cada respuesta también aparece en la página inicial y en el servidor MCP.</p>
+      <div class="box">
+${FAQ_ES.map((item) => `        <h3 style="margin-top:0">${item.pergunta}</h3>\n        <p>${item.resposta}</p>`).join('\n')}
+      </div>
+
+      <h2>Dónde leer más</h2>
+      <p>
+        <a href="/es/guia/instalacion">Guía de instalación</a>,
+        <a href="/es/guia/solo-lectura">lo que lee la app del juego</a>,
+        <a href="/es/primer-acceso">primer acceso</a> y
+        <a href="/es/guias">todas las guías</a>.
+      </p>
+
+      <p>
+        <a class="cta" href="${SETUP_MULTI.rel}" download>Descargar instalador</a>
+      </p>
+`,
+});
+
+const conferirEs = {
+  arquivo: 'es/verificar.html',
+  url: '/es/verificar',
+  pt: '/verify',
+  en: '/en/verify',
+  titulo: 'Comprobar el archivo descargado (SHA-256) — Poke Idle Manager',
+  descricao:
+    'Comprueba en tu propio navegador que el instalador o el portátil del Poke Idle Manager descargado es igual al publicado: el sitio calcula el SHA-256 de tu archivo y lo compara con el valor oficial.',
+  kicker: 'Comprobación',
+  h1: 'Comprobar el archivo descargado',
+};
+PAGINAS_ES.push({
+  ...conferirEs,
+  jsonld: artigoEs(conferirEs),
+  corpo: `
+      <p>
+        Elige el archivo .exe que descargaste. Tu navegador calcula el SHA-256 del archivo
+        y lo compara con el valor publicado en <a href="/downloads.json">downloads.json</a>.
+        El archivo no se envía a ningún lugar: el cálculo ocurre en tu computadora.
+      </p>
+
+      <div class="box">
+        <p><label for="arquivo"><b>Archivo descargado</b></label></p>
+        <p style="margin-top:8px"><input id="arquivo" type="file" accept=".exe" /></p>
+        <p id="resultado" style="margin-top:10px">No hay archivo elegido.</p>
+      </div>
+
+      <h2>Hashes publicados</h2>
+      <div class="box">
+        <p id="lista-hashes">Cargando downloads.json...</p>
+      </div>
+
+      <p>
+        La comprobación también funciona en PowerShell:
+        <code>Get-FileHash .\\NOME-DO-ARQUIVO.exe -Algorithm SHA256</code>.
+        Si el valor no coincide, borra el archivo y descárgalo de nuevo desde el sitio.
+      </p>
+
+      <script>
+        (function () {
+          var lista = document.getElementById('lista-hashes');
+          var resultado = document.getElementById('resultado');
+          var campo = document.getElementById('arquivo');
+          var arquivos = [];
+
+          function hex(buffer) {
+            return Array.from(new Uint8Array(buffer))
+              .map(function (b) { return b.toString(16).padStart(2, '0') })
+              .join('');
+          }
+
+          fetch('/downloads.json')
+            .then(function (r) { return r.json() })
+            .then(function (dados) {
+              arquivos = dados.arquivos || [];
+              lista.innerHTML = '';
+              arquivos.forEach(function (item) {
+                var p = document.createElement('p');
+                p.style.margin = '0 0 8px';
+                p.style.overflowWrap = 'anywhere';
+                p.textContent = item.nome + ': ' + item.sha256;
+                lista.appendChild(p);
+              });
+            })
+            .catch(function () {
+              lista.textContent = 'No pude leer downloads.json. Recarga la página.';
+            });
+
+          campo.addEventListener('change', function () {
+            var arquivo = campo.files && campo.files[0];
+            if (!arquivo) { resultado.textContent = 'No hay archivo elegido.'; return; }
+            if (!window.crypto || !window.crypto.subtle) {
+              resultado.textContent = 'Este navegador no calcula SHA-256. Usa PowerShell.';
+              return;
+            }
+            resultado.textContent = 'Calculando SHA-256 de ' + arquivo.name + '...';
+            arquivo.arrayBuffer()
+              .then(function (buffer) { return window.crypto.subtle.digest('SHA-256', buffer) })
+              .then(function (hash) {
+                var valor = hex(hash);
+                var nome = arquivo.name.toLowerCase();
+                var item = arquivos.find(function (a) { return a.nome.toLowerCase() === nome });
+                if (item && item.sha256 === valor) {
+                  resultado.textContent = 'OK: el archivo ' + arquivo.name + ' es igual al publicado (SHA-256 ' + valor + ').';
+                } else if (item) {
+                  resultado.textContent = 'DIFERENTE: el SHA-256 de ' + arquivo.name + ' es ' + valor + ', pero el publicado es ' + item.sha256 + '. Borra el archivo y descárgalo de nuevo.';
+                } else if (arquivos.some(function (a) { return a.sha256 === valor })) {
+                  resultado.textContent = 'OK: el SHA-256 de ' + arquivo.name + ' es igual al de un archivo publicado (' + valor + ').';
+                } else {
+                  resultado.textContent = 'NO COINCIDE: el SHA-256 de ' + arquivo.name + ' es ' + valor + ' y no está en downloads.json.';
+                }
+              })
+              .catch(function (erro) {
+                resultado.textContent = 'No pude leer el archivo: ' + erro.message;
+              });
+          });
+        })();
+      </script>
+`,
+});
+
 for (const pagina of PAGINAS_ES) {
   const destino = path.join(webDir, pagina.arquivo);
   fs.mkdirSync(path.dirname(destino), { recursive: true });
@@ -3045,6 +3553,9 @@ const SITEMAP = [
   { url: '/en/guide/four-accounts', prioridade: '0.6', frequencia: 'monthly', arquivo: 'en/guia-4-contas.html' },
   { url: '/en/guide/xp-per-hour', prioridade: '0.5', frequencia: 'monthly', arquivo: 'en/guia-xp.html' },
   { url: '/en/guide/live-bonus', prioridade: '0.5', frequencia: 'monthly', arquivo: 'en/guia-bonus-live.html' },
+  { url: '/en/first-access', prioridade: '0.6', frequencia: 'monthly', arquivo: 'en/primeiro-acesso.html' },
+  { url: '/en/faq', prioridade: '0.5', frequencia: 'monthly', arquivo: 'en/perguntas.html' },
+  { url: '/en/verify', prioridade: '0.5', frequencia: 'monthly', arquivo: 'en/conferir.html' },
   { url: '/es/', prioridade: '0.7', frequencia: 'monthly', arquivo: 'es/index.html' },
   { url: '/es/guias', prioridade: '0.6', frequencia: 'monthly', arquivo: 'es/guias.html' },
   { url: '/es/requisitos', prioridade: '0.6', frequencia: 'monthly', arquivo: 'es/requisitos.html' },
@@ -3055,6 +3566,9 @@ const SITEMAP = [
   { url: '/es/guia/cuatro-cuentas', prioridade: '0.6', frequencia: 'monthly', arquivo: 'es/guia-cuatro-cuentas.html' },
   { url: '/es/guia/xp-por-hora', prioridade: '0.5', frequencia: 'monthly', arquivo: 'es/guia-xp.html' },
   { url: '/es/guia/bono-directo', prioridade: '0.5', frequencia: 'monthly', arquivo: 'es/guia-bono-directo.html' },
+  { url: '/es/primer-acceso', prioridade: '0.6', frequencia: 'monthly', arquivo: 'es/primer-acceso.html' },
+  { url: '/es/preguntas', prioridade: '0.5', frequencia: 'monthly', arquivo: 'es/preguntas.html' },
+  { url: '/es/verificar', prioridade: '0.5', frequencia: 'monthly', arquivo: 'es/verificar.html' },
   { url: '/programa-streamers.html', prioridade: '0.6', frequencia: 'monthly', arquivo: 'programa-streamers.html' },
 ];
 
